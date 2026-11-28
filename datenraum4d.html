@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="74">
+<meta name="4deep-darstellung" content="75">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -84,13 +84,14 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <h1>4Deep</h1><div class="u">Datenraum in Raum und Zeit</div>
  <div id="modw" title="Arbeitsmodus: nur eigene Daten (Datei laden, Widget). Demo-Modus: zusätzlich Beispiel-Datenräume und Vorführungen. Wird im Browser gemerkt."><button id="moda">Arbeitsmodus</button><button id="modd">Demo-Modus</button></div>
  <label class="nurdemo">Datenraum</label>
- <select id="ds" class="nurdemo"><option value="">Datenraum wählen …</option><option value="eauto">Demo: Elektroauto (fiktiv)</option><option value="demo">Produktentwicklung (fiktiv, 18 Monate)</option><option value="kauf">Kaufmännisch (fiktiv)</option><option value="projekt">Projekt (fiktiv)</option><option value="konstr">Revisionsvergleich: Werkzeug (fiktiv)</option><option value="sat">Satellit (fiktiv, Klassifizierung)</option>
+ <select id="ds" class="nurdemo"><option value="">Datenraum wählen …</option><option value="eauto">Demo: Elektroauto (fiktiv)</option><option value="demo">Produktentwicklung (fiktiv, 18 Monate)</option><option value="kauf">Kaufmännisch (fiktiv)</option><option value="projekt">Projekt (fiktiv)</option><option value="konstr">Revisionsvergleich: Werkzeug (fiktiv)</option><option value="sat">Satellit (fiktiv, Klassifizierung)</option><option value="pv">Photovoltaik (fiktiv, Klassifizierung)</option>
   <option value="stress:2000">Leistungstest 2 000 Objekte</option>
   <option value="stress:10000">Leistungstest 10 000 Objekte</option><option value="stress:30000">Leistungstest 30 000 Objekte</option>
   <optgroup label="Unterricht (über Webserver)"><option value="thema:supernova">Supernova Typ Ia</option><option value="thema:hastings">Schlacht von Hastings (1066)</option></optgroup></select>
  <div class="nurdemo" style="display:flex;gap:4px"><button id="dmb" title="Vorführung mit dem Elektroauto (ca. 5 min): Eingriff mit Maus, Taste oder SpaceMouse pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo abspielen</button><button id="dmp" style="display:none;width:auto;white-space:nowrap">⏸ Pause (P)</button></div>
  <button id="dmpj" class="nurdemo" title="Vorführung Projektmanagement (ca. 6 min): Zeitachse, Heute, kritischer Pfad, Handlungsliste mit Belastbarkeit, Fälle per Klick, Engpass und Ausfall, Gate-Reife. Eingriff pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Projekt</button>
  <button id="dmsat" class="nurdemo" title="Vorführung Satellit (ca. 4 min): Klassifizierung als Terrassen, Qualitätsstufe und Strahlung über den Geräten, Abweichungsantrag, Kennwerte mit Lastminderung und Dubletten, Abkündigungen über die Zeit. P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Satellit</button>
+ <button id="dmpv" class="nurdemo" title="Vorführung Photovoltaik (ca. 4 min): Klassifizierung der Komponenten als Terrassen, Zelltechnik über den Anlagen, Herkunftsnachweise, Linkchain, Degradation, Technikwechsel über die Zeit. P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Photovoltaik</button>
  <button id="jl" title="4Deep-JSON oder CRM-Export als ZIP (wird nur im Browser umgewandelt)">Datei laden (JSON / CRM-ZIP) …</button><input type="file" id="jf" accept=".json,.zip,application/json,application/zip" hidden>
  <button id="ubtn" style="display:none" title="Unterricht: Stationen mit Text, Frage und Antwort (← → wechseln, A = Antwort, Esc = beenden)">▶ Unterricht</button>
  <div id="rvw" style="display:none"><label id="rvl">Ablauf</label><div id="rvkopf" style="display:none;margin:2px 0 4px"></div><div class="rvz"><button id="rvz">◀</button><input type="range" id="rvr" min="0" max="0" value="0"><button id="rvv">▶</button></div><div id="rvnam" class="m" style="display:none;justify-content:space-between;font-size:11px"></div><div id="rvt" class="m"></div><div id="rvx" style="display:none"><button id="rvp" title="Revisionen nacheinander zeigen (2,6 s je Revision)">▶ Abspielen</button><div class="cb"><input type="checkbox" id="rvn" checked><span>Änderungen zur nächsten Revision zeigen</span></div><div id="rvinfo" style="margin-top:4px"></div><div id="rvres" style="max-height:30vh;overflow:auto"></div><div class="m" id="rvleg" style="margin-top:4px"><span style="color:#2fbf4a">●</span> neu · <span style="color:#ff9a1a">●</span> Revision geändert · <span style="color:#e0282e">◌</span> entfallen (blass) · <span style="color:#d9b300">●</span> ändert sich in der nächsten Revision. Klick auf einen Eintrag = hinfliegen.</div></div></div>
@@ -149,7 +150,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 74 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 75 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div>
@@ -2015,7 +2016,7 @@ const CRM_REGELN={angebotTage:60,pauschaleKaumProzent:50,presalesMinStunden:8,ko
 const CRM_PRESALES=/pre-?sales|vorbereitung\s+pr[äa]sentation/i,CRM_KUENDIGUNG=/k[üu]ndigung|\bstop\b|reduzierung|storno/i,CRM_AUSGESCHIEDEN=/ausgeschieden|verlassen|no longer with|nicht mehr (im|bei|f[üu]r)|left the company/i,
  CRM_SCHLUESSEL=/leit|head|direct|chef|gesch[äa]ftsf|manager|\bit\b|cad|pdm|admin|einkauf|buyer|controller|finance/i;
 function crmMassnahmen(nodes,edges,byId){const R=CRM_REGELN,nb=crmNachbarn(edges),L=[],ms=n=>n&&n.start?Date.parse(n.start):NaN,nr=n=>n._nr||n.name,um=n=>(nb[n.id]||[]).map(i=>byId[i]).filter(Boolean);
- let ref=-Infinity;nodes.forEach(n=>{if(/^t(SI|BA|ZN|TA|CT)$/.test(n.type)&&isFinite(ms(n)))ref=Math.max(ref,ms(n))});if(!isFinite(ref))ref=Date.now();
+ const ref=crmHeute();   /* Version 75 (Korrektur, Rückmeldung des Nutzers): Alter und Verzug immer ab heute – vorher ab dem spätesten Datum im Export, das bei Verträgen oder Aufgaben in der Zukunft liegen kann (z. B. „seit 1730 Tagen“) */
  const add=(prio,rolle,signal,text,ids,beleg,t)=>L.push({quelle:'Regel',prio,rolle,signal,text,ids:[...new Set(ids.filter(Boolean))],beleg,t:isFinite(t)?crmIso(t):undefined});
  const maxT=L2=>Math.max(...L2.map(ms).filter(isFinite));
  // Auftrag über Budget
@@ -2090,9 +2091,10 @@ function crmFakten(nodes,edges,byId,massnahmen,V){const nr=n=>n?n._nr||n.id:unde
   kontakte:typ('tPE').map(p=>{const U=um(p).filter(x=>/^t(TA|CT|OF|BA|ZN|SI)$/.test(x.type)),t=Math.max(...U.map(ms).filter(isFinite));const st=(p._states||[]).filter(x=>/inactive/i.test(x.n)).map(x=>x.t);
    return{nr:nr(p),name:tit(p),position:String(p._d.cPos||'').trim()||undefined,status:p.meta.Status,inaktivSeit:st.length?crmIso(Math.max(...st)):undefined,grund:String(p._d.cArchReason||'').replace(/\s+/g,' ').trim()||undefined,vorgaenge:U.length,zuletzt:isFinite(t)?crmIso(t):undefined}}),
   alerts,signale:massnahmen,freitexte:V.F}}
+function crmHeute(){const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())+864e5-1}   // Ende des heutigen Tages
 // Kennzahlen je Firma: Rechnungen, Batches (über Billing Sheets) und Angebote, die mit der Firma verbunden sind; Stichtag = letztes Datum im Export
 function crmKennzahlen(nodes,edges,byId){const nb=crmNachbarn(edges);
- const ms=n=>n.start?Date.parse(n.start):NaN;let ref=-Infinity;nodes.forEach(n=>{if(/^t(SI|BA|ZN)$/.test(n.type)&&isFinite(ms(n)))ref=Math.max(ref,ms(n))});if(!isFinite(ref))return;
+ const ms=n=>n.start?Date.parse(n.start):NaN,hj=crmHeute();let ref=-Infinity;nodes.forEach(n=>{const t=ms(n);if(/^t(SI|BA|ZN)$/.test(n.type)&&isFinite(t)&&t<=hj)ref=Math.max(ref,t)});if(!isFinite(ref))return;   /* Version 75: Stichtag = letztes Datum im Export, aber nie nach heute */
  const fE=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',fP=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1})+' %',J=365*864e5;
  nodes.filter(n=>n.type==='tCO').forEach(co=>{const um=(nb[co.id]||[]).map(i=>byId[i]).filter(Boolean);
   const re=um.filter(n=>n.type==='tSI'&&isFinite(n.betrag)&&isFinite(ms(n)));const bs=um.filter(n=>n.type==='tBS');
@@ -2162,7 +2164,7 @@ function klassenLayout(L){klLeeren();const W={name:'Alle Klassen',kinder:new Map
   m.position.set(c.x,c.y+dick/2,c.z);m.castShadow=false;m.receiveShadow=true;const e=new T.LineSegments(new T.EdgesGeometry(m.geometry,30),kante);m.add(e);klG.add(m)});
  const ecken=[];[[-1,0],[1,0],[0,-1],[0,1]].forEach(([a,b])=>{ecken.push(new T.Vector3(R.fp*a,0,R.fp*b),new T.Vector3(R.fp*a,ys+L*2.5,R.fp*b))});
  KL={R,plat,ecken,dick,sp};klG.visible=true}
-function klBeschriften(L){if(!KL)return;const h=Math.max(L*.42,KL.R.fp*.022);
+function klBeschriften(L){if(!KL)return;const h=Math.max(L*.6,KL.R.fp*.03);
  KL.plat.forEach(c=>{if(c.st===0&&c.name==='Alle Klassen')return;const blatt=!c.kl.length,hh=h*(blatt?.85:1+.25/(1+c.st));
   const y=blatt?c.y+KL.dick+(c.teile.length?KL.sp*.9+L*.6:L*.4):c.y+KL.dick+L*.35,z=blatt?c.z:c.z+c.fp*.86;
   marke(c.name+' ('+c.anz+')',c.x,y,z,hh,typeof c.farbe==='string'?c.farbe:'#9fb0c4',true).center.set(.5,.5)});
@@ -2234,8 +2236,10 @@ const DEMO_SAT={titel:'Demo: Satellit (fiktiv)',tempo:1.25,stationen:[
   {art:'text',ms:6500,text:()=>{const z=t=>N.filter(n=>n.ty===t).length,e=N.filter(n=>klPfad(n)).length;return'<b>Datenraum „Satellit (fiktiv)“</b>: ein Erdbeobachtungssatellit als Baum<br><span class="m">'+z('geraet')+' Geräte, '+z('lp')+' Leiterplatten, '+e+' EEE-Bauteile (Teilenummern) · alle Daten erfunden</span>'}}]},
  {id:'terrassen',titel:'Klassifizierung als Terrassen',schritte:[
   {art:'layout',layout:'klasse',ms:1,text:'<b>Klassifizierung als Terrassen</b><br><span class="m">Unten die oberste Klasse „EEE-Bauteil“, jede Stufe höher eine Unterklasse: Kondensator → Keramik (MLCC). Die Teilenummern stehen oben auf ihrer Klasse</span>'},
-  {art:'heim',dauer:3,gier:-.55,nick:.42,ms:7500},
-  {art:'heim',dauer:5,dreh:.9,ms:5500,text:'Die Größe jeder Terrasse zeigt die Vielfalt<br><span class="m">Wo die Pyramide breit wird, gibt es viele Teilenummern – dort lohnt sich die Bereinigung</span>'}]},
+  {art:'heim',dauer:3,gier:-.55,nick:.42,weit:.62,ms:6500},
+  {art:'klasseFlug',klasse:'Kondensator',gier:-.35,nick:.55,dauer:3.5,ms:7000,text:'Nah an <b>Kondensator</b>: Keramik (MLCC) ist die größte Unterklasse<br><span class="m">Die Größe jeder Terrasse zeigt die Vielfalt – wo sie breit wird, gibt es viele Teilenummern und lohnt sich die Bereinigung</span>'},
+  {art:'klasseFlug',klasse:'Integrierte Schaltung',gier:-.75,nick:.5,dauer:3.5,ms:7000,text:'<b>Integrierte Schaltung</b>: Spannungsregler, Speicher, Operationsverstärker, FPGA<br><span class="m">Rote Ringe = Hinweis, hier meist Strahlungsfestigkeit unter der Anforderung des Geräts</span>'},
+  {art:'heim',dauer:3.5,gier:-.55,nick:.42,weit:.62,ms:2500}]},
  {id:'qualitaet',titel:'Qualitätsstufe über den Geräten',schritte:[
   {art:'attr',attr:'Qualitätsstufe',typen:['geraet','lp','kond','wid','halb','ic','stk','quarz'],tele:14,gier:0,nick:.12,ms:8500,text:'<b>Gruppiert nach Qualitätsstufe</b>: oben ESCC-qualifiziert, darunter Hi-Rel, COTS<br><span class="m">Ganz unten Geräte und Leiterplatten · die Linien zeigen, wo jedes Teil verbaut ist</span>'}]},
  {id:'strahlung',titel:'Strahlung unter Anforderung',schritte:[
@@ -2252,19 +2256,96 @@ const DEMO_SAT={titel:'Demo: Satellit (fiktiv)',tempo:1.25,stationen:[
  {id:'dubletten',titel:'Kennwerte: Dubletten',schritte:[
   {art:'achsen',vorlage:/^Kondensatoren/,gier:.3,dauer:4,ms:8000,text:'<b>Kapazität × Nennspannung × Temperatur</b><br><span class="m">Teilenummern mit gleichen Kennwerten liegen übereinander – Dubletten verschiedener Hersteller. Bei Konstellationen mit vielen Satelliten zählt jede vermiedene Variante</span>'}]},
  {id:'zeit',titel:'Abkündigungen über die Zeit',schritte:[
-  {art:'layout',layout:'klasse',ms:1,text:'<b>Klassifizierung über die Zeit</b>'},{art:'heim',dauer:3,gier:-.55,nick:.42,ms:2500},
+  {art:'layout',layout:'klasse',ms:1,text:'<b>Klassifizierung über die Zeit</b>'},{art:'heim',dauer:3,gier:-.55,nick:.45,weit:.55,ms:2500},
   {art:'zeitbis',von:'2025-01-01',bis:'2030-06-30',s:11,text:'<b>Abkündigungen</b>: Teile verblassen, sobald sie nicht mehr lieferbar sind<br><span class="m">Welche Klassen altern? Der Start ist 2028, die Mission dauert 7 Jahre</span>'},
   {art:'text',ms:6000,text:()=>'Stand Mitte 2030: <b>'+N.filter(n=>n.blass&&klPfad(n)).length+' von '+N.filter(n=>klPfad(n)).length+'</b> Teilenummern abgekündigt oder ohne Nachkauf<br><span class="m">Rechtzeitig Ersatz qualifizieren oder Vorrat anlegen</span>'},
   {art:'zeitAlle'}]},
  {id:'schluss',titel:'Schluss',schritte:[
   {art:'layout',layout:'baum',ms:1},{art:'heim',dauer:4,dreh:.8,ms:6000,text:'<b>Ein Datenraum, viele Fragen</b>: Klasse, Struktur, Kennwerte und Zeit<br><span class="m">Die Liste zeigt das Ergebnis – der Raum zeigt, wo man hinschauen muss</span>'}]}]};
+// ---------- Version 75 (Wunsch des Nutzers): Datenraum „Photovoltaik (fiktiv)“ – Portfolio aus 12 Solaranlagen (alles erfunden, feste Daten) ----------
+// Komponenten (Artikel) mit Klassenpfad (meta.Klassifizierung), Zelltechnik, Kennwerte der Module (Leistung, Wirkungsgrad, Degradation), Zertifikate als Dokumente,
+// Herkunftsnachweis (ja / in Prüfung / fehlt), Lieferstatus mit Auslaufdatum (end). Struktur: Artikel → Anlage → Portfolio; Zertifikat → Artikel.
+function pvDaten(){let s0=7519;const R=()=>{s0=(Math.imul(s0,1664525)+1013904223)>>>0;return s0/4294967296},pk=a=>a[Math.floor(R()*a.length)],zw=(a,b)=>a+R()*(b-a),r1=(x,k)=>Math.round(x*Math.pow(10,k||0))/Math.pow(10,k||0);
+ const types={pf:{label:'Portfolio',color:'#b8c4d6',size:6,shape:'octagon'},anlage:{label:'Solaranlage',color:'#4f8cff',size:3.6,shape:'box'},modul:{label:'Modul',color:'#2b4f8f',size:1.25,shape:'box'},
+  wr:{label:'Wechselrichter',color:'#f2a53a',size:1.3,shape:'octagon'},sp:{label:'Speicher',color:'#2fbf4a',size:1.4,shape:'box'},mont:{label:'Montagesystem',color:'#9aa5b1',size:1.1,shape:'bar'},
+  mon:{label:'Überwachung',color:'#9b6bd8',size:1},kab:{label:'Kabel und Stecker',color:'#c9a23c',size:.9},zert:{label:'Zertifikat',color:'#8fb3d9',size:1,shape:'book'}};
+ const relTypes={struktur:{label:'Struktur (verbaut in)',color:'#2f3f5c',hierarchy:true},nachweis:{label:'Nachweis für',color:'#5d7ea8',directed:true}};
+ const nodes=[],edges=[],add=(id,type,name,o)=>{nodes.push(Object.assign({id,type,name,state:'Released'},o));return id},link=(a,b,t)=>edges.push({from:a,to:b,type:t});
+ const dt=(y,m)=>y+'-'+String(m).padStart(2,'0')+'-01',HER=['Hersteller A (fiktiv)','Hersteller B (fiktiv)','Hersteller C (fiktiv)','Hersteller D (fiktiv)','Hersteller E (fiktiv)'];
+ add('pf','pf','Solarportfolio Süd (fiktiv)',{start:'2019-01-01',meta:{Betreiber:'Energiegenossenschaft (fiktiv)',Hinweis:'Alle Daten erfunden'}});
+ // Anlagen: [Name, Inbetriebnahme Jahr, Monat, kWp, Art]
+ const A=[['Freifläche Auental',2019,5,8200,'Freifläche'],['Dach Logistikzentrum Nord',2019,10,1450,'Dach'],['Freifläche Kiesgrube West',2020,6,12400,'Freifläche'],['Agri-PV Obsthof',2021,4,3100,'Agri-PV'],
+  ['Dach Schulzentrum',2021,9,640,'Dach'],['Freifläche Bahndamm',2022,5,9800,'Freifläche'],['Parkplatz Messe',2022,11,2300,'Parkplatz'],['Freifläche Höhenzug',2023,7,15600,'Freifläche'],
+  ['Floating-PV Baggersee',2024,3,4700,'schwimmend'],['Dach Klinikum',2024,10,980,'Dach'],['Freifläche Talaue mit Speicher',2025,6,18200,'Freifläche'],['Agri-PV Weinberg',2027,4,2600,'Agri-PV (geplant)']];
+ const art=[],proK={};let nr=0;
+ const neu=(pf,ty,o)=>{const id='a'+(++nr);o.meta=Object.assign({Klassifizierung:'Komponente/'+pf,Artikelnummer:'PV-'+String(2000+nr*13).padStart(5,'0'),Hersteller:pk(HER)},o.meta||{});const x=Object.assign({id,type:ty},o);art.push(x);(proK[pf]=proK[pf]||[]).push(x);return x};
+ // Module nach Zelltechnik und Zeitraum
+ const modul=(tech,y)=>{const T={PERC:['kristallin/PERC',[370,460],[20,21.5],[.5,.7],2017],TOPCon:['kristallin/TOPCon',[540,600],[22,22.9],[.35,.45],2021],HJT:['kristallin/Heterojunction (HJT)',[560,620],[22.5,23.6],[.25,.35],2022],CdTe:['Dünnschicht/CdTe',[420,480],[18,19.6],[.3,.5],2018]}[tech];
+  const wp=Math.round(zw(...T[1])/5)*5,deg=R()<.12?r1(zw(.85,1.2),2):r1(zw(...T[3]),2),m={Zelltechnik:tech==='HJT'?'Heterojunction':tech,'Leistung (Wp)':String(wp),'Wirkungsgrad (%)':String(r1(zw(...T[2]),1)),'Degradation (%/Jahr)':String(deg),'Garantierte Degradation (%/Jahr)':tech==='PERC'?'0.55':'0.4',Wafer:tech==='CdTe'?'–':tech==='PERC'?pk(['M6','M10']):pk(['M10','G12'])};
+  const o=neu('Modul/'+T[0],'modul',{name:(tech==='HJT'?'HJT':tech)+'-Modul '+wp+' Wp',start:dt(Math.max(T[4],y-1-Math.floor(R()*2)),1+Math.floor(R()*12)),meta:m});
+  if(tech==='PERC'){o.end=dt(2024+Math.floor(R()*3),1+Math.floor(R()*12));m.Lieferstatus='ausgelaufen / auslaufend';m['Lieferbar bis']=o.end}else m.Lieferstatus='lieferbar';return o};
+ const wr=(k,y)=>{const T={String:['Wechselrichter/String',[50,125]],Zentral:['Wechselrichter/Zentral',[1100,4400]],Hybrid:['Wechselrichter/Hybrid (mit Speicher)',[10,30]]}[k],kw=Math.round(zw(...T[1])/5)*5;
+  const o=neu(T[0],'wr',{name:k+'-Wechselrichter '+kw+' kW',start:dt(y-1,1+Math.floor(R()*12)),meta:{'Leistung (kW)':String(kw),'Europ. Wirkungsgrad (%)':String(r1(zw(97.6,98.9),1))}});
+  if(y<2021&&R()<.6){o.end=dt(2025+Math.floor(R()*3),1+Math.floor(R()*12));o.meta.Lieferstatus='Ersatzteile bis';o.meta['Ersatzteile bis']=o.end}else o.meta.Lieferstatus='lieferbar';return o};
+ const einfach=(pf,ty,name,y,meta)=>neu(pf,ty,{name,start:dt(y-1,1+Math.floor(R()*12)),meta:Object.assign({Lieferstatus:'lieferbar'},meta||{})});
+ const nimm=(pf,mk)=>{const L=proK[pf]||[];return L.length&&R()<.45?pk(L):mk()};
+ A.forEach(([nm,y,mo,kwp,ar],i)=>{const id='an'+i;add(id,'anlage',nm,{start:dt(y,mo),state:y>2026?'In Work':'Released',meta:{Inbetriebnahme:dt(y,mo),'Leistung (kWp)':String(kwp),Art:ar,Region:pk(['Nord','Süd','West','Ost'])}});link(id,'pf','struktur');
+  const tech=y<=2020?['PERC','PERC','CdTe']:y<=2022?['PERC','TOPCon']:['TOPCon','HJT','TOPCon'];const verb=new Set(),dazu=o=>{if(!verb.has(o)){verb.add(o);link(o.id,id,'struktur')}};
+  for(let k=0;k<2+Math.floor(R()*2);k++){const t=pk(tech),pf={PERC:'Modul/kristallin/PERC',TOPCon:'Modul/kristallin/TOPCon',HJT:'Modul/kristallin/Heterojunction (HJT)',CdTe:'Modul/Dünnschicht/CdTe'}[t];dazu(nimm(pf,()=>modul(t,y)))}
+  const wk=kwp>5000&&R()<.5?'Zentral':'String';for(let k=0;k<1+Math.floor(R()*2);k++)dazu(nimm('Wechselrichter/'+wk,()=>wr(wk,y)));
+  if(/Speicher|Klinikum|Schul/.test(nm)||y>=2024){dazu(wr('Hybrid',y));const ch=pk(['LFP','LFP','NMC']);dazu(nimm('Speicher/'+ch,()=>einfach('Speicher/'+ch,'sp',ch+'-Batteriespeicher '+Math.round(zw(200,4000)/10)*10+' kWh',y,{Zellchemie:ch})))}
+  const mo2=ar==='Dach'||ar==='Parkplatz'?'Montagesystem/Dach und Carport':ar.startsWith('Agri')?'Montagesystem/Agri-PV (hoch aufgeständert)':ar==='schwimmend'?'Montagesystem/Schwimmkörper':'Montagesystem/Freifläche (Rammprofil)';
+  dazu(nimm(mo2,()=>einfach(mo2,'mont',mo2.split('/')[1].replace(/ \(.*/,'')+' Typ '+pk(['A','B','C','S'])+(10+Math.floor(R()*80)),y)));
+  dazu(nimm('Überwachung/Datenlogger',()=>einfach('Überwachung/Datenlogger','mon','Datenlogger '+pk(['L','M','X'])+(100+Math.floor(R()*800)),y)));
+  if(R()<.6)dazu(nimm('Überwachung/Wetterstation',()=>einfach('Überwachung/Wetterstation','mon','Wetterstation W'+(10+Math.floor(R()*80)),y)));
+  dazu(nimm('Kabel und Stecker/Solarkabel',()=>einfach('Kabel und Stecker/Solarkabel','kab','Solarkabel '+pk(['4','6','10'])+' mm²',y)));
+  dazu(nimm('Kabel und Stecker/Steckverbinder',()=>einfach('Kabel und Stecker/Steckverbinder','kab','Steckverbinder Typ '+pk(['MC','SC','TX'])+(1+Math.floor(R()*9)),y)))});
+ // Nachweise: Zertifikat (Dokument) je Modul und Wechselrichter, Herkunftsnachweis ja / in Prüfung / fehlt
+ let zn=0;art.forEach(o=>{const m=o.meta,w=[];if(o.type==='modul'||o.type==='wr'||o.type==='sp'){const r=R();m.Herkunftsnachweis=r<.72?'ja':r<.86?'in Prüfung':'fehlt';if(m.Herkunftsnachweis==='fehlt')w.push('Herkunftsnachweis fehlt');
+   if(R()<.9||o.type!=='modul'){const z='z'+(++zn);add(z,'zert',(o.type==='modul'?'IEC 61215/61730':o.type==='wr'?'Netzanschluss-Zertifikat':'Sicherheitsnachweis')+' · '+m.Artikelnummer,{start:o.start,meta:{Dokumentart:'Zertifikat (fiktiv)',Artikel:o.name}});link(z,o.id,'nachweis');m.Zertifikat='vorhanden'}else{m.Zertifikat='fehlt';w.push('Zertifikat fehlt')}}
+  else m.Herkunftsnachweis='nicht gefordert';
+  if(m['Degradation (%/Jahr)']!=null&&+m['Degradation (%/Jahr)']>+m['Garantierte Degradation (%/Jahr)'])w.push('Degradation '+String(m['Degradation (%/Jahr)']).replace('.',',')+' %/Jahr über der Garantie ('+String(m['Garantierte Degradation (%/Jahr)']).replace('.',',')+' %)');
+  m['Verbaut in Anlagen']=String(edges.filter(e=>e.from===o.id&&e.type==='struktur').length);if(w.length)o.warnung=w.join(' · ');
+  o.name=o.name+' · '+m.Artikelnummer;nodes.push(Object.assign({state:'Released'},o))});
+ return{titel:'Photovoltaik (fiktiv)',types,relTypes,nodes,edges,layout:'baum',spacing:8,maxObjects:nodes.length,schichtReihe:['pf','anlage','modul','wr','sp','mont','mon','kab','zert'],
+  axes:[{name:'Module: Leistung × Wirkungsgrad × Degradation',x:'Leistung (Wp)',y:'Wirkungsgrad (%)',z:'Degradation (%/Jahr)',note:'Jeder Körper ist ein Modultyp. Rot = Degradation über der Garantie.'},
+   {name:'Wechselrichter: Leistung × Wirkungsgrad × Anlagen',x:'Leistung (kW)',xlog:true,y:'Europ. Wirkungsgrad (%)',z:'Verbaut in Anlagen'}]}}
+const DEMO_PV={titel:'Demo: Photovoltaik (fiktiv)',tempo:1.25,stationen:[
+ {id:'einstieg',titel:'Das Portfolio',schritte:[
+  {art:'daten',raum:'pv',blende:true,ms:300},
+  {art:'text',ms:6500,text:()=>{const z=t=>N.filter(n=>n.ty===t).length;return'<b>Datenraum „Photovoltaik (fiktiv)“</b>: ein Portfolio aus '+z('anlage')+' Solaranlagen als Baum<br><span class="m">'+N.filter(n=>klPfad(n)).length+' Komponenten (Module, Wechselrichter, Speicher, Montage, Überwachung), '+z('zert')+' Zertifikate · alle Daten erfunden</span>'}}]},
+ {id:'terrassen',titel:'Klassifizierung als Terrassen',schritte:[
+  {art:'layout',layout:'klasse',ms:1,text:'<b>Klassifizierung der Komponenten als Terrassen</b><br><span class="m">Unten „Komponente“, darüber Modul, Wechselrichter, Speicher … und eine Stufe höher die Zelltechnik</span>'},
+  {art:'heim',dauer:3,gier:-.55,nick:.45,weit:.62,ms:6500},
+  {art:'klasseFlug',klasse:'Modul',gier:-.35,nick:.55,dauer:3.5,ms:7500,text:'Nah an <b>Modul</b>: kristallin (PERC, TOPCon, Heterojunction) und Dünnschicht (CdTe)<br><span class="m">PERC war bis 2022 Standard und läuft aus – TOPCon und Heterojunction übernehmen</span>'},
+  {art:'heim',dauer:3.5,gier:-.55,nick:.45,weit:.62,ms:2000}]},
+ {id:'zelltechnik',titel:'Zelltechnik über den Anlagen',schritte:[
+  {art:'attr',attr:'Zelltechnik',typen:['anlage','modul'],tele:14,gier:-.3,nick:.2,ms:9000,text:'<b>Gruppiert nach Zelltechnik</b>, ganz unten die Anlagen<br><span class="m">Die Linien zeigen, welche Anlage welche Module nutzt: Die älteren Anlagen hängen an PERC – Ersatzmodule werden knapp</span>'}]},
+ {id:'nachweise',titel:'Nachweise',schritte:[
+  {art:'attr',attr:'Herkunftsnachweis',typen:['anlage','modul','wr','sp'],tele:14,gier:-.3,nick:.2,ms:9000,text:()=>'<b>Herkunftsnachweis</b> je Komponente: ja, in Prüfung, fehlt<br><span class="m">'+N.filter(n=>(n.o.meta||{}).Herkunftsnachweis==='fehlt').length+' Komponenten ohne Nachweis (rote Ringe) – und man sieht sofort, in welchen Anlagen sie stecken</span>'}]},
+ {id:'kette',titel:'Was hängt an einer Komponente?',schritte:[
+  {art:'alle'},{art:'layout',layout:'baum',ms:2500,text:'Zurück zum Baum'},
+  {art:'flug',ziel:C=>N.filter(n=>(n.o.meta||{}).Herkunftsnachweis==='fehlt').sort((a,b)=>b.nb.length-a.nb.length)[0],merke:'K',dauer:3.5,text:'Komponente ohne Herkunftsnachweis: <b>{K}</b>'},
+  {art:'profil',ziel:{merke:'K'},ms:6000,text:'<b>Profilkarte</b>: Hersteller, Zelltechnik, Kennwerte, Nachweise'},{art:'profilZu'},
+  {art:'kette',start:{merke:'K'},kette:'struktur>*',dauer:3,ms:7500,text:'Linkchain <b style="font-family:monospace">struktur&gt;*</b>: in welchen Anlagen steckt sie?<br><span class="m">{objekte} Objekte – vor der Abnahme oder Förderung Nachweis beschaffen</span>'}]},
+ {id:'degradation',titel:'Kennwerte: Degradation',schritte:[
+  {art:'alle'},
+  {art:'achsen',vorlage:/^Module:/,gier:-.3,dauer:4,ms:7500,text:'<b>Module nach Kennwerten</b>: rechts Leistung, oben Wirkungsgrad, vorn Degradation pro Jahr<br><span class="m">Die Zelltechniken bilden eigene Wolken – TOPCon und Heterojunction rechts oben</span>'},
+  {art:'kennzahl',beste:{'Degradation (%/Jahr)':1},merke:'DG',dreh:-.4,ms:5500,text:'Am stärksten: <b>{DG}</b><br><span class="m">{DG.Degradation (%/Jahr)} % pro Jahr, garantiert sind {DG.Garantierte Degradation (%/Jahr)} % – Garantiefall prüfen</span>'}]},
+ {id:'zeit',titel:'Technikwechsel über die Zeit',schritte:[
+  {art:'alle'},{art:'layout',layout:'klasse',ms:1,text:'<b>Technikwechsel über die Zeit</b>'},{art:'heim',dauer:3,gier:-.55,nick:.45,weit:.55,ms:2000},
+  {art:'zeitbis',von:'2018-01-01',bis:'2028-12-31',s:12,text:'<b>2018 bis 2028</b>: neue Modultypen erscheinen, ausgelaufene werden blass<br><span class="m">PERC verblasst, TOPCon und Heterojunction wachsen – die Klassifizierung zeigt den Technikwechsel</span>'},
+  {art:'zeitAlle'}]},
+ {id:'schluss',titel:'Schluss',schritte:[
+  {art:'layout',layout:'baum',ms:1},{art:'heim',dauer:4,dreh:.8,ms:6000,text:'<b>Photovoltaik im Datenraum</b>: Klasse, Anlage, Kennwerte, Nachweise und Zeit<br><span class="m">Dieselbe Darstellung wie für den Satelliten – nur andere Daten</span>'}]}]};
 function waehleRaum(v){if(DM.on){DM.vorher=null;demoStop()}eigeneWahl();lauf=null;
  if(v==='demo')laden(demoDaten());
  else if(v==='eauto')laden(elektroautoDaten());   // Version 55: Elektroauto wie in 3Deep, mit Zeitverlauf
  else if(v==='kauf')laden(kaufDaten());   // Version 56: kaufmännischer Datenraum wie in 3Deep
  else if(v==='projekt')laden(projektDaten());
  else if(v==='konstr')laden(konstruktionDaten());
- else if(v==='sat')laden(satellitDaten());   // Version 74: Satellit mit Klassifizierung   // Version 70: Revisionsvergleich wie 3Deep (Werkzeugbau-Konstruktion A.1–C.1)   // Version 57: Projekt wie in 3Deep
+ else if(v==='sat')laden(satellitDaten());
+ else if(v==='pv')laden(pvDaten());   // Version 75: Photovoltaik mit Klassifizierung   // Version 74: Satellit mit Klassifizierung   // Version 70: Revisionsvergleich wie 3Deep (Werkzeugbau-Konstruktion A.1–C.1)   // Version 57: Projekt wie in 3Deep
  else if(v.startsWith('stress:'))laden(stressDaten(+v.slice(7)));
  else if(v.startsWith('thema:')){const name=v.slice(6);const pfade=['themen/'+name+'.json','3deep-widget/themen/'+name+'.json'];
   ladeKugel(true);const versuch=i=>{if(i>=pfade.length){meld('Thema nicht erreichbar (nur über einen Webserver, nicht per Doppelklick).');return}
@@ -3291,7 +3372,8 @@ const DM={on:false,id:0,paused:false,cap:'',sp:null,ctx:{},fahrt:null,zr:null,dr
 function demoCap(txt){DM.cap=txt||'';const c=$('dcap'),z=DM.on&&DM.paused;
  {const pf=$('prof'),ms=(DM.on&&pf.style.display==='block')?pf:$('mas'),pn=$('pn');if(ms.style.display==='block'&&innerWidth>900){const a=pn.getBoundingClientRect().right+10,b=ms.getBoundingClientRect().left-10;c.style.left=a+'px';c.style.transform='none';c.style.width=Math.max(300,b-a)+'px';c.style.minWidth='0'}else{c.style.left=c.style.transform=c.style.width=c.style.minWidth=''}}   // Version 61: Textkasten zwischen Bedienfeld und Handlungsliste
  c.style.display=DM.cap||z?'block':'none';
- c.innerHTML=DM.cap+(DM.zr?'<div class="m" id="dczr"></div>':'')+(z?(DM.cap?'<br>':'')+'<span style="color:#ffd166;font-weight:700">⏸ Pausiert – P oder „Weiter“ zum Fortsetzen</span>':'');if(DM.zr)dmZrText()}
+ c.innerHTML=DM.cap+(DM.zr?'<div class="m" id="dczr"></div>':'')+(z?(DM.cap?'<br>':'')+'<span style="color:#ffd166;font-weight:700">⏸ Pausiert – P oder „Weiter“ zum Fortsetzen</span>':'');if(DM.zr)dmZrText();
+ {const lg=$('legende');if(lg)lg.style.top=c.style.display==='block'?Math.round(c.getBoundingClientRect().bottom+6)+'px':''}}   /* Version 75: Legende oben rückt unter den Textkasten (war verdeckt) */
 // Wartezeit in ms, zählt nur ohne Pause; bricht ab, wenn die Vorführung endet (Test ersetzt dmWarte im Zeitraffer)
 function dmWarte(ms){const id=DM.id;let lt=performance.now(),el=0;return new Promise((ok,no)=>{const tick=()=>{if(!DM.on||DM.id!==id)return no('stop');if(DM.schnell)return ok();const t=performance.now();if(!DM.paused)el+=t-lt;lt=t;if(el>=ms)return ok();setTimeout(tick,40)};tick()})}
 function dmW(ms){return dmWarte(ms*((DM.ablauf&&DM.ablauf.tempo)||1))}   // Wartezeit mit dem Tempo des Ablaufs
@@ -3406,7 +3488,7 @@ function dmBeste(w){const L=N.filter(n=>!n.axAus&&n.sZiel>0),ks=Object.keys(w),v
  const mm=ks.map(k=>{const x=L.map(n=>v(n,k)).filter(isFinite);return[Math.min(...x),Math.max(...x)]});let b=null,bs=-1e9;
  L.forEach(n=>{if(!ks.every(k=>isFinite(v(n,k))))return;const s_=ks.reduce((a,k,j)=>a+w[k]*(v(n,k)-mm[j][0])/((mm[j][1]-mm[j][0])||1),0);if(s_>bs){bs=s_;b=n}});return b}
 async function dmDaten(raum,blende){const f=$('dfade');if(blende){f.style.opacity=1;await dmW(700)}
- DM.intern=true;try{$('ds').value=raum;laden(raum==='kauf'?kaufDaten():raum==='projekt'?projektDaten():raum==='demo'?demoDaten():raum==='sat'?satellitDaten():elektroautoDaten())}finally{DM.intern=false}
+ DM.intern=true;try{$('ds').value=raum;laden(raum==='kauf'?kaufDaten():raum==='projekt'?projektDaten():raum==='demo'?demoDaten():raum==='sat'?satellitDaten():raum==='pv'?pvDaten():elektroautoDaten())}finally{DM.intern=false}
  DM.pfad=null;await dmSimFertig();const b=dmBlick(null,{});dmFahrt(b,0);if(blende){await dmW(150);f.style.opacity=0}}
 // Version 72: Bildausschnitt über die gewählten Objekte und die Ebenennamen auf ihrer Höhe (Schilder links der Ebenen)
 function dmEbenenBlick(L,s){if(!L.length)return dmBlick(null,s);beschriften();   /* Schilder zum fertigen Layout (sonst noch die der vorigen Ansicht) */let y0=Infinity,y1=-Infinity;L.forEach(n=>{y0=Math.min(y0,n.ziel.y);y1=Math.max(y1,n.ziel.y)});const Z=L.map(n=>({ziel:n.ziel,r:n.r}));
@@ -3431,7 +3513,8 @@ async function dmSchritt(s){const C=DM.ctx,ms=s.ms||0;if(/^(daten|achsen|heim|fl
   case'kette':{const a=dmKnoten(s.start);dmAusblenden(null);const R=dmKette(a,s.kette);Object.assign(C,{pfade:R.pfade.length,objekte:R.nodes.size,stufe1:R.stufe1,ende:R.ende});C.kette=R;
    schliesseProfil();waehle(-1);dmAusblenden(R.nodes);DM.pfad=R.segs;dmFahrt(dmBlick(null,{dreh:-.3}),s.dauer||3);demoCap(dmText(s.text));break}
   case'alle':DM.pfad=null;schliesseProfil();waehle(-1);dmAusblenden(null);break;
-  case'heim':{if(s.text)demoCap(dmText(s.text));dmFahrt(dmBlick(null,{dreh:s.dreh||0,gier:s.gier,nick:s.nick}),s.dauer||3);break}
+  case'heim':{if(s.text)demoCap(dmText(s.text));dmFahrt(dmBlick(null,{dreh:s.dreh||0,gier:s.gier,nick:s.nick,weit:s.weit}),s.dauer||3);break}
+  case'klasseFlug':{if(s.text)demoCap(dmText(s.text));const c=KL&&KL.plat.find(x=>x.name===s.klasse);if(c){const L=abstand(),Z=[{ziel:new T.Vector3(c.x-c.fp,c.y,c.z),r:L},{ziel:new T.Vector3(c.x+c.fp,c.y,c.z),r:L},{ziel:new T.Vector3(c.x,c.y,c.z-c.fp),r:L},{ziel:new T.Vector3(c.x,c.y,c.z+c.fp),r:L},{ziel:new T.Vector3(c.x,c.y+L*3,c.z),r:L}];dmFahrt(dmBlick(Z,{gier:s.gier,nick:s.nick!=null?s.nick:.5,dreh:s.dreh||0,weit:s.weit||1}),s.dauer||3.5)}break}   // Version 75: Flug zu einer Klasse der Terrassen
   case'zeitbis':{const a=zeit(s.von),b=zeit(s.bis);schliesseProfil();waehle(-1);demoCap(dmText(s.text));tCur=a;zeitAnwenden();DM.zr={von:a,bis:b,t:0,dauer:(s.s||10)*((DM.ablauf&&DM.ablauf.tempo)||1)};await dmW((s.s||10)*1000);tCur=b;DM.zr=null;zeitAnwenden();break}   // Version 74: Zeitregler von–bis (auch in die Zukunft)
   case'zeitAlle':{DM.zr=null;tCur=Infinity;zeitAnwenden();break}
   case'attr':{DM.pfad=null;demoCap(dmText(s.text));schliesseProfil();waehle(-1);const M=new Set(N.filter(n=>!s.typen||s.typen.includes(n.ty)));dmAusblenden(M);
@@ -3459,7 +3542,7 @@ async function dmSchritt(s){const C=DM.ctx,ms=s.ms||0;if(/^(daten|achsen|heim|fl
  if(ms)await dmW(ms)}
 async function demoAbspielen(A){if(DM.on)return demoStop();
  DM.vorher=D?{D,ds:$('ds').value,ly:layout,lauf}:null;   /* Version 73 (Wunsch des Nutzers): Daten vor der Vorführung merken (CRM-Datei, Widget), danach wieder zeigen */
- DM.on=true;DM.paused=false;DM.id++;DM.ctx={};DM.ablauf=A;DM.sprung=null;DM.schnell=false;document.body.classList.toggle('dmpj',A===DEMO_PROJEKT);DM.station=-1;$('dmb').textContent='■ Demo stoppen';$('dmp').textContent='⏸ Pause (P)';$('dmp').style.display='';$('dmpj').style.display='none';$('dmsat').style.display='none';
+ DM.on=true;DM.paused=false;DM.id++;DM.ctx={};DM.ablauf=A;DM.sprung=null;DM.schnell=false;document.body.classList.toggle('dmpj',A===DEMO_PROJEKT);DM.station=-1;$('dmb').textContent='■ Demo stoppen';$('dmp').textContent='⏸ Pause (P)';$('dmp').style.display='';$('dmpj').style.display='none';$('dmsat').style.display='none';$('dmpv').style.display='none';
  if(U)uStop(true);
  let von=0;
  for(;;){try{const ab=dmSprungStart(A,von);for(let i=ab;i<A.stationen.length;i++){DM.schnell=i<von;DM.station=i;const st=A.stationen[i];for(const s of st.schritte)await dmSchritt(s)}DM.schnell=false;demoStop();return}
@@ -3474,9 +3557,9 @@ function demoSprung(d){if(!DM.on||!DM.ablauf)return;const A=DM.ablauf,z=(DM.spru
 function meldeFehler(x){console.error(x);const l=$('leer');l.style.display='';l.style.color='#ff6b6b';l.textContent='Fehler in der Vorführung: '+(x&&x.message||x)}
 function demoStop(){if(!DM.on)return;DM.sprung=null;DM.schnell=false;teleSetzen(45);document.body.classList.remove('dmpj');const proj=DM.ablauf===DEMO_PROJEKT;DM.zf=null;if(AUS)ausfallAus(true);if(MAS_K!=null)masKetteAus();if(proj)$('mas').style.display='none';DM.on=false;DM.paused=false;DM.sp=null;DM.id++;DM.fahrt=null;DM.dreh=0;DM.pfad=null;if(DM.zr){DM.zr=null;tCur=Infinity}
  N.forEach(n=>n.dmAus=false);if(N.length)zeitAnwenden();$('dfade').style.opacity=0;demoCap('');schliesseProfil();waehle(-1);
- $('dmb').textContent='▶ Demo abspielen';$('dmp').style.display='none';$('dmpj').style.display='';$('dmsat').style.display='';
+ $('dmb').textContent='▶ Demo abspielen';$('dmp').style.display='none';$('dmpj').style.display='';$('dmsat').style.display='';$('dmpv').style.display='';
  const v=DM.vorher;DM.vorher=null;if(v&&D!==v.D){DM.intern=true;try{$('ds').value=v.ds;laden(v.D);lauf=v.lauf;if(v.ly&&v.ly!==layout&&$('ly').querySelector('option[value="'+v.ly+'"]:not([hidden])')){$('ly').value=v.ly;setzeLayout(v.ly,true)}}finally{DM.intern=false}}}
-$('dmb').onclick=()=>demoAbspielen(DEMO_EAUTO);$('dmpj').onclick=()=>demoAbspielen(DEMO_PROJEKT);$('dmsat').onclick=()=>demoAbspielen(DEMO_SAT);
+$('dmb').onclick=()=>demoAbspielen(DEMO_EAUTO);$('dmpj').onclick=()=>demoAbspielen(DEMO_PROJEKT);$('dmsat').onclick=()=>demoAbspielen(DEMO_SAT);$('dmpv').onclick=()=>demoAbspielen(DEMO_PV);
 // Version 59 (Wunsch des Nutzers): Arbeitsmodus / Demo-Modus; vorerst Demo-Modus als Voreinstellung, Wahl im Browser gemerkt (4d_modus)
 // Arbeitsmodus: immer Farbschema „Himmel“ und Oberfläche „Satin“ (nicht gespeichert); zurück im Demo-Modus gelten wieder die gemerkten Werte
 function modusSetzen(m,merken){m=m==='arbeit'?'arbeit':'demo';const vorher=document.body.dataset.modus;document.body.dataset.modus=m;
