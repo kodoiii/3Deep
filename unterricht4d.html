@@ -47,7 +47,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#0b0f1a;font:12px Aria
   document.getElementById('u-dsz').onclick = function () { document.getElementById('u-ds').style.display = 'none'; try { frame.contentWindow.focus(); } catch (x) {} };
   var q = (location.search.match(/[?&]thema=([^&]*)/) || [])[1];
   var namen = q ? decodeURIComponent(q).toLowerCase().split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
-  if (!namen.length) { meld('<b>Kein Thema angegeben.</b><br>Bitte den vollständigen Link verwenden, z. B. <code>unterricht.html?thema=supernova</code>.'); return; }
+  if (!namen.length) { frame.src = 'datenraum4d.html?v=28&uebersicht=1'; return; }   /* 4Deep V81: ohne Thema die Unterrichtsseite mit Fächern */
   var falsch = namen.filter(function (n) { return !/^[a-z0-9-]{1,40}$/.test(n); });
   if (falsch.length) { meld('<b>Thema nicht gefunden.</b><br>Bitte den Link prüfen.'); return; }
   if (location.protocol === 'file:') { meld('<b>Diese Seite läuft nur über einen Webserver.</b><br>Für die lokale Nutzung die Einzeldatei verwenden.'); return; }

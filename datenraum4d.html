@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="80">
+<meta name="4deep-darstellung" content="81">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -41,6 +41,7 @@ html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #
 #ust{left:50%;bottom:10px;transform:translateX(-50%);display:none;z-index:12;gap:4px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
 #ust button{min-width:30px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:4px 7px;cursor:pointer;font:inherit}#ust button.an{background:var(--ak);color:#111;border-color:var(--ak)}#ust button.opt{opacity:.55}body.szene #utxt,body.szene #ufr{display:none!important}#ust.eng{gap:3px;padding:5px}#ust.eng button{min-width:24px;padding:3px 5px;font-size:12px}
 #uhin{position:fixed;left:12px;bottom:12px;color:var(--mu);font-size:11px;display:none;z-index:11;text-shadow:0 1px 2px #000}
+#useite{left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:31;padding:18px 22px;width:min(920px,calc(100% - 40px));max-height:calc(100% - 60px);overflow:auto}#useite h1{font-size:20px;margin:0 0 2px}#useite .m{color:var(--mu);font-size:11px}#useite h2{font-size:13px;color:var(--ak);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}#useite .uk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}#useite .uk button{text-align:left;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:8px;padding:9px 11px;cursor:pointer;font:inherit}#useite .uk button:hover{border-color:var(--ak)}#useite .uk b{display:block;font-size:13px;margin-bottom:2px}#useite .uk span{color:var(--mu);font-size:11px}#useite .x{position:absolute;right:12px;top:8px;cursor:pointer;font-size:16px;color:var(--mu)}
 #ustart{left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:30;text-align:center;padding:24px 30px;max-width:min(620px,calc(100% - 40px))}#ustart h1{font-size:22px;margin:0 0 12px}
 #ustart #ugo{font-size:18px;padding:12px 26px;background:var(--ak);color:#111;border-color:var(--ak);margin-top:12px}#ustart .uthemen button.an{border-color:var(--ak)}#ustart .m{color:var(--mu);font-size:11px;margin-top:12px}
 body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:none}body.schueler #st{display:none}body.unterricht #rvw{display:none!important}
@@ -87,11 +88,12 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <select id="ds" class="nurdemo"><option value="">Datenraum wählen …</option><option value="eauto">Demo: Elektroauto (fiktiv)</option><option value="demo">Produktentwicklung (fiktiv, 18 Monate)</option><option value="kauf">Kaufmännisch (fiktiv)</option><option value="projekt">Projekt (fiktiv)</option><option value="konstr">Revisionsvergleich: Werkzeug (fiktiv)</option><option value="sat">Satellit (fiktiv, Klassifizierung)</option><option value="pv">Photovoltaik (fiktiv, Klassifizierung)</option>
   <option value="stress:2000">Leistungstest 2 000 Objekte</option>
   <option value="stress:10000">Leistungstest 10 000 Objekte</option><option value="stress:30000">Leistungstest 30 000 Objekte</option>
-  <optgroup label="Unterricht (eingebettet)"><option value="apollo13">Apollo 13 (1970)</option></optgroup><optgroup label="Unterricht (über Webserver)"><option value="thema:supernova">Supernova Typ Ia</option><option value="thema:hastings">Schlacht von Hastings (1066)</option><option value="thema:prinzip">Photosynthese: Prinzip</option><option value="thema:lichtreaktion">Photosynthese: Lichtreaktion</option><option value="thema:calvin">Photosynthese: Calvin-Zyklus (C₃)</option><option value="thema:c4">Photosynthese: C₄-Pflanzen</option><option value="thema:cam">Photosynthese: CAM-Pflanzen</option><option value="thema:evolution">Photosynthese: Evolution</option><option value="thema:kugelbahn">Photosynthese: Kugelbahn</option><option value="thema:kernfusion">Kernfusion in der Sonne</option><option value="thema:cno">CNO-Zyklus</option></optgroup></select>
+  <optgroup label="Unterricht (eingebettet)"><option value="apollo13">Apollo 13 (1970)</option></optgroup></select>
  <div class="nurdemo" style="display:flex;gap:4px"><button id="dmb" title="Vorführung mit dem Elektroauto (ca. 5 min): Eingriff mit Maus, Taste oder SpaceMouse pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo abspielen</button><button id="dmp" style="display:none;width:auto;white-space:nowrap">⏸ Pause (P)</button></div>
  <button id="dmpj" class="nurdemo" title="Vorführung Projektmanagement (ca. 6 min): Zeitachse, Heute, kritischer Pfad, Handlungsliste mit Belastbarkeit, Fälle per Klick, Engpass und Ausfall, Gate-Reife. Eingriff pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Projekt</button>
  <button id="dmsat" class="nurdemo" title="Vorführung Satellit (ca. 4 min): Klassifizierung als Terrassen, Qualitätsstufe und Strahlung über den Geräten, Abweichungsantrag, Kennwerte mit Lastminderung und Dubletten, Abkündigungen über die Zeit. P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Satellit</button>
  <button id="dmpv" class="nurdemo" title="Vorführung Photovoltaik (ca. 4 min): Klassifizierung der Komponenten als Terrassen, Zelltechnik über den Anlagen, Herkunftsnachweise, Linkchain, Degradation, Technikwechsel über die Zeit. P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Photovoltaik</button>
+ <button id="useb" class="nurdemo" title="Unterrichtsthemen nach Fächern: Physik, Chemie, Biologie, Astronomie, Geschichte, Raumfahrt (Themen über den Webserver)">▶ Unterricht wählen …</button>
  <button id="jl" title="4Deep-JSON oder CRM-Export als ZIP (wird nur im Browser umgewandelt)">Datei laden (JSON / CRM-ZIP) …</button><input type="file" id="jf" accept=".json,.zip,application/json,application/zip" hidden>
  <button id="ubtn" style="display:none" title="Unterricht: Stationen mit Text, Frage und Antwort (← → wechseln, A = Antwort, Esc = beenden)">▶ Unterricht</button>
  <div id="rvw" style="display:none"><label id="rvl">Ablauf</label><div id="rvkopf" style="display:none;margin:2px 0 4px"></div><div class="rvz"><button id="rvz">◀</button><input type="range" id="rvr" min="0" max="0" value="0"><button id="rvv">▶</button></div><div id="rvnam" class="m" style="display:none;justify-content:space-between;font-size:11px"></div><div id="rvt" class="m"></div><div id="rvx" style="display:none"><button id="rvp" title="Revisionen nacheinander zeigen (2,6 s je Revision)">▶ Abspielen</button><div class="cb"><input type="checkbox" id="rvn" checked><span>Änderungen zur nächsten Revision zeigen</span></div><div id="rvinfo" style="margin-top:4px"></div><div id="rvres" style="max-height:30vh;overflow:auto"></div><div class="m" id="rvleg" style="margin-top:4px"><span style="color:#2fbf4a">●</span> neu · <span style="color:#ff9a1a">●</span> Revision geändert · <span style="color:#e0282e">◌</span> entfallen (blass) · <span style="color:#d9b300">●</span> ändert sich in der nächsten Revision. Klick auf einen Eintrag = hinfliegen.</div></div></div>
@@ -150,12 +152,12 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 80 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 81 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
 <div id="tip"></div><div id="legende"></div>
-<div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div>
+<div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div>
 <div id="st"></div>
 
 <script src="three.min.js"></script>
@@ -2602,7 +2604,7 @@ function waehleRaum(v){if(DM.on){DM.vorher=null;demoStop()}eigeneWahl();lauf=nul
  else if(v.startsWith('stress:'))laden(stressDaten(+v.slice(7)));
  else if(v.startsWith('thema:')){const name=v.slice(6);const pfade=['themen/'+name+'.json','3deep-widget/themen/'+name+'.json'];
   ladeKugel(true);const versuch=i=>{if(i>=pfade.length){meld('Thema nicht erreichbar (nur über einen Webserver, nicht per Doppelklick).');return}
-   fetch(pfade[i]).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>laden(j.daten||j),()=>versuch(i+1))};versuch(0)}}   // Version 29: Fehler beim Aufbau nicht mehr als „nicht erreichbar“ verschlucken
+   fetch(pfade[i]).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{laden(j.daten||j);uSeiteStart(name)},()=>versuch(i+1))};versuch(0)}}   // Version 29: Fehler beim Aufbau nicht mehr als „nicht erreichbar“ verschlucken
 function meld(t){ladeKugel(false);$('leer').style.display='';$('leer').textContent=t}
 
 // ---------- Leistung ----------
@@ -2753,6 +2755,24 @@ function sternHimmel(g,W,H){const sAlt=s;s=1987;g.save();
  g.filter='none';for(let i=0;i<2600;i++){const x=rnd()*W,y=H*.5+Math.sin(x/W*Math.PI*2)*H*.12+(rnd()+rnd()-1)*H*.06;g.fillStyle='rgba(255,255,255,'+(.15+rnd()*.5)+')';g.fillRect(x,y,1,1)}
  g.restore();s=sAlt}
 // Stationen (Unterricht)
+/* Version 81 (Wunsch des Nutzers): Unterrichtsseite mit Fächern statt langer Auswahlliste; Themen-Dateien aus 3Deep (themen/<name>.json, über den Webserver). Apollo 13 bleibt im Demo-Modus unter „Datenraum“. */
+const UFAECHER=[['Physik',[['kernfusion','Kernfusion in der Sonne','pp-Kette: Quarks, Positronen, Neutrinos']]],
+ ['Chemie',[['benzol','Benzol','C₆H₆, aromatisch, Elektronendichte'],['wasser','Wasser','H₂O, Ladungsverteilung'],['chiral','(R)-Bromchlorfluormethan','chirales Molekül, Spiegelbild'],['sn2','Reaktion SN2','OH⁻ + CH₃Cl → Methanol + Chlorid'],['carvon','L-Carvon aus D-Limonen','Synthese in 5 Schritten']]],
+ ['Biologie',[['prinzip','Photosynthese: Prinzip','Energieberg, Ratsche, Kok-Zyklus'],['lichtreaktion','Photosynthese: Lichtreaktion','Thylakoidmembran, Z-Schema'],['calvin','Photosynthese: Calvin-Zyklus','C₃: Kohlenstoff einbauen'],['c4','Photosynthese: C₄-Pflanzen','CO₂-Pumpe, Kranzanatomie'],['cam','Photosynthese: CAM-Pflanzen','nachts sammeln, tags einbauen'],['evolution','Photosynthese: Evolution','vom Häm zum Mangan-Cluster'],['kugelbahn','Photosynthese als Kugelbahn','Elektronen als Kugeln']]],
+ ['Astronomie',[['supernova','Supernova Typ Ia','Doppelstern, Explosion, Nickel → Eisen'],['cno','CNO-Zyklus','Kernfusion in großen Sternen']]],
+ ['Geschichte',[['hastings','Schlacht von Hastings (1066)','Gelände, Truppen über 12 Stunden'],['koenige','Könige Frankreichs und Englands','Zeitachse 987 bis heute'],['koenigeschritte','Könige Schritt für Schritt','Zeilen klappen nacheinander auf']]],
+ ['Raumfahrt',[]]];
+let USEITE={auto:null};
+function uSeiteZeigen(){if(DM.on){DM.vorher=null;demoStop()}if(U)uStop();const el=$('useite');
+ el.innerHTML='<span class="x" id="usx" title="Schließen (Esc)">✕</span><h1>Unterricht</h1><div class="m">Thema wählen: Es lädt und startet mit Stationen (← → wechseln, A = Antwort, Esc = beenden). Moleküle: Schritte unter „Ablauf“, Punktwolke im Bedienfeld.</div>'+
+  UFAECHER.map(([f,L])=>'<h2>'+esc(f)+'</h2>'+(L.length?'<div class="uk">'+L.map(t=>'<button data-t="'+t[0]+'"><b>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></button>').join('')+'</div>':'<div class="m">Apollo 13 (1970): vorerst im Demo-Modus unter „Datenraum“.</div>')).join('')+
+  (location.protocol==='file:'?'<div class="m" style="margin-top:12px;color:#e0a040">Hinweis: Themen laden nur über einen Webserver (z. B. GitHub Pages), nicht per Doppelklick.</div>':'');
+ el.style.display='block';{const pn=$('pn'),r=pn&&getComputedStyle(pn).display!=='none'&&pn.getBoundingClientRect().width>0?pn.getBoundingClientRect():null,frei=r?innerWidth-r.right-24:innerWidth;if(r&&frei>560){el.style.width=Math.min(920,frei-16)+'px';el.style.left=(r.right+12+frei/2)+'px'}else{el.style.width='';el.style.left=''}}$('usx').onclick=uSeiteZu;el.querySelectorAll('.uk button').forEach(b=>b.onclick=()=>{uSeiteZu();USEITE.auto=b.dataset.t;$('ds').value='';waehleRaum('thema:'+b.dataset.t)})}
+function uSeiteZu(){$('useite').style.display='none'}
+function uSeiteStart(name){if(USEITE.auto!==name)return;USEITE.auto=null;setTimeout(()=>{const g=D&&D.gespraech;if(g&&Array.isArray(g.stationen)&&g.stationen.length&&!U)uStart(0)},400)}
+$('useb').onclick=()=>{$('useb').blur();uSeiteZeigen()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('useite').style.display==='block'){uSeiteZu();e.preventDefault();e.stopImmediatePropagation()}},true);
+if(/[?&]uebersicht=1/.test(location.search))setTimeout(uSeiteZeigen,300);
 function uDaten(){return U?U.wurzel:D}
 function uKnopf(){const w=uDaten(),g=w&&w.gespraech,an=!!(g&&Array.isArray(g.stationen)&&g.stationen.length);$('ubtn').style.display=an?'':'none';if(!an)return;
  const k=(g.knopf||'▶ Unterricht').replace(/^▶\s*/,'');$('ubtn').textContent=U?'■ '+k+' beenden':'▶ '+k}
