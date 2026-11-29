@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="82">
+<meta name="4deep-darstellung" content="86">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -97,6 +97,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <button id="useb" class="nurdemo" title="Unterrichtsthemen nach Fächern: Physik, Chemie, Biologie, Astronomie, Geschichte, Raumfahrt (Themen über den Webserver)">▶ Unterricht wählen …</button>
  <button id="jl" title="4Deep-JSON oder CRM-Export als ZIP (wird nur im Browser umgewandelt)">Datei laden (JSON / CRM-ZIP) …</button><input type="file" id="jf" accept=".json,.zip,application/json,application/zip" hidden>
  <button id="ubtn" style="display:none" title="Unterricht: Stationen mit Text, Frage und Antwort (← → wechseln, A = Antwort, Esc = beenden)">▶ Unterricht</button>
+ <div id="msw" style="display:none;margin:4px 0"><button id="msb" style="width:100%"></button><div id="mst" class="m" style="margin-top:3px"></div></div>
  <div id="rvw" style="display:none"><label id="rvl">Ablauf</label><div id="rvkopf" style="display:none;margin:2px 0 4px"></div><div class="rvz"><button id="rvz">◀</button><input type="range" id="rvr" min="0" max="0" value="0"><button id="rvv">▶</button></div><div id="rvnam" class="m" style="display:none;justify-content:space-between;font-size:11px"></div><div id="rvt" class="m"></div><div id="rvx" style="display:none"><button id="rvp" title="Revisionen nacheinander zeigen (2,6 s je Revision)">▶ Abspielen</button><div class="cb"><input type="checkbox" id="rvn" checked><span>Änderungen zur nächsten Revision zeigen</span></div><div id="rvinfo" style="margin-top:4px"></div><div id="rvres" style="max-height:30vh;overflow:auto"></div><div class="m" id="rvleg" style="margin-top:4px"><span style="color:#2fbf4a">●</span> neu · <span style="color:#ff9a1a">●</span> Revision geändert · <span style="color:#e0282e">◌</span> entfallen (blass) · <span style="color:#d9b300">●</span> ändert sich in der nächsten Revision. Klick auf einen Eintrag = hinfliegen.</div></div></div>
  <div id="wkw" style="display:none"><label>Punktwolke</label><select id="wks"></select><div id="wkt" class="m"></div></div>
  <div id="fbw" style="display:none"><label>Färbung</label><select id="fbs"></select><div id="fbt" class="m"></div></div>
@@ -153,7 +154,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 82 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 86 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -250,7 +251,7 @@ function teile(L){let n=0;const G=L.map(([g,h])=>{const x=g.index?g.toNonIndexed
    for(let k=0;k<3;k++)C.set(v,(o+i+k)*3)}o+=c;g.dispose()});
  const r=new T.BufferGeometry();r.setAttribute('position',new T.BufferAttribute(P,3));r.setAttribute('normal',new T.BufferAttribute(NO,3));r.setAttribute('uv',new T.BufferAttribute(U,2));r.setAttribute('color',new T.BufferAttribute(C,3));return r}
 // Form in die Kugel mit Radius R um den Ursprung einpassen (wie die übrigen Formen, Kugel = 1)
-function einpassen(g,R){g.computeBoundingBox();const b=g.boundingBox,m=new T.Vector3();b.getCenter(m);g.translate(-m.x,-m.y,-m.z);g.computeBoundingSphere();const f=R/g.boundingSphere.radius;g.scale(f,f,f);g.computeBoundingSphere();return g}
+function einpassen(g,R){g.computeBoundingBox();const b=g.boundingBox,m=new T.Vector3();b.getCenter(m);g.translate(-m.x,-m.y,-m.z);g.computeBoundingSphere();const f=R/g.boundingSphere.radius;g.scale(f,f,f);g.userData.einpass={m,f};g.computeBoundingSphere();return g}
 const Vy=new T.Vector3(0,1,0);
 function glied(a,b,r,seg){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),l=d.length();const g=new T.CapsuleGeometry(r,Math.max(.001,l),2,seg);
  g.applyQuaternion(new T.Quaternion().setFromUnitVectors(Vy,d.normalize()));const m=A.add(B).multiplyScalar(.5);g.translate(m.x,m.y,m.z);return g}
@@ -260,6 +261,53 @@ function biege(g,f){const p=g.attributes.position,v=new T.Vector3();for(let i=0;
 function rundRechteck(w,h,r,kerbe){const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);
  if(kerbe){s.lineTo(-kerbe,y);s.quadraticCurveTo(0,y+kerbe*1.6,kerbe,y)}   // Nasenausschnitt
  s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s}
+// Version 84: Apollo-Raumschiff prozedural in Metern (Kommandomodul, Servicemodul, Mondfähre); Farben als Faktoren auf die Typfarbe
+function apolloTeile(form,q){const G=[],PI=Math.PI,B=(w,h,d,x,y,z,c)=>G.push([new T.BoxGeometry(w,h,d).translate(x,y,z),c]),
+ duese=(x,y,z,dx,dy,dz,c)=>{const g=new T.ConeGeometry(.07,.22,6,1,true);g.applyQuaternion(new T.Quaternion().setFromUnitVectors(Vy,new T.Vector3(-dx,-dy,-dz)));g.translate(x+dx*.12,y+dy*.12,z+dz*.12);G.push([g,c==null?.35:c])},
+ schuessel=(r,tief)=>drehteil([[0,0],[r*.6,tief*.36],[r,tief],[r*.94,tief+.03],[0,.03]],Math.max(8,q)),
+ stab=(a,b,r,c)=>G.push([glied(a,b,r,5),c]),
+ knitter=(x,y,z)=>{const v=.82+.36*Math.abs(Math.sin(x*7.1+y*13.3)*Math.cos(z*9.7-y*5.3));return[1.32*v,.84*v,.14*v]};
+ if(form==='apollo_cm'){   // Kegel 3,9 m Durchmesser, Hitzeschild (braun), Mylar-Segmente, fünf Fenster, Kopplungstunnel mit Sonde
+  const seg=(x,y,z)=>y<.13?[.62,.45,.32]:y>2.42?.55:(Math.floor((Math.atan2(z,x)+PI)/PI*6)%2?1.12:.98);
+  G.push([drehteil([[0,-.28],[1.1,-.22],[1.75,-.1],[1.96,.07],[1.92,.18],[.66,2.18],[.46,2.44],[.42,3],[.2,3.08],[0,3.1]],q*2),seg]);
+  G.push([new T.ConeGeometry(.13,.42,8).translate(0,3.3,0),.75]);
+  const al=Math.atan2(1.26,2),r=y=>1.92-(y-.18)*.63,fen=(a,y,w,h,c)=>{const g=new T.BoxGeometry(w,h,.06).rotateX(-al).rotateY(a).translate(Math.sin(a)*(r(y)+.01),y,Math.cos(a)*(r(y)+.01));G.push([g,c])};
+  fen(0,1.05,.78,.86,.82);fen(0,1.05,.3,.3,.08);fen(1.05,1.0,.32,.32,.08);fen(-1.05,1.0,.32,.32,.08);fen(.34,1.75,.22,.26,.08);fen(-.34,1.75,.22,.26,.08);
+  [PI/2,-PI/2].forEach(a=>{const y=.75;G.push([new T.BoxGeometry(.3,.18,.12).rotateX(-al).rotateY(a).translate(Math.sin(a)*(r(y)+.04),y,Math.cos(a)*(r(y)+.04)),.4])});   // Steuerdüsen
+  return G}
+ if(form==='apollo_sm'){   // Zylinder 3,9 m, 4 m lang (Oberkante y=0), Heizkörper-Streifen, vier Steuerdüsen-Gruppen, Haupttriebwerk, Antenne mit vier Schüsseln
+    [[0,-.85,1.18],[-.85,-1.15,.72],[-1.15,-3.95,1]].forEach(([o,u,c])=>G.push([new T.CylinderGeometry(1.96,1.96,o-u,q*2,1,true).translate(0,(o+u)/2,0),(x,y,z)=>Math.floor((Math.atan2(z,x)+PI)/(2*PI)*q*2+.5)%4===0?c*.74:c]));
+  G.push([new T.CylinderGeometry(1.94,1.94,.04,q*2,1).translate(0,-.01,0),.6]);
+  G.push([new T.CylinderGeometry(1.96,1.55,.25,q*2,1).translate(0,-4.07,0),.5]);
+  G.push([drehteil([[.42,-4.2],[.6,-4.75],[.95,-5.7],[1.25,-6.85],[1.19,-6.87],[.9,-5.7],[.55,-4.75],[0,-4.3]],q+4),(x,y,z)=>y>-4.9?.62:.38]);
+  [PI/4,3*PI/4,5*PI/4,7*PI/4].forEach(a=>{const c=Math.cos(a),s=Math.sin(a),x=c*2.08,z=s*2.08,y=-1;
+   G.push([new T.BoxGeometry(.25,.7,.42).rotateY(-a).translate(x,y,z),1.15]);
+   duese(x,y+.35,z,0,1,0);duese(x,y-.35,z,0,-1,0);duese(x+(-s)*.21,y,z+c*.21,-s,0,c);duese(x-(-s)*.21,y,z-c*.21,s,0,-c)});
+  const P=new T.Vector3(-3.1,-4.9,0);stab([-1.9,-3.9,0],[P.x+.25,P.y,0],.06,.8);G.push([new T.BoxGeometry(.25,.25,.25).translate(P.x+.15,P.y,0),.7]);
+  [[.42,.42],[.42,-.42],[-.42,.42],[-.42,-.42]].forEach(([dy,dz])=>G.push([schuessel(.38,.16).rotateZ(PI/2).translate(P.x,P.y+dy,dz),1.15]));
+  return G}
+ if(form==='apollo_lm'||form==='apollo_lm_ein'){const ein=form==='apollo_lm_ein';   // Version 85: apollo_lm_ein = Landebeine eingeklappt (Start bis Abtrennen)
+   // aufrecht gebaut (Beine unten), wird für den gekoppelten Flug umgedreht: Abstiegsstufe in Goldfolie, vier Beine mit Tellern, kantige Aufstiegsstufe
+  G.push([new T.CylinderGeometry(2.1,2.1,1.7,8,1).rotateY(PI/8).translate(0,.85,0),knitter]);
+  G.push([new T.CylinderGeometry(2.02,2.1,.1,8).rotateY(PI/8).translate(0,1.75,0),.32]);
+  G.push([drehteil([[.35,0],[.75,-.72],[.71,-.74],[0,-.06]],q+4),.42]);
+  [1,3,5,7].forEach((k,j)=>{const a=k*PI/4,c=Math.cos(a),s=Math.sin(a),P=(r,y,t)=>[c*r-s*(t||0),y,s*r+c*(t||0)];
+   if(ein){stab(P(1.98,1.45),P(2.45,3.55),.09,[1.3,.84,.14]);stab(P(2.3,2.75),P(2.1,.3,.75),.05,.9);stab(P(2.3,2.75),P(2.1,.3,-.75),.05,.9);
+    G.push([new T.CylinderGeometry(.46,.36,.14,10,1).rotateZ(-.35).rotateY(-a).translate(...P(2.62,3.72)),.95]);if(j===0)B(.9,.06,.7,...P(2.4,1.65),.85);return}
+   stab(P(1.95,1.35),P(3.9,-.88),.09,[1.3,.84,.14]);stab(P(3.25,-.42),P(2.05,.12,.75),.05,.9);stab(P(3.25,-.42),P(2.05,.12,-.75),.05,.9);
+   G.push([new T.CylinderGeometry(.46,.36,.14,10,1).translate(...P(3.98,-.98)),.95]);if(j!==0)stab(P(3.98,-1.04),P(3.98,-2.4),.02,.8);
+   if(j===0){for(let i=0;i<5;i++)G.push([new T.BoxGeometry(.5,.04,.08).translate(...P(2.3+i*.32,1.0-i*.36)),.85]);B(.9,.06,.7,...P(2.4,1.65),.85)}});
+  const hell=[.82,.83,.87],dunkel=[.24,.24,.27];
+  B(2.35,1.9,1.6,0,2.85,.45,hell);B(2.6,1.3,1.4,0,2.65,-1.05,dunkel);B(2.0,.5,1.3,0,3.5,-.95,hell);
+  G.push([new T.BoxGeometry(.9,.9,.05).translate(0,2.4,1.27),.6]);
+  [-1,1].forEach(sx=>{G.push([new T.BoxGeometry(.55,.48,.05).rotateX(-.55).rotateY(-sx*.38).translate(sx*.55,3.38,1.22),.08]);G.push([kugel(.55,sx*1.42,2.55,-.15,Math.max(8,q)),hell])});
+  G.push([new T.CylinderGeometry(.48,.52,.6,q,1).translate(0,4.05,-.1),hell]);G.push([new T.CylinderGeometry(.42,.42,.06,q,1).translate(0,4.37,-.1),.5]);
+  G.push([schuessel(.42,.18).rotateX(.9).translate(0,3.95,.85),1.15]);
+  stab([.9,3.7,-.4],[1.55,4.25,-.4],.04,.8);G.push([schuessel(.32,.14).rotateZ(-.7).translate(1.6,4.3,-.4),1.15]);
+  stab([-.9,3.75,-.6],[-1.3,4.6,-.85],.025,.8);stab([.4,3.75,-1.2],[.65,4.55,-1.6],.025,.8);
+  [[-1,1],[1,1],[-1,-1],[1,-1]].forEach(([sx,sz])=>{const x=sx*1.3,y=3.55,z=sz*.85+.05;B(.3,.3,.3,x,y,z,.9);duese(x,y+.15,z,0,1,0);duese(x,y-.15,z,0,-1,0);duese(x+sx*.15,y,z,sx,0,0);duese(x,y,z+sz*.15,0,0,sz)});
+  return G}
+ return null}
 function symbolGeo(form,grob){const q=grob?6:12;let L;
  switch(form){
   case'figur':   // Spielfigur: Sockel, Körper mit Schultern, Hals, Kopf
@@ -320,11 +368,44 @@ function symbolGeo(form,grob){const q=grob?6:12;let L;
    const band=new T.TorusGeometry(1,.07,6,grob?24:44);band.rotateX(Math.PI/2);band.scale(.95,2.4,1.12);band.translate(0,0,-1.62);
    const oben=new T.TorusGeometry(1.15,.06,6,grob?12:24,Math.PI);oben.rotateY(Math.PI/2);oben.scale(1,.55,.98);oben.translate(0,.2,-1.62);
    L=[[gh,1],[vis,.12],kam(-.68,.27),kam(.68,.27),kam(-.68,-.27),kam(.68,-.27),[pol,.14],[band,.28],[oben,.28]];break}
+  case'apollo_cm':case'apollo_sm':case'apollo_lm':case'apollo_lm_ein':L=apolloTeile(form,q);break;   // Version 84
   default:return null}
- const g=einpassen(teile(L),{zettel:1.25,klemmbrett:1.3,vrbrille:1.3,gehry:1.35,wright:1.35,puppe:1.45,pille:1}[form]||1.15);
- if(form==='zettel'||form==='klemmbrett'){g.rotateX(-.15);g.rotateY(-.35)}else if(form==='vrbrille'){g.rotateX(.18);g.rotateY(-.75)}else if(form==='gehry')g.rotateY(-.5);else if(form==='wright')g.rotateY(.6);else g.rotateY(-.2);
+ const g0=teile(L);if(/^apollo_lm/.test(form))g0.rotateX(Math.PI);
+ if(form==='apollo_lm_ein'){const r=geo('apollo_lm',grob).userData.einpass;g0.translate(-r.m.x,-r.m.y,-r.m.z);g0.scale(r.f,r.f,r.f);g0.computeBoundingSphere();return g0}   /* gleicher Maßstab und Mittelpunkt wie ausgeklappt */   /* Mondfähre im gekoppelten Flug umgedreht (Kopplungstunnel zum Kommandomodul) */
+ const g=einpassen(g0,{zettel:1.25,klemmbrett:1.3,vrbrille:1.3,gehry:1.35,wright:1.35,puppe:1.45,pille:1}[form]||1.15);
+ if(form==='zettel'||form==='klemmbrett'){g.rotateX(-.15);g.rotateY(-.35)}else if(form==='vrbrille'){g.rotateX(.18);g.rotateY(-.75)}else if(form==='gehry')g.rotateY(-.5);else if(form==='wright')g.rotateY(.6);else if(!/^apollo_/.test(form))g.rotateY(-.2);
  return g}
 const GEO={};
+// ---------- Version 84: Texturen (Datenfeld „textur“ an Typ oder Objekt: 'erde', 'mond' aus texturen4d.js oder eine Bild-Adresse) ----------
+// Kugel mit Karte (Länge 0 zeigt nach +x, Drehung in Grad um die Hochachse), Licht nur von der Sonne (Tag-Nacht-Grenze), Nachtseite mit Stadtlichtern, Erde mit Lufthülle
+let SONNE_DIR=null,TX_LADEN=false;const GLOBUS={};
+function texturQuelle(tex){const X=window.TEXTUREN4D;if(X&&X[tex])return X[tex];return /[\/.]/.test(tex)?{karte:tex}:null}
+function texturenLaden(){if(window.TEXTUREN4D||TX_LADEN)return;TX_LADEN=true;const e=document.createElement('script');e.src='texturen4d.js';
+ e.onload=()=>Object.keys(GLOBUS).forEach(globusKarten);e.onerror=()=>console.warn('4Deep: texturen4d.js nicht gefunden – Kugeln ohne Textur');document.head.appendChild(e)}
+function globusKarten(tex){const G=GLOBUS[tex],q=texturQuelle(tex);if(!G||!q||G.geladen)return;G.geladen=true;const L=new T.TextureLoader(),m=G.mat,an=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ G.u.atmo.value=q.atmosphaere?1:0;
+ L.load(q.karte,t=>{t.encoding=T.sRGBEncoding;t.anisotropy=an;m.map=t;m.needsUpdate=true;G.ok=true;neu()},undefined,()=>console.warn('4Deep: Textur nicht ladbar: '+tex));
+ if(q.nacht)L.load(q.nacht,t=>{t.encoding=T.sRGBEncoding;m.emissiveMap=t;m.emissive.set(0xffffff);m.needsUpdate=true;neu()})}
+function globusMaterial(tex){if(GLOBUS[tex])return GLOBUS[tex].mat;
+ const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.9,metalness:0,envMapIntensity:0}),u={atmo:{value:0}};
+ m.onBeforeCompile=sh=>{sh.uniforms.uAtmo=u.atmo;sh.fragmentShader='uniform float uAtmo;\n'+sh.fragmentShader.replace('#include <color_fragment>','#ifndef USE_MAP\n#include <color_fragment>\n#endif')
+  .replace('#include <output_fragment>',`
+#if NUM_DIR_LIGHTS>0
+ float sd=dot(normal,directionalLights[0].direction);
+#else
+ float sd=.6;
+#endif
+ vec3 col=diffuseColor.rgb*(max(sd,0.)*1.3+.03);
+ #ifdef USE_EMISSIVEMAP
+ col+=totalEmissiveRadiance*(1.-smoothstep(-.18,.06,sd))*1.3;
+ #endif
+ float rim=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.4);
+ col+=uAtmo*vec3(.32,.58,1.)*(rim*.85+.05)*smoothstep(-.35,.35,sd);
+ gl_FragColor=vec4(col,diffuseColor.a);`)};
+ m.customProgramCacheKey=()=>'globus84';GLOBUS[tex]={mat:m,u};
+ if(texturQuelle(tex))globusKarten(tex);else texturenLaden();return m}
+function globusGeo(tex,dreh){const k='globus|'+tex+'|'+dreh;if(GEO[k])return GEO[k];const q=texturQuelle(tex)||{},g=new T.SphereGeometry(1,72,36);
+ g.rotateY((dreh||0)*Math.PI/180);if(q.neigung)g.rotateZ(-q.neigung*Math.PI/180);return GEO[k]=g}
 function geo(form,grob){
  if(form==='bust')form=SYM_PERSON;else if(form==='gebaeude')form=SYM_FIRMA;
  const key=form+(grob?'~':'');if(GEO[key])return GEO[key];let g;
@@ -408,7 +489,7 @@ function laden(daten,opt){
   if(o._rv){const ts=Object.values(o._rv).map(m=>{const mm=m.meta||{};let t=zeit(m.start);if(!isFinite(t))t=zeit(mm.Erstellt);return t}).filter(isFinite);if(ts.length)t0=Math.min(...ts)}   // Version 70: zusammengefasste Revisionen ab der ersten
   const t1=zeit(o.end);let tg=zeit(meta['Geändert']!=null?meta['Geändert']:meta.Modified);if(!(tg>t0+864e5))tg=NaN;   // Änderung (Widget-Daten) leuchtet beim Zeitraffer auf
   const sz=(+o.size||+ty.size||med)/med;
-  const n={id:o.id,o,ty:o.type,stufe:reifeStufe(o),name:o.name||String(o.id),form:ty.shape||formNachName(ty.label||o.type),col:schemaFarbe(kraeftig(farbe(o.color||ty.color))),_cq:o.color||ty.color,r:1.7*Math.max(.35,Math.min(3.2,Math.sqrt(sz))),
+  const n={id:o.id,o,ty:o.type,stufe:reifeStufe(o),name:o.name||String(o.id),form:(o.textur||ty.textur)?'globus':ty.shape||formNachName(ty.label||o.type),tex:String(o.textur||ty.textur||''),dreh:+(o.drehung!=null?o.drehung:ty.drehung)||0,col:schemaFarbe(kraeftig(farbe(o.color||ty.color))),_cq:o.color||ty.color,r:1.7*Math.max(.35,Math.min(3.2,Math.sqrt(sz))),
    t0,t1,tg,pos:new T.Vector3(),ziel:new T.Vector3(),s:0,sZiel:1,i:N.length,nb:[],fest:o.pos,warn:o.warnung?String(o.warnung):'',rv:o._rv||null,erb:!!o._erb,o0:o};
   const a=alt[o.id];if(a){n.pos.copy(a.pos);n.s=a.s;n.alt=true}
   {let a=zeit(o.start),b=zeit(o.end);if(isNaN(a))a=b;if(isNaN(b))b=a;if(isFinite(a)){if(b<a){const x=a;a=b;b=x}n.ts=a;n.te=b}const pg=o.progress==null||o.progress===''?NaN:+o.progress;if(isFinite(pg))n.pg=Math.max(0,Math.min(100,pg));if(o.critical!=null)n.kritG=!!o.critical}   // Version 57: Projektfelder wie 3Deep 92
@@ -429,12 +510,12 @@ function laden(daten,opt){
  baueMeshes();legende();suFuellen(!!opt.behalten);
  const hatPos=N.some(n=>n.fest);
  axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!PROJ;$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display=Array.isArray(daten.chronik)&&daten.chronik.length?'':'none';if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
- rvVorbereiten(daten);
+ rvVorbereiten(daten);if(N.some(n=>n.o.shapeRev))baueMeshes();   /* Version 85: Form je Schritt gleich zum ersten Schritt */
  let ly=opt.behalten?layout:(daten.layout==='baum'||daten.layout==='kegel'||daten.layout==='klasse'?daten.layout:daten.layout==='achsen'&&AXP.length?'achsen':daten.layout==='plan'&&PROJ?'plan':daten.layout==='plan'||daten.zeitArt?'zeit':hatPos?'fest':'netz');
  if(!opt.behalten&&daten.skyline&&skyFirmen().length)ly='skyline';   // Version 36 (Wunsch des Nutzers): mit Firmen-Kennzahlen immer zuerst die Skyline
  if(!$('ly').querySelector('option[value="'+ly+'"]'))ly='netz';
  $('ly').value=ly;setzeLayout(ly,!opt.behalten);
- wkVorbereiten(daten);fbVorbereiten(daten);gelSetzen(daten.gelaende);figBauen();sterneSetzen(daten.hintergrund==='sterne');wieseSetzen(daten.hintergrund==='wiese');uKnopf();
+ wkVorbereiten(daten);fbVorbereiten(daten);gelSetzen(daten.gelaende);figBauen();msVorbereiten(daten);SONNE_DIR=Array.isArray(daten.sonne)&&daten.sonne.length===3&&daten.sonne.every(v=>isFinite(+v))?new T.Vector3(...daten.sonne.map(Number)).normalize():null;sterneSetzen(daten.hintergrund==='sterne');wieseSetzen(daten.hintergrund==='wiese');uKnopf();
  if(!opt.behalten&&isFinite(+daten.blickHoehe)&&daten.blickHoehe!=null){K.nick=Math.min(1.3,.15+(+daten.blickHoehe)*.75)}   // Version 29: Neigung von oben wie 3Deep
  sel=-1;schliesseProfil();kurveBauen();zeitAnwenden();neu();
 }
@@ -626,10 +707,11 @@ function baueMeshes(){
  if(kantenMesh){scene.remove(kantenMesh);kantenMesh.dispose();kantenMesh=null}
  if(trompMesh){scene.remove(trompMesh);trompMesh.dispose();trompMesh=null}trompE=[];
  if(balkenMesh){scene.remove(balkenMesh);balkenMesh.dispose();balkenMesh=null}
- const nachForm={};N.forEach(n=>{const k=n.form+'|'+n.stufe;(nachForm[k]=nachForm[k]||[]).push(n)});glanzAn=$('glanz').checked&&N.length<=GLANZ_BIS;
+ N.forEach(n=>{if(n.o.shapeRev&&RV.ids.length)revForm(n)});   /* Version 85: Form je Schritt */
+ const nachForm={};N.forEach(n=>{const k=n.form+'|'+n.stufe+(n.tex?'|'+n.tex+'|'+n.dreh:'');(nachForm[k]=nachForm[k]||[]).push(n)});glanzAn=$('glanz').checked&&N.length<=GLANZ_BIS;
  const schatten=$('schatten').checked&&N.length<=12000;
  Object.keys(nachForm).forEach(f=>{const liste=nachForm[f];
-  const [form,stufe]=f.split('|');const mat=material(stufe,form),gg=geo(form,N.length>5000);if(gg.attributes.color)mat.vertexColors=true;
+  const [form,stufe,tex,dreh]=f.split('|');const mat=tex?globusMaterial(tex):material(stufe,form),gg=tex?globusGeo(tex,+dreh||0):geo(form,N.length>5000);if(gg.attributes.color)mat.vertexColors=true;
   const mesh=new T.InstancedMesh(gg,mat,liste.length);mesh.castShadow=schatten;mesh.receiveShadow=false;
   mesh.instanceMatrix.setUsage(T.DynamicDrawUsage);mesh.frustumCulled=false;   // r149: Hüllkugel nur der Grundform, daher nicht wegschneiden
   liste.forEach((n,k)=>{n.g=gruppen.length;n.k=k;mesh.setColorAt(k,n.col)});
@@ -747,7 +829,7 @@ function setzeLayout(ly,kamera){
  else if(ly==='skyline'){skyline(L);if(kamera){const rw=SKY?SKY.reihen:9;/* Version 50: eine Reihe fast auf Augenhöhe (P3), zwei Reihen halbhoch, viele wie bisher */K.gier=rw<=1?-.15:rw===2?-.3:-.5;K.nick=rw<=1?.04:rw===2?.25:.42}}
  else if(ly==='reise'){reise(L);if(kamera){K.gier=-.35;K.nick=.5}}
  else if(ly==='achsen'){achsenLayout(L);if(kamera){K.gier=-.3;K.nick=.32}}
- else if(ly==='fest'){const b=new T.Box3();N.forEach((n,i)=>{const p=revPos(n.o,RV.akt)||n.fest;if(Array.isArray(p))n.ziel.set(+p[0]||0,+p[1]||0,+p[2]||0);else if(p)n.ziel.set(+p.x||0,+p.y||0,+p.z||0);else n.ziel.set(0,-L*3,i*.5);
+ else if(ly==='fest'){const b=new T.Box3();N.forEach((n,i)=>{const p=revPos(n.o,RV.akt)||n.fest;if(n.o.rot||n.o.rotRev)rotSetzen(n);if(Array.isArray(p))n.ziel.set(+p[0]||0,+p[1]||0,+p[2]||0);else if(p)n.ziel.set(+p.x||0,+p.y||0,+p.z||0);else n.ziel.set(0,-L*3,i*.5);
    b.expandByPoint(n.ziel);if(n.o.posRev)Object.values(n.o.posRev).forEach(q=>{if(Array.isArray(q))b.expandByPoint(V2.set(+q[0]||0,+q[1]||0,+q[2]||0))})});
   // auf übliche Größe bringen (Hülle aller Schritte); Version 28: Daten mit layout 'fest' (Unterricht, Moleküle) mit Größen in Dateneinheiten wie 3Deep
   const g=b.getSize(V).length()||1,f=Math.max(1,Math.sqrt(N.length)*L/g);FEST_F=f;N.forEach(n=>n.ziel.multiplyScalar(f));
@@ -1040,12 +1122,12 @@ function faerben(){
 // ---------- Bild je Frame ----------
 function bewegen(dt){
  let bewegt=false;const a=1-Math.pow(.0015,dt);   // gleitend zum Ziel
- for(const n of N){n.m=false;const d=n.pos.distanceToSquared(n.ziel);if(d>1e-4){n.pos.lerp(n.ziel,a);n.m=true}const ds=n.sZiel-n.s;if(Math.abs(ds)>1e-3){n.s+=ds*Math.min(1,dt*6);n.m=true}else if(n.s!==n.sZiel){n.s=n.sZiel;n.m=true}if(n.m)bewegt=true}
+ for(const n of N){n.m=false;const d=n.pos.distanceToSquared(n.ziel);if(d>1e-4){n.pos.lerp(n.ziel,a);n.m=true}const ds=n.sZiel-n.s;if(Math.abs(ds)>1e-3){n.s+=ds*Math.min(1,dt*6);n.m=true}else if(n.s!==n.sZiel){n.s=n.sZiel;n.m=true}if(n.qz&&n.q.angleTo(n.qz)>1e-3){n.q.rotateTowards(n.qz,dt*2.2);n.m=true}if(n.m)bewegt=true}
  if(!bewegt&&!dirty)return false;
  const alle=matAlle;matAlle=false;if(!bewegt&&!alle)return true;
  // nur Matrizen bewegter Objekte neu (direkt ins Feld: Skalierung + Lage)
  for(const g of gruppen){const A=g.mesh.instanceMatrix.array,li=g.liste;let ge=false;
-  for(let k=0;k<li.length;k++){const n=li[k];if(!n.m&&!alle)continue;const o=k*16,sc=n.fig?0:n.r*n.s;A[o]=A[o+5]=A[o+10]=sc;A[o+1]=A[o+2]=A[o+3]=A[o+4]=A[o+6]=A[o+7]=A[o+8]=A[o+9]=A[o+11]=0;A[o+12]=n.pos.x;A[o+13]=n.pos.y;A[o+14]=n.pos.z;A[o+15]=1;ge=true}
+  for(let k=0;k<li.length;k++){const n=li[k];if(!n.m&&!alle)continue;const o=k*16,sc=n.fig?0:n.r*n.s;if(n.q){M4.compose(n.pos,n.q,SK.setScalar(sc)).toArray(A,o);ge=true;continue}A[o]=A[o+5]=A[o+10]=sc;A[o+1]=A[o+2]=A[o+3]=A[o+4]=A[o+6]=A[o+7]=A[o+8]=A[o+9]=A[o+11]=0;A[o+12]=n.pos.x;A[o+13]=n.pos.y;A[o+14]=n.pos.z;A[o+15]=1;ge=true}
   if(ge)g.mesh.instanceMatrix.needsUpdate=true}
  if(kantenMesh){const zeig=$('kanten').checked&&layout!=='reise';kantenMesh.visible=zeig;if(trompMesh)trompMesh.visible=zeig;if(zeig){let ge=false;
   const A=kantenLinien?kantenMesh.geometry.attributes.position.array:kantenMesh.instanceMatrix.array;
@@ -1071,7 +1153,7 @@ function bodenSetzen(){
  const b=new T.Box3();N.forEach(n=>b.expandByPoint(n.ziel));if(b.isEmpty())b.set(V.set(-10,-10,-10),V2.set(10,10,10));
  const c=b.getCenter(new T.Vector3()),r=Math.max(20,b.getSize(new T.Vector3()).length()/2);
  const y=b.min.y-4;boden.position.set(c.x,y,c.z);boden.scale.setScalar(r*1.6);platten.position.set(c.x,y-.02,c.z);platten.scale.setScalar(r*1.6);gegen.position.set(c.x-r*.8,c.y+r*.5,c.z-r*1.4);gegen.target.position.copy(c);gitter.position.set(c.x,y+.01,c.z);gitter.scale.setScalar(r*1.6);
- sonne.position.set(c.x+r*.6,c.y+r*1.6,c.z+r*.8);sonne.target.position.copy(c);let rs=r;
+ sonne.position.set(c.x+r*.6,c.y+r*1.6,c.z+r*.8);if(SONNE_DIR)sonne.position.copy(c).addScaledVector(SONNE_DIR,r*1.8);sonne.target.position.copy(c);let rs=r;   /* Version 84: daten.sonne = Richtung zur Sonne */
  if(GEL){const G=GEL,F=FEST_F;rs=Math.max(r,Math.hypot((G.nx-1)*G.dx,(G.nz-1)*G.dz)*F*.5);boden.visible=gitter.visible=platten.visible=false}if(WIESE&&TL.dir)sonne.position.copy(c).addScaledVector(TL.dir,rs*2.2);   // Version 29: Sonne nach Uhrzeit, Schatten über das ganze Gelände
  const sc=sonne.shadow.camera;sc.left=sc.bottom=-rs*1.3;sc.right=sc.top=rs*1.3;sc.near=.5;sc.far=rs*5;sc.updateProjectionMatrix();
  scene.fog.near=r*5;scene.fog.far=r*16;if(GEL){const du=TL.dunst||0;scene.fog.near=rs*(4-2.6*du);scene.fog.far=rs*(14-8*du)}zeitEbene.position.y=c.y;zeitEbene.position.z=c.z;heuteEbene.position.y=c.y;heuteEbene.position.z=c.z;welt={c,r};
@@ -1192,7 +1274,7 @@ function bezListe(n){const RT=(D&&D.relTypes)||{},kn=E.filter(k=>k.a===n||k.b===
  let h='';Object.keys(gr).sort((a,b)=>gr[b].length-gr[a].length).forEach(g=>{const L=gr[g];h+='<div class="bzg">'+esc(g)+' · '+L.length+'</div>'+L.slice(0,100).map(k=>{const o2=k.a===n?k.b:k.a;
   return'<div class="it" data-i="'+o2.i+'">'+(k.a===n?'→':'←')+' '+esc(o2.name)+' <span>'+esc((TY[o2.ty]||{}).label||o2.ty)+'</span></div>'}).join('')+(L.length>100?'<div class="bzg">… und '+(L.length-100)+' weitere</div>':'')});
  return'<details class="bz"'+(prof.auf?' open':'')+'><summary>Beziehungen ('+kn.length+')</summary><div class="bzl">'+h+'</div></details>'}
-const FORMNAME={sphere:'Kugel',box:'Würfel',torus:'Torus',dodecahedron:'Dodekaeder',diamond:'Raute',octagon:'Achteck',triangle:'Dreieck',book:'Buch',folder:'Ordner',bust:'Person',gebaeude:'Firma',zettel:'Zettel',klemmbrett:'Klemmbrett',vrbrille:'VR-Brille',alien:'Alien',figur:'Spielfigur',bueste:'Büste',puppe:'Gliederpuppe',avatar:'Avatar',pille:'Pille',gehry:'Gebäude (Gehry-Stil)',wright:'Gebäude (Wright-Stil)',bar:'Balken',linie:'Linie',muenze:'Goldmünze',saphir:'Saphir'};
+const FORMNAME={sphere:'Kugel',box:'Würfel',torus:'Torus',dodecahedron:'Dodekaeder',diamond:'Raute',octagon:'Achteck',triangle:'Dreieck',book:'Buch',folder:'Ordner',bust:'Person',gebaeude:'Firma',zettel:'Zettel',klemmbrett:'Klemmbrett',vrbrille:'VR-Brille',alien:'Alien',figur:'Spielfigur',bueste:'Büste',puppe:'Gliederpuppe',avatar:'Avatar',pille:'Pille',gehry:'Gebäude (Gehry-Stil)',wright:'Gebäude (Wright-Stil)',bar:'Balken',linie:'Linie',muenze:'Goldmünze',saphir:'Saphir',apollo_cm:'Apollo-Kommandomodul',apollo_sm:'Apollo-Servicemodul',apollo_lm:'Apollo-Mondfähre',apollo_lm_ein:'Apollo-Mondfähre (Beine eingeklappt)',globus:'Kugel mit Textur'};
 const bildAdr=u=>{if(typeof u!=='string')return'';u=u.trim();return u&&(/^(https?:|data:image\/|blob:)/i.test(u)||!/^[a-z][a-z0-9+.-]*:/i.test(u))?u:''};
 function profilAttr(n){const o=n.o,RT=(D&&D.relTypes)||{},meta=o.meta||{};
  const A=[['Name',n.name],['Typ',(TY[n.ty]||{}).label||n.ty],['ID',String(o.id)]];if(o.state)A.push(['Reifegrad',o.state+(n.stufe!=='normal'?' ('+STUFEN[n.stufe].replace(/^[^(]*\(|\)$/g,'')+')':'')]);
@@ -1738,7 +1820,7 @@ function smTick(dt,jetzt){if(!SM.dev)return;const bm=k=>SM.map[k]!=null&&SM.btn.
 // ---------- 3D-TV (wie datenraum3d.html): Side-by-Side / Top-and-Bottom, je Auge halbe Breite bzw. Höhe (gestaucht, der Fernseher zieht es wieder auseinander) ----------
 const ST={on:false,tb:false,tausch:false,tiefe:1,ebene:1,fs:false,msg:'',msgT:0,cams:null,leer:false};
 const stereo=new T.StereoCamera();let PCAM=cam;
-function zeichnen(){if(!ST.on){renderer.render(scene,cam);return}
+function zeichnen(){if(SP.p)SP.p.material.uniforms.pr.value=renderer.getPixelRatio();if(!ST.on){renderer.render(scene,cam);return}
  cam.updateMatrixWorld();cam.focus=Math.max(1,K.dist*ST.ebene);stereo.eyeSep=K.dist/40*ST.tiefe;stereo.update(cam);   // Nullebene (Bildschirm) im Abstand Drehpunkt × Ebene
  const A=ST.tausch?[stereo.cameraR,stereo.cameraL]:[stereo.cameraL,stereo.cameraR],w=cv.clientWidth,h=cv.clientHeight;A.forEach(c=>c.matrixWorldInverse.copy(c.matrixWorld).invert());ST.cams=A;
  renderer.setScissorTest(true);renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;   // Schatten nur einmal je Bild berechnen
@@ -1787,7 +1869,8 @@ addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.d
 function leseDatei(f){if(DM.on){DM.vorher=null;demoStop()}if(/\.zip$/i.test(f.name)){leseZip(f);return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(istMassnahmenDatei(j)){massnahmenLaden(j);return}if(j&&j.format==='4deep-gebaeude'){j._datei=f.name;gebaeudeLaden([j]);return}   /* Version 63 */eigeneWahl();lauf=null;laden(j.daten&&j.daten.nodes?j.daten:j)}catch(e){meld('Datei ist kein gültiges JSON: '+e.message)}};r.readAsText(f)}
 $('ds').onchange=e=>waehleRaum(e.target.value);
 $('ubtn').onclick=()=>{if(U)uBeenden();else uStart(0)};$('wks').onchange=e=>wkWahl(e.target.value);$('fbs').onchange=e=>fbSetzen(e.target.value);
-$('rvr').oninput=e=>{rvStop();rvSetzen(RV.ids[+e.target.value])};$('rvz').onclick=()=>{rvStop();rvSetzen(RV.ids[Math.max(0,RV.ids.indexOf(RV.akt)-1)])};$('rvv').onclick=()=>{rvStop();rvSetzen(RV.ids[Math.min(RV.ids.length-1,RV.ids.indexOf(RV.akt)+1)])};
+$('rvr').oninput=e=>{rvStop();rvSetzen(RV.ids[+e.target.value])};$('msb').onclick=()=>msUmschalten();
+$('rvz').onclick=()=>{rvStop();rvSetzen(RV.ids[Math.max(0,RV.ids.indexOf(RV.akt)-1)])};$('rvv').onclick=()=>{rvStop();rvSetzen(RV.ids[Math.min(RV.ids.length-1,RV.ids.indexOf(RV.akt)+1)])};
 $('rvn').onchange=()=>{if(RV.vgl)rvAnwenden()};$('rvp').onclick=()=>{if(!RV.vgl)return;if(RV.play){rvStop();return}if(RV.ids.indexOf(RV.akt)>=RV.ids.length-1)rvSetzen(RV.ids[0]);$('rvp').textContent='⏸ Anhalten';
  RV.play=setInterval(()=>{const j=RV.ids.indexOf(RV.akt);if(j>=RV.ids.length-1){rvStop();return}rvSetzen(RV.ids[j+1])},2600)};
 // ---------- Version 19: CRM-Export (ZIP mit busses/… und rels/…) direkt laden, Umwandlung nur im Browser ----------
@@ -2268,33 +2351,34 @@ function apollo13Plm(){const P=['P1','P2','P3','P4','P5','P6'],ab=i=>P.slice(i-1
   revisionen:[{id:'P1',titel:'1965: Änderung'},{id:'P2',titel:'1965: Prüfung der Änderung (2026 gedacht)'},{id:'P3',titel:'Oktober 1968: Sturz'},{id:'P4',titel:'März 1970: Countdown-Test'},{id:'P5',titel:'März 1970: Sonderverfahren'},{id:'P6',titel:'Entscheidung (2026 gedacht)'}],
   revStart:'P1',revisionenTitel:'Stand',revKanten:false,hinweisText:'Gedankenexperiment: Objekte und Ereignisse 1965–1970 belegt (Bericht des Apollo 13 Review Board), rote Achtecke, Aufgabe und Entscheidung = Plattform 2026 (fiktiv)'}}
 function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Math.round(x*100)/100,P=(x,y,z)=>[r2(x),r2(y),r2(z)],rv=(a,b)=>R.slice(a-1,b);
- const hin=u=>P(8+86*u,3*Math.sin(Math.PI*u),9*Math.cos(Math.PI*u)),rueck=u=>P(94-86*u,-3*Math.sin(Math.PI*u),9*Math.cos(Math.PI*u)),
-  mond=g=>{const a=g*Math.PI/180;return P(100+10.8*Math.cos(a),0,10.8*Math.sin(a))};
+ const DM=210;   /* Version 86: Abstand Erde–Mond 30 Erdradien (Erde Radius 7), halb so weit wie in Wirklichkeit (60,3 Erdradien); vorher 100 */
+ const hin=u=>P(8+(DM-14)*u,5*Math.sin(Math.PI*u),14*Math.cos(Math.PI*u)),rueck=u=>P(DM-6-(DM-14)*u,-5*Math.sin(Math.PI*u),14*Math.cos(Math.PI*u)),
+  mond=g=>{const a=g*Math.PI/180;return P(DM+10.8*Math.cos(a),0,10.8*Math.sin(a))};
  // Lage des Raumschiffs je Schritt (Kommandomodul); 13/14 = Abtrennen Servicemodul/Aquarius, 15 = Wasserung
  const A={1:[5,11.5,7],2:hin(.04),3:hin(.3),4:hin(.8),5:hin(.8),6:hin(.83),7:hin(.86),8:hin(.9),9:mond(0),10:mond(70),11:rueck(.2),12:rueck(.55),13:rueck(.93),14:rueck(.97),15:[5.5,-2,-8.5]};
  const nodes=[],edges=[],add=(id,type,name,meta,o)=>{nodes.push(Object.assign({id,type,name,meta},o||{}))},
   lage=(f,von,bis)=>{const pr={};R.forEach(r=>{const i=+r,a=A[r],d=f(i);if(d)pr[r]=P(a[0]+d[0],a[1]+d[1],a[2]+d[2])});const revs=rv(von||1,bis||15);return{pos:pr['1']||pr[revs[0]],posRev:pr,revs}},
   kante=(from,to,type,revs)=>edges.push(Object.assign({from,to,type},revs?{revs}:{})),imLM=i=>i>=7&&i<=12;
  // Erde, Mond, Bahn
- add('erde','erde','Erde',{Durchmesser:'12 742 km (hier stark vergrößert, Abstände verkürzt)',Start:'Kennedy Space Center, Florida','Wasserung':'Südpazifik bei Samoa'},{pos:[0,0,0],size:14});
- add('mond','mond','Mond',{Durchmesser:'3 474 km',Abstand:'im Mittel rund 384 000 km von der Erde (hier stark verkürzt)'},{pos:[100,0,0],size:4});
- add('framauro','ort','Fra Mauro (Landeziel)',{Lage:'Hochland auf der Vorderseite des Mondes','Warum':'Gestein aus der Entstehung des Mare Imbrium sollte untersucht werden',Ergebnis:'nicht erreicht; Apollo 14 landete dort im Februar 1971'},{pos:[98.05,-.35,.75],size:.7});
+ add('erde','erde','Erde',{Durchmesser:'12 742 km (Erde und Mond im richtigen Größenverhältnis, Abstand halbiert; Knopf „Maßstabsgetreu“ zeigt den echten Abstand)',Start:'Kennedy Space Center, Florida','Wasserung':'Südpazifik bei Samoa',Bildquelle:'NASA Visible Earth: Blue Marble Next Generation und City Lights (Lichter von heute), gemeinfrei'},{pos:[0,0,0],size:14});
+ add('mond','mond','Mond',{Durchmesser:'3 474 km',Abstand:'im Mittel rund 384 000 km, gut 60 Erdradien (hier halbiert: 30 Erdradien; Knopf „Maßstabsgetreu“)',Bildquelle:'NASA Scientific Visualization Studio, CGI Moon Kit (LRO/LROC), gemeinfrei'},{pos:[DM,0,0],size:4});
+ add('framauro','ort','Fra Mauro (Landeziel)',{Lage:'Hochland auf der Vorderseite des Mondes','Warum':'Gestein aus der Entstehung des Mare Imbrium sollte untersucht werden',Ergebnis:'nicht erreicht; Apollo 14 landete dort im Februar 1971'},{pos:[DM-1.95,-.13,-.62],size:.7});
  const B=[];for(let i=0;i<=10;i++){add('h'+i,'bahn','Hinweg '+(i+1),{Bahn:'Hinweg zum Mond'},{pos:hin(i/10),size:.55});B.push('h'+i)}
  [-83,-41,0,41,83].forEach((g,i)=>{add('m'+i,'bahn','Um den Mond '+(i+1),{Bahn:'Bogen hinter dem Mond (freie Rückkehrbahn)'},{pos:mond(g),size:.55});B.push('m'+i)});
  for(let i=0;i<=10;i++){add('r'+i,'bahn','Rückweg '+(i+1),{Bahn:'Rückweg zur Erde'},{pos:rueck(i/10),size:.55});B.push('r'+i)}
  kante('erde','h0','hin');for(let i=1;i<B.length;i++)kante(B[i-1],B[i],B[i][0]==='h'?'hin':B[i][0]==='m'||B[i-1][0]==='m'?'mond':'rueck');kante('r10','erde','rueck');
  // Raumschiff
- const smD=i=>i<=12?[0,-2.2,0]:[-3.5,-5,1.5],lmD=i=>i<=2?[0,-4.6,0]:i<=13?[0,2.4,0]:[2,6.5,-1];
+ const smD=i=>i<=12?[-.25,-2.04,0]:[-3.5,-5,1.5],lmD=i=>i<=2?[0,-5,0]:i<=13?[0,1.81,0]:[2,6.5,-1];   /* Version 84: Abstände passend zu den maßstäblichen Modellen (0,38 Einheiten je Meter) */
  add('cm','cm','Kommandomodul „Odyssey“',{Aufgabe:'Wohnraum und Steuerzentrale, einziges Teil mit Hitzeschild für die Rückkehr',Besatzung:'drei Plätze',Strom:'nach dem Unfall nur noch drei Batterien für den Wiedereintritt',Schicksal:'wassert am 17. April 1970 im Pazifik'},lage(i=>[0,0,0]));
  add('sm','sm','Servicemodul',{Inhalt:'Haupttriebwerk, zwei Sauerstofftanks, zwei Wasserstofftanks, drei Brennstoffzellen',Aufgabe:'liefert Strom, Sauerstoff und Wasser für Odyssey',Schaden:'Explosion von Tank 2 sprengt die Verkleidung von Sektor 4 ab',Schicksal:'am 17. April abgetrennt, verglüht in der Atmosphäre'},lage(smD,1,13));
- add('lm','lm','Mondfähre „Aquarius“',{Aufgabe:'Landung auf dem Mond für zwei Astronauten',Ausgelegt:'für zwei Personen und knapp zwei Tage',Tatsächlich:'Rettungsboot für drei Personen, rund vier Tage',Schicksal:'am 17. April abgetrennt, verglüht in der Atmosphäre'},lage(lmD,1,14));
+ add('lm','lm','Mondfähre „Aquarius“',{Aufgabe:'Landung auf dem Mond für zwei Astronauten',Ausgelegt:'für zwei Personen und knapp zwei Tage',Tatsächlich:'Rettungsboot für drei Personen, rund vier Tage',Schicksal:'am 17. April abgetrennt, verglüht in der Atmosphäre'},Object.assign(lage(lmD,1,14),{rotRev:{'1':[180,0,0],'2':[180,0,0],'3':[0,0,0]},shapeRev:{'1':'apollo_lm_ein','14':'apollo_lm'}}));   /* Version 84: beim Start aufrecht im Adapter unter dem Servicemodul, ab dem Umkoppeln (Schritt 3) mit dem Tunnel zum Kommandomodul; V85: Beine bis zum Abtrennen eingeklappt */
  add('tank1','tank','Sauerstofftank 1',{Inhalt:'flüssiger Sauerstoff (für Atemluft und Brennstoffzellen)',Schicksal:'verliert nach der Explosion von Tank 2 innerhalb von etwa zwei Stunden den Sauerstoff'},lage(i=>[smD(i)[0]+.55,smD(i)[1],smD(i)[2]+1.1],1,6));
  add('tank2','tank','Sauerstofftank 2',{Inhalt:'flüssiger Sauerstoff',Vorgeschichte:'1968 beim Ausbau rund 5 cm tief gefallen; im März 1970 beim Test nicht zu entleeren, acht Stunden lang mit 65 Volt ausgeheizt (Stationen 5 bis 10)',
   Fehler:'Thermostatschalter nur für 28 Volt, die Bodenanlage lieferte 65 Volt: die Schalter verschweißten, die Kabelisolierung (Teflon) verschmorte',Unfall:'13. April 1970, 55:55 Missionszeit: Kurzschluss beim Umrühren, Feuer, der Tank platzt'},lage(i=>[smD(i)[0]-.55,smD(i)[1],smD(i)[2]+1.1],1,5));
  [1,2,3].forEach(k=>add('bz'+k,'bz','Brennstoffzelle '+k,{Aufgabe:'macht aus Wasserstoff und Sauerstoff Strom, als Nebenprodukt Trinkwasser',Schicksal:'fällt nach dem Unfall aus (ohne Sauerstoff kein Strom)'},lage(i=>[smD(i)[0]+(k-2)*.7,smD(i)[1]-.4,smD(i)[2]-1.1],1,5)));
  add('saturn','rakete','Saturn V',{Höhe:'rund 110 m',Stufen:'drei',Start:'11. April 1970, 13:13 Uhr Houston-Zeit, Kennedy Space Center',Zwischenfall:'mittleres Triebwerk der zweiten Stufe schaltet sich gut zwei Minuten zu früh ab (Pogo-Schwingungen); die übrigen Triebwerke brennen länger'},lage(i=>[0,-8.2,0],1,2));
  add('sivb','rakete','Dritte Stufe S-IVB',{Aufgabe:'schickt Apollo 13 zum Mond (Zündung nach gut 2½ Stunden)',Danach:'wird absichtlich auf den Mond gelenkt',Einschlag:'14. April 1970; die Erschütterung misst das Seismometer von Apollo 12'},
-  Object.assign(lage(i=>i===3?[0,-7.5,-1]:i<=8?[6,1.5,-3]:i>=9?[97.95-A[i][0],.75-A[i][1],-.5-A[i][2]]:null,3,15),{size:1}));
+  Object.assign(lage(i=>i===3?[0,-7.5,-1]:i<=8?[6,1.5,-3]:i>=9?[DM-2.05-A[i][0],.75-A[i][1],-.5-A[i][2]]:null,3,15),{size:1}));
  const crew=[['lovell','Jim Lovell',{Rolle:'Kommandant',Erfahrung:'vierter Raumflug (Gemini 7, Gemini 12, Apollo 8)'}],['swigert','Jack Swigert',{Rolle:'Pilot des Kommandomoduls',Hinweis:'ersetzt wenige Tage vor dem Start Ken Mattingly (Ersatzmannschaft)'}],
   ['haise','Fred Haise',{Rolle:'Pilot der Mondfähre',Hinweis:'bekommt auf dem Rückflug eine Harnwegsinfektion mit Fieber'}]];
  crew.forEach(([id,nm,m],k)=>{add(id,'astronaut',nm,Object.assign({Mission:'Apollo 13'},m),Object.assign(lage(i=>{const b=imLM(i)?lmD(i):[0,0,0];return[b[0]+(k-1)*.75,b[1]+.4+(k===1?.2:0),b[2]+1.3]}),{color:['#f08a4b','#38c6d9','#e86bb0'][k]}));
@@ -2416,8 +2500,10 @@ function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Ma
  const RT=['vor dem Start · 6.–11. April 1970','0:00 · 11. April, 13:13 Uhr','ca. 3:00 · 11. April','55:55 · 13. April, 21:08 Uhr','ca. 56 · 13. April','ca. 56–58 · 13. April','ca. 58 · 13./14. April','61:30 · 14. April','ca. 77 · 14. April, abends',
   '79:28 · 14. April','ca. 80–100 · 15. April','ca. 105 · 15./16. April','ca. 138 · 17. April, morgens','ca. 141:30 · 17. April','142:55 · 17. April, 12:08 Uhr'];
  return{titel:'Apollo 13, 11.–17. April 1970',layout:'fest',spacing:3,maxObjects:nodes.length,hintergrund:'sterne',nodes,edges,wolken,
-  types:{erde:{label:'Erde',color:'#3d7fd9',size:14},mond:{label:'Mond',color:'#b9b6ad',size:4},ort:{label:'Ort auf dem Mond',color:'#ffd166',size:.7,shape:'torus'},bahn:{label:'Flugbahn (verkürzt)',color:'#7f8fb0',size:.55},
-   cm:{label:'Kommandomodul',color:'#d9dde3',size:1.4,shape:'triangle'},sm:{label:'Servicemodul',color:'#9aa3ad',size:1.8,shape:'box'},lm:{label:'Mondfähre',color:'#e0b84c',size:1.7,shape:'octagon'},
+  massstab:{knopf:'Maßstabsgetreu',achse:'x',ab:7,faktor:(422.1-7)/(DM-7),text:'Echter Abstand Erde–Mond: 60 Erdradien (384 400 km). Sonst halbiert. Erde und Mond im richtigen Größenverhältnis, Raumschiff und Bahn stark vergrößert.'},
+  sonne:[.75,.32,.58],
+  types:{erde:{label:'Erde',color:'#3d7fd9',size:14,textur:'erde',drehung:-40},mond:{label:'Mond',color:'#b9b6ad',size:4,textur:'mond',drehung:180},ort:{label:'Ort auf dem Mond',color:'#ffd166',size:.7,shape:'torus'},bahn:{label:'Flugbahn (verkürzt)',color:'#7f8fb0',size:.55},
+   cm:{label:'Kommandomodul',color:'#d9dde3',size:1.65,shape:'apollo_cm'},sm:{label:'Servicemodul',color:'#b4bcc6',size:2.85,shape:'apollo_sm'},lm:{label:'Mondfähre',color:'#d8d3c6',size:3.52,shape:'apollo_lm'},
    tank:{label:'Sauerstofftank',color:'#5fb3e6',size:.5,shape:'pille'},bz:{label:'Brennstoffzelle',color:'#56c28a',size:.45,shape:'box'},rakete:{label:'Rakete',color:'#f2f2f2',size:2.2,shape:'bar'},
    astronaut:{label:'Astronaut',color:'#f08a4b',size:.55,shape:'bust'},filter:{label:'CO₂-Patronen (eckig)',color:'#c0c6d0',size:.45,shape:'box'},filter2:{label:'CO₂-Patronen (rund)',color:'#c0c6d0',size:.45,shape:'torus'},
    adapter:{label:'Bastel-Adapter',color:'#e05d5d',size:.5,shape:'diamond'},mcc:{label:'Mission Control',color:'#9b6bd8',size:1.6,shape:'gebaeude'},mensch:{label:'Team in Houston',color:'#b79be6',size:.55,shape:'bust'}},
@@ -2627,7 +2713,22 @@ function rvVorbereiten(d){const L=Array.isArray(d.revisionen)?d.revisionen.filte
 function revAus(rv){return !!(RV.akt!=null&&Array.isArray(rv)&&!rv.map(String).includes(RV.akt))}
 function revPos(o,r){const P=o.posRev;if(!P||r==null||!RV.ids.length)return o.pos;if(P[r])return P[r];const i=RV.ids.indexOf(r);
  for(let j=i-1;j>=0;j--)if(P[RV.ids[j]])return P[RV.ids[j]];for(let j=i+1;j<RV.ids.length;j++)if(P[RV.ids[j]])return P[RV.ids[j]];return o.pos}
-function rvAnwenden(){N.forEach(n=>{n.revAus=revAus(n.o.revs);if(layout==='fest'&&n.o.posRev){const p=revPos(n.o,RV.akt);if(Array.isArray(p))n.ziel.set(+p[0]*FEST_F,+p[1]*FEST_F,+p[2]*FEST_F)}});
+// Version 86: Knopf „Maßstabsgetreu“ (daten.massstab = {knopf, achse:'x'|'y'|'z', ab, faktor, text}): streckt die festen Lagen jenseits von „ab“ entlang der Achse um „faktor“
+// (Apollo: Mond auf den echten Abstand von 60 Erdradien), Kamera zeigt alles; erneuter Klick zurück. Größen bleiben.
+const MS={d:null,an:false};
+function msVorbereiten(d){MS.d=d&&d.massstab&&isFinite(+d.massstab.faktor)?d.massstab:null;MS.an=false;if(typeof wkGrp!=='undefined')wkGrp.visible=true;msUi()}
+function msUi(){const w=$('msw');if(!w)return;w.style.display=MS.d?'':'none';if(!MS.d)return;$('msb').textContent=MS.an?'⇔ Zurück zur Arbeitsansicht':'⇔ '+(MS.d.knopf||'Maßstabsgetreu');$('mst').textContent=MS.an?(MS.d.text||''):''}
+function msAnwenden(){if(layout!=='fest'||!MS.d)return;const ax={x:0,y:1,z:2}[MS.d.achse||'x']||0,ab=+MS.d.ab||0,f=+MS.d.faktor;
+ N.forEach(n=>{const p=revPos(n.o,RV.akt)||n.fest;if(!Array.isArray(p))return;const q=[+p[0]||0,+p[1]||0,+p[2]||0];if(MS.an&&q[ax]>ab)q[ax]=ab+(q[ax]-ab)*f;n.ziel.set(q[0]*FEST_F,q[1]*FEST_F,q[2]*FEST_F)});neu()}
+function msUmschalten(an){if(!MS.d)return;MS.an=an==null?!MS.an:!!an;msAnwenden();msUi();wkGrp.visible=!MS.an;   /* Punktwolken gehören zu den verkürzten Lagen */
+ const z=heimZiel(null);if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true}neu()}
+// Version 84: Drehung je Objekt (rot = [x,y,z] in Grad) und je Schritt (rotRev wie posRev); gleitet beim Schrittwechsel
+function revRot(o,r){const P=o.rotRev;if(!P||r==null||!RV.ids.length)return o.rot;if(P[r])return P[r];const i=RV.ids.indexOf(r);
+ for(let j=i-1;j>=0;j--)if(P[RV.ids[j]])return P[RV.ids[j]];for(let j=i+1;j<RV.ids.length;j++)if(P[RV.ids[j]])return P[RV.ids[j]];return o.rot}
+const EU=new T.Euler();function rotSetzen(n){const r=revRot(n.o,RV.akt),D=Math.PI/180;if(Array.isArray(r)){n.qz=(n.qz||new T.Quaternion()).setFromEuler(EU.set((+r[0]||0)*D,(+r[1]||0)*D,(+r[2]||0)*D));if(!n.q)n.q=n.qz.clone()}else if(n.q)n.qz.identity()}
+function revForm(n){const P=n.o.shapeRev;if(!P)return;const i=RV.ids.indexOf(RV.akt);let f=null;if(P[RV.akt])f=P[RV.akt];else{for(let j=i-1;j>=0&&!f;j--)f=P[RV.ids[j]]||null;for(let j=i+1;j<RV.ids.length&&!f;j++)f=P[RV.ids[j]]||null}
+ f=f||(TY[n.ty]||{}).shape||n.form;if(f!==n.form){n.form=f;return true}}   /* Version 85: Form je Schritt (shapeRev wie posRev) */
+function rvAnwenden(){let fw=false;N.forEach(n=>{if(n.o.shapeRev&&revForm(n))fw=true;n.revAus=revAus(n.o.revs);if(layout==='fest'&&n.o.posRev){const p=revPos(n.o,RV.akt);if(Array.isArray(p))n.ziel.set(+p[0]*FEST_F,+p[1]*FEST_F,+p[2]*FEST_F)}if(n.o.rot||n.o.rotRev)rotSetzen(n)});if(fw&&gruppen.length){baueMeshes();faerben()}if(MS.an)msAnwenden();
  E.forEach(k=>{k.revAus=revAus(k.e.revs)});if(RV.vgl)rvVgl();wkBauen();zeitAnwenden();rvUi();if(RV.vgl&&prof.i>=0)zeigeProfil(prof.i);FIG.alle=true;if(WIESE)tagesLicht()}
 function rvSetzen(r){r=String(r);if(!RV.ids.includes(r)||r===RV.akt)return;RV.akt=r;rvAnwenden()}
 function rvUi(){const an=RV.ids.length>1;$('rvw').style.display=an?'':'none';if(!an)return;const i=RV.ids.indexOf(RV.akt),w=(D&&D.revisionenTitel)||'Revision';
@@ -2743,18 +2844,47 @@ function haloTick(){const H=halo;if(!STERNE||N.length>3000){if(H.p.visible){H.p.
  if(H.n!==N.length){H.p.geometry.dispose();const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(new Float32Array(N.length*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('farbe',new T.BufferAttribute(new Float32Array(N.length*3),3).setUsage(T.DynamicDrawUsage));
   g.setAttribute('al',new T.BufferAttribute(new Float32Array(N.length),1).setUsage(T.DynamicDrawUsage));g.setAttribute('gr',new T.BufferAttribute(new Float32Array(N.length),1).setUsage(T.DynamicDrawUsage));H.p.geometry=g;H.n=N.length}
  const g=H.p.geometry,P=g.attributes.position.array,C=g.attributes.farbe.array,A=g.attributes.al.array,G=g.attributes.gr.array;
- N.forEach((n,i)=>{P[i*3]=n.pos.x;P[i*3+1]=n.pos.y;P[i*3+2]=n.pos.z;C[i*3]=n.col.r;C[i*3+1]=n.col.g;C[i*3+2]=n.col.b;A[i]=n.s*(n.blass?.3:.75);G[i]=n.r*n.s*5});
+ N.forEach((n,i)=>{P[i*3]=n.pos.x;P[i*3+1]=n.pos.y;P[i*3+2]=n.pos.z;C[i*3]=n.col.r;C[i*3+1]=n.col.g;C[i*3+2]=n.col.b;A[i]=n.tex?0:n.s*(n.blass?.1:.28);   /* Version 85: Leuchthof schwächer (schwarzer Himmel), Kugeln mit Textur ohne */G[i]=n.r*n.s*5});
  H.p.material.uniforms.sk.value=renderer.domElement.height*(ST.on&&ST.tb?.5:1)/(2*Math.tan(cam.fov*Math.PI/360));['position','farbe','al','gr'].forEach(a=>g.attributes[a].needsUpdate=true)}
 function sterneSetzen(an){an=!!an;if(STERNE===an)return;STERNE=an;
- if(an){himmelMalen([[0,'#010208'],[.35,'#050a1a'],[.5,'#0b1430'],[.65,'#050a1a'],[1,'#010208']],{sterne:true});renderer.setClearColor('#02040a',1);scene.fog.color.set('#02040a');
+ if(an){himmelMalen([[0,'#000002'],[.5,'#010207'],[1,'#000002']],{sterne:true});renderer.setClearColor('#000002',1);scene.fog.color.set('#000002');
   boden.visible=gitter.visible=platten.visible=false;hemi.color.set('#c7d4ff');hemi.groundColor.set('#0a0c18');hemi.intensity=.7;sonne.color.set('#fff6ea');sonne.intensity=1.5;gegen.color.set('#6f9cff');gegen.intensity=.7;renderer.toneMappingExposure=1.05;document.body.dataset.schema='sterne'}
  else{boden.visible=gitter.visible=true;schemaAnwenden(SCHEMA)}
- if(WK.teile.length)wkBauen();neu()}
-function sternHimmel(g,W,H){const sAlt=s;s=1987;g.save();
- for(let i=0;i<5200;i++){const x=rnd()*W,y=rnd()*H,b=Math.pow(rnd(),3),r=.4+b*1.4,c=rnd();g.fillStyle='rgba('+(c<.15?'170,200,255':c<.25?'255,215,170':'255,255,255')+','+(.25+b*.75)+')';g.beginPath();g.arc(x,y,r,0,7);g.fill()}
- g.globalCompositeOperation='lighter';g.filter='blur(14px)';for(let i=0;i<260;i++){const x=rnd()*W,y=H*.5+Math.sin(x/W*Math.PI*2)*H*.12+(rnd()-.5)*H*.1;g.fillStyle='rgba('+(rnd()<.5?'90,110,190':'150,90,170')+',.05)';g.beginPath();g.arc(x,y,20+rnd()*50,0,7);g.fill()}
- g.filter='none';for(let i=0;i<2600;i++){const x=rnd()*W,y=H*.5+Math.sin(x/W*Math.PI*2)*H*.12+(rnd()+rnd()-1)*H*.06;g.fillStyle='rgba(255,255,255,'+(.15+rnd()*.5)+')';g.fillRect(x,y,1,1)}
- g.restore();s=sAlt}
+ sternPunkte(an);if(WK.teile.length)wkBauen();neu()}
+// Version 85: echter Sternenhimmel. Grund fast schwarz, Milchstraße als schwacher Schleier entlang der galaktischen Ebene (Textur),
+// Sterne bis 5,0 mag aus sterne4d.js (Yale Bright Star Catalogue) als scharfe Punkte (sternPunkte). Weltachsen: y = Nordpol der Ekliptik, +z = Frühlingspunkt.
+const EKL=23.4393*Math.PI/180;
+function aeqZuWelt(ra,de){const a=ra*Math.PI/180,d=de*Math.PI/180,x=Math.cos(d)*Math.cos(a),y=Math.cos(d)*Math.sin(a),z=Math.sin(d),ce=Math.cos(EKL),se=Math.sin(EKL);
+ return[y*ce+z*se,-y*se+z*ce,x]}
+function weltZuGal(wx,wy,wz){const ce=Math.cos(EKL),se=Math.sin(EKL),x=wz,y=wx*ce-wy*se,z=wx*se+wy*ce;   // Welt → Äquator → galaktisch (J2000)
+ const gx=-.0548755604*x-.8734370902*y-.4838350155*z,gy=.4941094279*x-.44482963*y+.7469822445*z,gz=-.867666149*x-.1980763734*y+.4559837762*z;return[Math.atan2(gy,gx),Math.asin(Math.max(-1,Math.min(1,gz)))]}
+function sternHimmel(g,W,H){const w=512,h=256,c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),D=x.createImageData(w,h),R=180/Math.PI;
+ const rausch=(l,b)=>.55+.25*Math.sin(l*.21+b*.5)*Math.cos(l*.13-b*.9)+.2*Math.sin(l*.57+1.3)*Math.sin(b*1.7+l*.07);
+ for(let j=0;j<h;j++){const v=1-(j+.5)/h,lat=(v-.5)*Math.PI,cl=Math.cos(lat),wy=Math.sin(lat);
+  for(let i=0;i<w;i++){const ph=((i+.5)/w-.5)*2*Math.PI,[l0,b0]=weltZuGal(Math.cos(ph)*cl,wy,Math.sin(ph)*cl),l=l0*R,b=b0*R,dl=Math.abs(((l+540)%360)-180);
+   let k=(Math.exp(-((b/11)**2))*.45+Math.exp(-((b/4.5)**2))*.55)*(.3+.7*Math.exp(-((dl/55)**2))+.25*Math.exp(-(((l-80)/25)**2)))*rausch(l,b);
+   if(l>8&&l<75&&b>-1&&b<7)k*=.45+.55*Math.min(1,Math.abs(b-3)/4);   /* Dunkelwolken (Großer Riss) */
+   const o=(j*w+i)*4,m=Math.max(0,k)*75,wa=Math.exp(-((dl/40)**2));D.data[o]=m*(.9+.1*wa);D.data[o+1]=m*(.9+.02*wa);D.data[o+2]=m*(1-.12*wa);D.data[o+3]=255}}
+ x.putImageData(D,0,0);g.save();g.globalCompositeOperation='lighter';g.filter='blur(3px)';g.drawImage(c,0,0,W,H);g.restore()}
+// Sternpunkte: immer unendlich weit (folgen der Kamera), Größe und Deckkraft nach Helligkeit, Farbe nach Temperatur
+const SP={p:null,lade:false};
+function kFarbe(K){const t=K/100;let r=t<=66?255:329.7*Math.pow(t-60,-.1332),g=t<=66?99.47*Math.log(t)-161.1:288.1*Math.pow(t-60,-.0755),b=t>=66?255:t<=19?0:138.5*Math.log(t-10)-305;
+ const c=[r,g,b].map(v=>Math.max(0,Math.min(255,v))/255),m=Math.max(...c);return c.map(v=>.45+.55*v/m)}
+function sternPunkteBauen(K){const n=K?K.n:1600,P=new Float32Array(n*3),M=new Float32Array(n),C=new Float32Array(n*3),sAlt=s;s=1987;
+ for(let i=0;i<n;i++){let w,mag,te;if(K){const q=K.d;w=aeqZuWelt(q[i*4]/100,q[i*4+1]/100);mag=q[i*4+2]/100;te=q[i*4+3]*10}
+  else{const u=rnd()*2-1,f=rnd()*6.283,r=Math.sqrt(1-u*u);w=[r*Math.cos(f),u,r*Math.sin(f)];mag=5-Math.log10(1+rnd()*999)*2.1;te=3500+rnd()*rnd()*12000}   /* Ersatz ohne Katalog */
+  P.set(w,i*3);M[i]=mag;C.set(kFarbe(te),i*3)}s=sAlt;
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('mag',new T.BufferAttribute(M,1));g.setAttribute('farbe',new T.BufferAttribute(C,3));
+ if(SP.p){SP.p.geometry.dispose();SP.p.geometry=g;SP.p.userData.katalog=!!K;return}
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:T.AdditiveBlending,uniforms:{pr:{value:1}},
+  vertexShader:'attribute float mag;attribute vec3 farbe;uniform float pr;varying vec3 vF;varying float vA;void main(){vec3 d=mat3(viewMatrix)*position;vec4 p=projectionMatrix*vec4(d,1.);p.z=p.w*.99999;gl_Position=p;'+
+   'float m=clamp(mag,-1.5,6.);gl_PointSize=pr*(1.9+max(0.,4.8-m)*1.05);vA=clamp(1.2-m*.12,.45,1.);vF=farbe;}',
+  fragmentShader:'varying vec3 vF;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;if(r>1.)discard;float a=exp(-r*4.5)+exp(-r*1.2)*.12;gl_FragColor=vec4(vF*a*vA,1.);}'});
+ SP.p=new T.Points(g,mat);SP.p.frustumCulled=false;SP.p.renderOrder=-1;SP.p.userData.katalog=!!K;SP.p.visible=STERNE;scene.add(SP.p)}
+function sternPunkte(an){if(SP.p)SP.p.visible=an;if(!an)return;if(window.STERNE4D){if(!SP.p||!SP.p.userData.katalog)sternPunkteBauen(window.STERNE4D);return}
+ if(SP.lade)return;SP.lade=true;const e=document.createElement('script');e.src='sterne4d.js';
+ e.onload=()=>{if(window.STERNE4D)sternPunkteBauen(window.STERNE4D);if(SP.p)SP.p.visible=STERNE;neu()};
+ e.onerror=()=>{console.warn('4Deep: sterne4d.js nicht gefunden – Sterne ohne Katalog');sternPunkteBauen(null);if(SP.p)SP.p.visible=STERNE;neu()};document.head.appendChild(e)}
 // Stationen (Unterricht)
 /* Version 81 (Wunsch des Nutzers): Unterrichtsseite mit Fächern statt langer Auswahlliste; Themen-Dateien aus 3Deep (themen/<name>.json, über den Webserver). Apollo 13 bleibt im Demo-Modus unter „Datenraum“. */
 const UFAECHER=[['Physik',[['kernfusion','Kernfusion in der Sonne','pp-Kette: Quarks, Positronen, Neutrinos']]],
@@ -2831,9 +2961,12 @@ addEventListener('keydown',e=>{const tg=e.target;if(!U||tg.tagName==='TEXTAREA'|
 // Sammlung und Schüleransicht
 function sammlungLaden(S){const L=S.themen.filter(t=>t&&t.daten&&Array.isArray(t.daten.nodes));if(!L.length){meld('Keine Themen in der Sammlung.');return}
  SCH={themen:L,start:S.start||'▶ Unterricht starten',ti:Math.max(0,Math.min(L.length-1,+S.erstes||0))};document.body.classList.toggle('schueler',S.ansicht==='schueler');schuelerStart()}
+/* Version 83 (Fehler): Themen ohne Stationen (Moleküle) per Link: Startknopf „▶ Ansehen“ schließt das Startbild (vorher tat „Unterricht starten“ nichts); Esc führt zurück zum Startbild */
+function uMitSt(){const g=D&&D.gespraech;return !!(g&&Array.isArray(g.stationen)&&g.stationen.length)}
+addEventListener('keydown',e=>{if(e.key!=='Escape'||!SCH||U||$('ustart').style.display==='block'||$('ufrag').style.display==='block'||$('useite').style.display==='block'||prof.i>=0||sel>=0)return;schuelerStart()});
 function schuelerStart(i){if(!SCH)return;if(i!=null)SCH.ti=i;const t=SCH.themen[SCH.ti];uStop(true);laden(t.daten,{sammlung:true});
- $('ustart').innerHTML='<h1>'+esc(t.titel||t.daten.titel||'Unterricht')+'</h1>'+(SCH.themen.length>1?'<div class="uthemen">'+SCH.themen.map((x,j)=>'<button data-t="'+j+'" class="'+(j===SCH.ti?'an':'')+'">'+esc(x.titel||x.daten.titel||('Thema '+(j+1)))+'</button>').join('')+'</div>':'')+'<button id="ugo">'+esc(SCH.start)+'</button><div class="m">Strg+Umschalt+P = volle Ansicht für Lehrkräfte</div>';
- $('ustart').style.display='block';$('ugo').onclick=()=>uStart(0);$('ustart').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>schuelerStart(+b.dataset.t))}
+ $('ustart').innerHTML='<h1>'+esc(t.titel||t.daten.titel||'Unterricht')+'</h1>'+(SCH.themen.length>1?'<div class="uthemen">'+SCH.themen.map((x,j)=>'<button data-t="'+j+'" class="'+(j===SCH.ti?'an':'')+'">'+esc(x.titel||x.daten.titel||('Thema '+(j+1)))+'</button>').join('')+'</div>':'')+'<button id="ugo">'+esc(uMitSt()?SCH.start:'▶ Ansehen')+'</button><div class="m">'+(uMitSt()?'':'Schritte mit ◀ ▶ unter „Ablauf“ · Esc = zurück zu diesem Bild · ')+'Strg+Umschalt+P = volle Ansicht für Lehrkräfte</div>';
+ $('ustart').style.display='block';$('ugo').onclick=()=>{if(uMitSt())uStart(0);else $('ustart').style.display='none'};$('ustart').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>schuelerStart(+b.dataset.t))}
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&e.ctrlKey&&e.shiftKey&&!e.altKey&&!e.metaKey){e.preventDefault();e.stopImmediatePropagation();document.body.classList.toggle('schueler')}},true);
 // ---------- Version 29: Gelände naturalistisch (allgemein über das Datenformat wie 3Deep: gelaende, hintergrund:'wiese', blickHoehe) ----------
 // Höhenraster als beleuchtete Landschaft (Grastextur, Flächen wie Wald/Sumpf gefärbt, Bäume in Flächen mit „Wald“ im Namen, Wege als Bänder),
