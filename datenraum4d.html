@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="79">
+<meta name="4deep-darstellung" content="80">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -128,7 +128,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <div class="cb"><input type="checkbox" id="schatten"><span>Schatten</span></div>
  <div class="cb"><input type="checkbox" id="kanten" checked><span>Beziehungen</span></div>
  <div class="cb"><input type="checkbox" id="vergangen" checked><span>Vergangenes blass zeigen</span></div>
- <div class="cb" title="Netz, Schichten und Baum: Abstände zwischen den Objekten, im Baum die Länge der Beziehungen (wird im Browser gespeichert)"><span style="min-width:44px">Dichte</span><input type="range" id="dichte" min="0" max="100" step="5" style="flex:1"><span id="dichtew" style="min-width:26px;text-align:right"></span></div>
+ <div class="cb" title="Netz, Schichten, Baum und Zeitachse: Abstände zwischen den Objekten, im Baum die Länge der Beziehungen (wird im Browser gespeichert)"><span style="min-width:44px">Dichte</span><input type="range" id="dichte" min="0" max="100" step="5" style="flex:1"><span id="dichtew" style="min-width:26px;text-align:right"></span></div>
  <div class="cb"><input type="checkbox" id="namen"><span>Namen am Objekt (N)</span></div>
  <div class="cb"><input type="checkbox" id="glanz" checked><span>Glanz und Reifegrade</span></div>
  <div class="cb" title="Pulsierende Kugel während des Ladens (wird im Browser gespeichert)"><input type="checkbox" id="kugelan" checked><span>Ladekugel</span></div>
@@ -150,7 +150,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 79 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 80 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -849,15 +849,19 @@ function baumKlassisch(L,wurzeln,kind){const ti=Object.keys(TY),VW={},ch=n=>n===
  folge.forEach(n=>{const [x,z,d]=lage.get(n);if(n!==VW){n.ziel.set(x,-d*dy,z);dm=Math.max(dm,d)}const o=off.get(n)||[];ch(n).forEach((c,j)=>lage.set(c,[x+o[j][0],z+o[j][1],d+1]))});
  N.forEach(n=>{n.ziel.y+=dm*dy/2+L*2})}   /* ohne kettenLage: ältere Revisionen bleiben an ihrem Platz im Baum (nach Name neben der neuesten) */
 const ZEILE=2.3;   // Zeilenabstand der Zeitachse (× Abstand), Version 12: luftiger (vorher 1,6)
+/* Version 80 (Wunsch des Nutzers): Zeitachse luftiger und mit dem Regler „Dichte“ (70 = Grundwert, 0 = weit ×2,1, 100 = eng ×0,5); große Kugeln (z. B. Könige) brauchen mehr Platz */
+function zeitDichte(){return Math.max(.5,1+(.7-DICHTE/100)*1.6)}
+function zeitGross(L){const r=N.length?Math.max(...N.map(n=>n.r0!=null?n.r0:n.r)):0;return Math.max(1,Math.min(2,r/(L*.4)))}
+function zeitZeile(L){return L*ZEILE*zeitDichte()*Math.sqrt(zeitGross(L))}
 function zeitachse(L){
- const reihe=typReihe();const spanne=tMax-tMin||1,breite=Math.max(80,Math.sqrt(N.length)*L*3.6);
+ const reihe=typReihe(),fd=zeitDichte(),fg=zeitGross(L),spanne=tMax-tMin||1,breite=Math.max(80,Math.sqrt(N.length)*L*3.6)*fd*fg,ZL=zeitZeile(L),bx=L*.8*fg,dz=L*1.25*fg*Math.sqrt(fd);
  const X=t=>hatZeit&&isFinite(t)?(t-tMin)/spanne*breite-breite/2:0;
  const belegt={};
  N.forEach(n=>{let t=n.t0;if(!isFinite(t)){const m=n.nb.find(m=>isFinite(m.t0));t=m?m.t0:tMin}
-  const zeile=reihe.indexOf(n.ty);const key=zeile+':'+Math.round(X(t)/(L*.8));const k=belegt[key]=(belegt[key]||0)+1;
-  n.ziel.set(X(t),(reihe.length-1-zeile)*L*ZEILE+L,((k-1)%2?1:-1)*Math.ceil((k-1)/2)*L*1.25)});
+  const zeile=reihe.indexOf(n.ty);const key=zeile+':'+Math.round(X(t)/bx);const k=belegt[key]=(belegt[key]||0)+1;
+  n.ziel.set(X(t),(reihe.length-1-zeile)*ZL+L,((k-1)%2?1:-1)*Math.ceil((k-1)/2)*dz)});
  if(balkenMesh)balkenMesh.visible=true;
- zeitEbene.visible=true;zeitEbene.scale.set(1,reihe.length*L*ZEILE+L*2,Math.max(30,N.length*.2));zeitEbene.rotation.y=Math.PI/2;heuteEbene.scale.copy(zeitEbene.scale);
+ zeitEbene.visible=true;zeitEbene.scale.set(1,reihe.length*ZL+L*2,Math.max(30,N.length*.2));zeitEbene.rotation.y=Math.PI/2;heuteEbene.scale.copy(zeitEbene.scale);
  // Revisionen einer Kette in derselben Bahn wie die erste, entlang der Zeit hintereinander
  KET.forEach(K2=>{const a=K2[0];for(let i=1;i<K2.length;i++){const n=K2[i];n.ziel.y=a.ziel.y;n.ziel.z=a.ziel.z;n.ziel.x=Math.max(n.ziel.x,K2[i-1].ziel.x+L*.9)}});
  zeitX=X;
@@ -998,7 +1002,7 @@ function beschriften(){legendeOben('');schrift.children.slice().forEach(c=>{schr
  const h=Math.max(L*.5,b.getSize(V).length()*.018);
  if(layout==='attr'){const A=attrReihe(L);A.order.forEach(v=>marke((v.length>40?v.slice(0,38)+' …':v)+' ('+A.cnt[v]+')',b.min.x-L*1.5,A.y(v),0,h,'#9fb0c4',true).center.set(1,.5));legendeOben('Gruppiert nach <b>'+esc(A.k)+'</b>');return}
  if(layout==='reife'){const rr=reifeReihe();rr.forEach((st,k)=>marke(reifeName(st),b.min.x-L*1.5,(rr.length-1-k)*reifeAbst(L),0,h,'#9fb0c4',true).center.set(1,.5));return}
- reihe.forEach((t,k)=>{const y=layout==='zeit'?(reihe.length-1-k)*L*ZEILE+L:(reihe.length-1-k)*L*2.2;const sp=marke((TY[t]||{}).label||t,b.min.x-L*1.5,y,0,h,(TY[t]||{}).color,true);sp.center.set(1,.5)});
+ reihe.forEach((t,k)=>{const y=layout==='zeit'?(reihe.length-1-k)*zeitZeile(L)+L:(reihe.length-1-k)*L*2.2;const sp=marke((TY[t]||{}).label||t,b.min.x-L*1.5,y,0,h,(TY[t]||{}).color,true);sp.center.set(1,.5)});
  if(layout==='zeit'&&zeitX&&hatZeit&&HEUTE>=tMin&&HEUTE<=tMax)marke('Heute '+zeitText(HEUTE),zeitX(HEUTE),b.max.y+L*1.2,0,h*1.1,'#d0302a').center.set(.5,.5);
  if(layout==='zeit'&&zeitX){const sp=tMax-tMin,jahre=sp/JAHR;const schritte=[1/12,1/4,1/2,1,2,5,10,25,50,100,250,500];const st=schritte.find(x=>jahre/x<=14)||1000;
   const d0=new Date(tMin);let y=d0.getUTCFullYear(),m=st<1?d0.getUTCMonth():0;
@@ -1611,7 +1615,7 @@ $('of').value=OBERFLAECHE;$('of').onchange=e=>{OBERFLAECHE=e.target.value;try{lo
 $('kanten').onchange=()=>{matAlle=true;neu()};$('vergangen').onchange=zeitAnwenden;
 {const dr=$('dichte'),dw=$('dichtew');dr.value=DICHTE;dw.textContent=DICHTE;
  dr.oninput=()=>{dw.textContent=dr.value};
- dr.onchange=()=>{DICHTE=+dr.value;try{localStorage.setItem('4d_dichte',String(DICHTE))}catch(_){}if(N.length&&['netz','schichten','reife','baum','kegel'].includes(layout))setzeLayout(layout);dr.blur()}}
+ dr.onchange=()=>{DICHTE=+dr.value;try{localStorage.setItem('4d_dichte',String(DICHTE))}catch(_){}if(N.length&&['netz','schichten','reife','baum','kegel','zeit'].includes(layout))setzeLayout(layout);dr.blur()}}
 $('zr').oninput=e=>{spiel=false;$('zp').textContent='▶';tCur=tMin+(tMax-tMin)*e.target.value/1000;zeitAnwenden()};
 $('za').onclick=()=>{spiel=false;$('zp').textContent='▶';tCur=Infinity;zeitAnwenden()};
 function spielen(){if(!hatZeit)return;spiel=!spiel;$('zp').textContent=spiel?'❚❚':'▶';if(spiel&&(!isFinite(tCur)||tCur>=tMax))tCur=tMin;neu()}
