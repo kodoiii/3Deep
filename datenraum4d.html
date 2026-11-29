@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="81">
+<meta name="4deep-darstellung" content="82">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -41,6 +41,7 @@ html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #
 #ust{left:50%;bottom:10px;transform:translateX(-50%);display:none;z-index:12;gap:4px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
 #ust button{min-width:30px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:4px 7px;cursor:pointer;font:inherit}#ust button.an{background:var(--ak);color:#111;border-color:var(--ak)}#ust button.opt{opacity:.55}body.szene #utxt,body.szene #ufr{display:none!important}#ust.eng{gap:3px;padding:5px}#ust.eng button{min-width:24px;padding:3px 5px;font-size:12px}
 #uhin{position:fixed;left:12px;bottom:12px;color:var(--mu);font-size:11px;display:none;z-index:11;text-shadow:0 1px 2px #000}
+#ufrag{left:50%;top:42%;transform:translate(-50%,-50%);display:none;z-index:33;padding:16px 22px;text-align:center;min-width:300px}#ufrag h2{font-size:17px;margin:0 0 6px}#ufrag button{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;margin:6px 4px 0}#ufrag button:hover,#ufrag button:focus{border-color:var(--ak)}#ufrag .m{color:var(--mu);font-size:11px;margin-top:8px}
 #useite{left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:31;padding:18px 22px;width:min(920px,calc(100% - 40px));max-height:calc(100% - 60px);overflow:auto}#useite h1{font-size:20px;margin:0 0 2px}#useite .m{color:var(--mu);font-size:11px}#useite h2{font-size:13px;color:var(--ak);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}#useite .uk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}#useite .uk button{text-align:left;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:8px;padding:9px 11px;cursor:pointer;font:inherit}#useite .uk button:hover{border-color:var(--ak)}#useite .uk b{display:block;font-size:13px;margin-bottom:2px}#useite .uk span{color:var(--mu);font-size:11px}#useite .x{position:absolute;right:12px;top:8px;cursor:pointer;font-size:16px;color:var(--mu)}
 #ustart{left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:30;text-align:center;padding:24px 30px;max-width:min(620px,calc(100% - 40px))}#ustart h1{font-size:22px;margin:0 0 12px}
 #ustart #ugo{font-size:18px;padding:12px 26px;background:var(--ak);color:#111;border-color:var(--ak);margin-top:12px}#ustart .uthemen button.an{border-color:var(--ak)}#ustart .m{color:var(--mu);font-size:11px;margin-top:12px}
@@ -82,7 +83,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 <canvas id="cv"></canvas><canvas id="nm"></canvas><canvas id="kugel" width="1" height="1"></canvas>
 <div id="leer"><span class="nurdemo">Datenraum wählen oder </span>JSON-Datei oder CRM-ZIP hierher ziehen …</div>
 <div class="pn" id="pn">
- <h1>4Deep</h1><div class="u">Datenraum in Raum und Zeit</div>
+ <h1>3Deep</h1><div class="u">Datenraum in Raum und Zeit</div>
  <div id="modw" title="Arbeitsmodus: nur eigene Daten (Datei laden, Widget). Demo-Modus: zusätzlich Beispiel-Datenräume und Vorführungen. Wird im Browser gemerkt."><button id="moda">Arbeitsmodus</button><button id="modd">Demo-Modus</button></div>
  <label class="nurdemo">Datenraum</label>
  <select id="ds" class="nurdemo"><option value="">Datenraum wählen …</option><option value="eauto">Demo: Elektroauto (fiktiv)</option><option value="demo">Produktentwicklung (fiktiv, 18 Monate)</option><option value="kauf">Kaufmännisch (fiktiv)</option><option value="projekt">Projekt (fiktiv)</option><option value="konstr">Revisionsvergleich: Werkzeug (fiktiv)</option><option value="sat">Satellit (fiktiv, Klassifizierung)</option><option value="pv">Photovoltaik (fiktiv, Klassifizierung)</option>
@@ -152,12 +153,12 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 81 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 82 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
 <div id="tip"></div><div id="legende"></div>
-<div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div>
+<div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div><div class="pn" id="ufrag"></div>
 <div id="st"></div>
 
 <script src="three.min.js"></script>
@@ -2592,7 +2593,7 @@ const DEMO_PV={titel:'Demo: Photovoltaik (fiktiv)',tempo:1.25,stationen:[
   {art:'zeitAlle'}]},
  {id:'schluss',titel:'Schluss',schritte:[
   {art:'layout',layout:'baum',ms:1},{art:'heim',dauer:4,dreh:.8,ms:6000,text:'<b>Photovoltaik im Datenraum</b>: Klasse, Anlage, Kennwerte, Nachweise und Zeit<br><span class="m">Dieselbe Darstellung wie für den Satelliten – nur andere Daten</span>'}]}]};
-function waehleRaum(v){if(DM.on){DM.vorher=null;demoStop()}eigeneWahl();lauf=null;
+function waehleRaum(v){USEITE.von=null;if(DM.on){DM.vorher=null;demoStop()}eigeneWahl();lauf=null;
  if(v==='demo')laden(demoDaten());
  else if(v==='eauto')laden(elektroautoDaten());   // Version 55: Elektroauto wie in 3Deep, mit Zeitverlauf
  else if(v==='kauf')laden(kaufDaten());   // Version 56: kaufmännischer Datenraum wie in 3Deep
@@ -2762,14 +2763,14 @@ const UFAECHER=[['Physik',[['kernfusion','Kernfusion in der Sonne','pp-Kette: Qu
  ['Astronomie',[['supernova','Supernova Typ Ia','Doppelstern, Explosion, Nickel → Eisen'],['cno','CNO-Zyklus','Kernfusion in großen Sternen']]],
  ['Geschichte',[['hastings','Schlacht von Hastings (1066)','Gelände, Truppen über 12 Stunden'],['koenige','Könige Frankreichs und Englands','Zeitachse 987 bis heute'],['koenigeschritte','Könige Schritt für Schritt','Zeilen klappen nacheinander auf']]],
  ['Raumfahrt',[]]];
-let USEITE={auto:null};
+let USEITE={auto:null,von:null};
 function uSeiteZeigen(){if(DM.on){DM.vorher=null;demoStop()}if(U)uStop();const el=$('useite');
  el.innerHTML='<span class="x" id="usx" title="Schließen (Esc)">✕</span><h1>Unterricht</h1><div class="m">Thema wählen: Es lädt und startet mit Stationen (← → wechseln, A = Antwort, Esc = beenden). Moleküle: Schritte unter „Ablauf“, Punktwolke im Bedienfeld.</div>'+
   UFAECHER.map(([f,L])=>'<h2>'+esc(f)+'</h2>'+(L.length?'<div class="uk">'+L.map(t=>'<button data-t="'+t[0]+'"><b>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></button>').join('')+'</div>':'<div class="m">Apollo 13 (1970): vorerst im Demo-Modus unter „Datenraum“.</div>')).join('')+
   (location.protocol==='file:'?'<div class="m" style="margin-top:12px;color:#e0a040">Hinweis: Themen laden nur über einen Webserver (z. B. GitHub Pages), nicht per Doppelklick.</div>':'');
  el.style.display='block';{const pn=$('pn'),r=pn&&getComputedStyle(pn).display!=='none'&&pn.getBoundingClientRect().width>0?pn.getBoundingClientRect():null,frei=r?innerWidth-r.right-24:innerWidth;if(r&&frei>560){el.style.width=Math.min(920,frei-16)+'px';el.style.left=(r.right+12+frei/2)+'px'}else{el.style.width='';el.style.left=''}}$('usx').onclick=uSeiteZu;el.querySelectorAll('.uk button').forEach(b=>b.onclick=()=>{uSeiteZu();USEITE.auto=b.dataset.t;$('ds').value='';waehleRaum('thema:'+b.dataset.t)})}
 function uSeiteZu(){$('useite').style.display='none'}
-function uSeiteStart(name){if(USEITE.auto!==name)return;USEITE.auto=null;setTimeout(()=>{const g=D&&D.gespraech;if(g&&Array.isArray(g.stationen)&&g.stationen.length&&!U)uStart(0)},400)}
+function uSeiteStart(name){USEITE.von=USEITE.auto===name?name:null;if(USEITE.auto!==name)return;USEITE.auto=null;setTimeout(()=>{const g=D&&D.gespraech;if(g&&Array.isArray(g.stationen)&&g.stationen.length&&!U)uStart(0)},400)}
 $('useb').onclick=()=>{$('useb').blur();uSeiteZeigen()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('useite').style.display==='block'){uSeiteZu();e.preventDefault();e.stopImmediatePropagation()}},true);
 if(/[?&]uebersicht=1/.test(location.search))setTimeout(uSeiteZeigen,300);
@@ -2810,12 +2811,19 @@ function szeneStop(){if(!DM.szene)return;DM.szene=false;document.body.classList.
  const b=$('uszene');if(b)b.textContent='▶ Szene noch einmal';neu()}
 function uAntwort(){const st=U&&U.g.stationen[U.i];if(!st||!st.antwort||!$('uan'))return;$('uan').textContent=st.antwort;$('uan').style.display='';$('uaw').style.display='none'}
 function uEnde(){uTimer();U.i=U.g.stationen.length;$('ufr').style.display='none';
- $('utxt').innerHTML='<h2>Geschafft!</h2><p>'+esc(/unterricht/i.test(U.g.knopf||'Unterricht')?'Ende des Unterrichts.':'Ende des Gesprächs.')+'</p><div class="uw"><button id="unoch">Nochmal von vorn</button>'+(SCH&&SCH.themen.length>1?'<button id="uthema">Anderes Thema</button>':'')+'<button id="uselbst">Selbst erkunden</button></div>';
- $('unoch').onclick=()=>uGehe(0);$('uselbst').onclick=()=>uStop();if($('uthema'))$('uthema').onclick=()=>{uStop();schuelerStart()};uBar()}
+ $('utxt').innerHTML='<h2>Geschafft!</h2><p>'+esc(/unterricht/i.test(U.g.knopf||'Unterricht')?'Ende des Unterrichts.':'Ende des Gesprächs.')+'</p><div class="uw"><button id="unoch">Nochmal von vorn</button>'+(SCH&&SCH.themen.length>1?'<button id="uthema">Anderes Thema</button>':'')+'<button id="uselbst">Selbst erkunden</button>'+(!SCH&&USEITE.von?'<button id="utitel">Zur Unterrichtsseite</button>':'')+'</div>';
+ $('unoch').onclick=()=>uGehe(0);$('uselbst').onclick=()=>uStop();if($('uthema'))$('uthema').onclick=()=>{uStop();schuelerStart()};if($('utitel'))$('utitel').onclick=uZumTitel;uBar()}
 function uBar(){if(!U)return;const S=U.g.stationen;
  $('ust').innerHTML='<button data-u="z" title="Vorige Station (←)">◀</button>'+S.map((st,i)=>'<button data-u="'+i+'" class="'+(i===U.i?'an':'')+(st.optional?' opt':'')+'" title="'+esc(st.titel||'')+'">'+(i+1)+'</button>').join('')+'<button data-u="v" title="Nächste Station (→)">▶</button><button data-u="x" title="Beenden (Esc)">■</button>';
  $('ust').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;if(u==='z')uGehe(Math.max(0,U.i-1));else if(u==='v')uGehe(U.i+1);else if(u==='x')uBeenden();else uGehe(+u)});const bar=$('ust');bar.classList.toggle('eng',S.length>14);$('ufr').style.bottom=Math.max(58,bar.offsetHeight+18)+'px'}   // Version 76: viele Stationen: engere Knöpfe, Fragekasten über der Leiste
-function uBeenden(){if(!U)return;if(U.g.escFragen&&U.i<U.g.stationen.length&&!confirm('Unterricht wirklich beenden?'))return;uStop()}
+/* Version 82 (Korrektur des Nutzers): Esc bzw. ■ fragt „Weiter“ oder „Beenden zum Titelbildschirm“ (Startbild der Sammlung bzw. Unterrichtsseite) statt confirm(); vorher half nur F5 */
+function uTitel(){return SCH?'sch':USEITE.von?'seite':''}
+function uBeenden(){if(!U)return;if(U.i>=U.g.stationen.length){uZumTitel();return}const el=$('ufrag'),t=uTitel();
+ el.innerHTML='<h2>Unterricht beenden?</h2><div class="uw"><button id="ufw">Weiter</button><button id="ufb">'+(t?'Beenden zum Titelbildschirm':'Beenden')+'</button></div><div class="m">Esc = weiter · Eingabe = beenden</div>';
+ el.style.display='block';$('ufw').onclick=uFragZu;$('ufb').onclick=()=>{uFragZu();uZumTitel()};$('ufb').focus()}
+function uFragZu(){$('ufrag').style.display='none'}
+function uZumTitel(){const t=uTitel();uStop();if(t==='sch')schuelerStart();else if(t==='seite')uSeiteZeigen()}
+addEventListener('keydown',e=>{if($('ufrag').style.display!=='block')return;if(e.key==='Escape'){uFragZu()}else if(e.key==='Enter'){uFragZu();uZumTitel()}else return;e.preventDefault();e.stopImmediatePropagation()},true);
 function uTick(jetzt){if(!U||!U.kf)return;const k=U.kf,e=Math.min(1,(jetzt-k.t0)/k.dur),f=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;K.ziel.lerpVectors(k.c0,k.c1,f);K.zZiel.copy(K.ziel);K.dist=k.d0+(k.d1-k.d0)*f;K.zDist=K.dist;dirty=true;if(e>=1)U.kf=null}
 addEventListener('keydown',e=>{const tg=e.target;if(!U||tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&!/range|checkbox|button|file/.test(tg.type))||e.ctrlKey||e.altKey||e.metaKey)return;let ok=true;
  if(e.key==='Escape'&&DM.szene)szeneStop();else if(e.key==='ArrowRight')uGehe(U.i+1);else if(e.key==='ArrowLeft')uGehe(Math.max(0,U.i-1));else if(e.key==='Escape')uBeenden();else if(e.code==='KeyA')uAntwort();
@@ -3069,7 +3077,7 @@ function introMusik(dauer,introZeit){const AC=window.AudioContext||window.webkit
 const hsI=(i,j)=>{const x=Math.sin(i*12.9898+j*78.233)*43758.5453;return x-Math.floor(x)};
 function introStart(neu){if(!neu&&(!introAn()||navigator.webdriver))return;if(INTRO.on)return;
  const wrap=document.createElement('div'),cvI=document.createElement('canvas');wrap.id='intro';wrap.appendChild(cvI);
- wrap.insertAdjacentHTML('beforeend','<div class="it"><b>4Deep</b><span>Datenraum in Raum und Zeit</span></div>');document.body.appendChild(wrap);
+ wrap.insertAdjacentHTML('beforeend','<div class="it"><b>3Deep</b><span>Datenräume in 3D</span></div>');document.body.appendChild(wrap);
  let R;try{R=new T.WebGLRenderer({canvas:cvI,antialias:true,powerPreference:'high-performance'})}catch(_){wrap.remove();return}
  INTRO.on=true;INTRO.aus=false;INTRO.bilder=0;R.setPixelRatio(Math.min(devicePixelRatio||1,2));   // lineare Ausgabe: Farben wie angegeben (wie Canvas 2D in 3Deep)
  const S=new T.Scene(),CAM=new T.PerspectiveCamera(70,1,.3,1200),WEG=[];
