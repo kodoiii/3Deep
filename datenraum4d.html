@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="75">
+<meta name="4deep-darstellung" content="79">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;background:#c4d8f1;color:var(--tx);font:13px syst
 #sud input[type=text]{padding:5px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;font:inherit}
 #pn button{cursor:pointer;margin-top:4px}#pn button:hover{border-color:var(--ak)}
 #pn details{margin-top:8px;font-size:12px}#pn summary{cursor:pointer;color:var(--tx)}#pn .m{color:var(--mu);font-size:11px;line-height:1.35}#smi span{margin-right:7px;white-space:nowrap}#smb button{width:auto;padding:3px 6px;margin:2px 3px 0 0;font-size:11px}#smv{font:10px monospace;color:var(--mu);white-space:pre}
-html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #profb,html.stereo #leer{display:none!important}html.stereo canvas{cursor:none}
+html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #profb,html.stereo #profl,html.stereo #leer{display:none!important}html.stereo canvas{cursor:none}
 #pn .cb{display:flex;align-items:center;gap:6px;margin:5px 0;color:var(--tx);font-size:12px}
 #lg{margin-top:6px}#lg div{display:flex;align-items:center;gap:6px;font-size:12px;margin:2px 0;cursor:pointer}#lg i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
 #lg div.aus{opacity:.35}#lg .lgk{color:var(--mu);font-size:11px;margin-top:6px;cursor:default}#lg .lgr{cursor:default}#lg i.r-gueltig{background:none;border:2.5px solid #1fa463;box-sizing:border-box}#lg i.r-verzug{background:none;border:2.5px solid #e0352b;box-sizing:border-box}#lg i.r-heute{border-radius:1px;width:3px;background:#e0352b}
@@ -39,7 +39,7 @@ html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #
 #ufr{left:50%;bottom:58px;transform:translateX(-50%);width:min(580px,calc(100% - 40px));display:none;z-index:12;font-size:14px;line-height:1.45;border-color:var(--ak)}#ufr p{margin:4px 0}
 #ufr button,#utxt button,#ustart button{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit;margin:4px 6px 0 0}#ufr button:hover,#utxt button:hover,#ustart button:hover{border-color:var(--ak)}
 #ust{left:50%;bottom:10px;transform:translateX(-50%);display:none;z-index:12;gap:4px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
-#ust button{min-width:30px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:4px 7px;cursor:pointer;font:inherit}#ust button.an{background:var(--ak);color:#111;border-color:var(--ak)}#ust button.opt{opacity:.55}
+#ust button{min-width:30px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:4px 7px;cursor:pointer;font:inherit}#ust button.an{background:var(--ak);color:#111;border-color:var(--ak)}#ust button.opt{opacity:.55}body.szene #utxt,body.szene #ufr{display:none!important}#ust.eng{gap:3px;padding:5px}#ust.eng button{min-width:24px;padding:3px 5px;font-size:12px}
 #uhin{position:fixed;left:12px;bottom:12px;color:var(--mu);font-size:11px;display:none;z-index:11;text-shadow:0 1px 2px #000}
 #ustart{left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:30;text-align:center;padding:24px 30px;max-width:min(620px,calc(100% - 40px))}#ustart h1{font-size:22px;margin:0 0 12px}
 #ustart #ugo{font-size:18px;padding:12px 26px;background:var(--ak);color:#111;border-color:var(--ak);margin-top:12px}#ustart .uthemen button.an{border-color:var(--ak)}#ustart .m{color:var(--mu);font-size:11px;margin-top:12px}
@@ -59,7 +59,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #prof table{border-collapse:collapse;width:100%}#prof td{padding:2px 4px;vertical-align:top;border-top:1px solid #1c2740;overflow-wrap:anywhere}#prof td:first-child{color:var(--mu);width:42%}
 #prof .bz{margin-top:8px;border-top:1px solid #1c2740;padding-top:4px}#prof summary{cursor:pointer;color:var(--mu);font-weight:600;padding:3px 0}#prof .bzl{max-height:260px;overflow:auto}#prof .bzg{color:var(--mu);font-size:11px;margin:5px 0 1px;text-transform:uppercase;letter-spacing:.04em}#prof .it{padding:2px 3px;border-radius:4px;cursor:pointer}#prof .it:hover{background:#1c2a48}#prof .it span{color:var(--mu);font-size:11px}
 #prof .x{position:absolute;right:8px;top:6px;cursor:pointer;color:var(--mu);font-size:16px}#prof button{margin-top:8px;padding:5px 8px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;cursor:pointer}
-#profb{position:fixed;display:none;z-index:21;pointer-events:none;filter:drop-shadow(0 6px 9px rgba(0,0,0,.45))}#profb img{display:block;border-radius:6px}
+#profl{position:fixed;left:0;top:0;width:100%;height:100%;display:none;z-index:19;pointer-events:none;overflow:visible}#profl line{stroke:rgba(205,218,240,.7);stroke-width:1.4;stroke-dasharray:5 4}#profl circle{fill:rgba(205,218,240,.85)}#profb{position:fixed;display:none;z-index:21;pointer-events:none;filter:drop-shadow(0 6px 9px rgba(0,0,0,.45))}#profb img{display:block;border-radius:6px}
 #profb .txt{max-width:280px;padding:10px 14px;background:#fff8e6;color:#1a2433;border-radius:8px;font:600 15px/1.35 system-ui,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere}
 #dcap{left:50%;top:10px;transform:translateX(-50%);width:min(700px,calc(100% - 540px));min-width:340px;display:none;z-index:13;font-size:14px;line-height:1.45;pointer-events:none}#dcap .m{color:var(--mu);font-size:12.5px}#dczr{margin-top:4px;font-variant-numeric:tabular-nums}
 #gebm{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);max-width:70vw;z-index:20;background:rgba(16,24,42,.92);color:#e8eefb;padding:8px 14px;border-radius:8px;font:13px system-ui,sans-serif;opacity:0;transition:opacity .4s;pointer-events:none}
@@ -87,7 +87,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <select id="ds" class="nurdemo"><option value="">Datenraum wählen …</option><option value="eauto">Demo: Elektroauto (fiktiv)</option><option value="demo">Produktentwicklung (fiktiv, 18 Monate)</option><option value="kauf">Kaufmännisch (fiktiv)</option><option value="projekt">Projekt (fiktiv)</option><option value="konstr">Revisionsvergleich: Werkzeug (fiktiv)</option><option value="sat">Satellit (fiktiv, Klassifizierung)</option><option value="pv">Photovoltaik (fiktiv, Klassifizierung)</option>
   <option value="stress:2000">Leistungstest 2 000 Objekte</option>
   <option value="stress:10000">Leistungstest 10 000 Objekte</option><option value="stress:30000">Leistungstest 30 000 Objekte</option>
-  <optgroup label="Unterricht (über Webserver)"><option value="thema:supernova">Supernova Typ Ia</option><option value="thema:hastings">Schlacht von Hastings (1066)</option></optgroup></select>
+  <optgroup label="Unterricht (eingebettet)"><option value="apollo13">Apollo 13 (1970)</option></optgroup><optgroup label="Unterricht (über Webserver)"><option value="thema:supernova">Supernova Typ Ia</option><option value="thema:hastings">Schlacht von Hastings (1066)</option><option value="thema:prinzip">Photosynthese: Prinzip</option><option value="thema:lichtreaktion">Photosynthese: Lichtreaktion</option><option value="thema:calvin">Photosynthese: Calvin-Zyklus (C₃)</option><option value="thema:c4">Photosynthese: C₄-Pflanzen</option><option value="thema:cam">Photosynthese: CAM-Pflanzen</option><option value="thema:evolution">Photosynthese: Evolution</option><option value="thema:kugelbahn">Photosynthese: Kugelbahn</option><option value="thema:kernfusion">Kernfusion in der Sonne</option><option value="thema:cno">CNO-Zyklus</option></optgroup></select>
  <div class="nurdemo" style="display:flex;gap:4px"><button id="dmb" title="Vorführung mit dem Elektroauto (ca. 5 min): Eingriff mit Maus, Taste oder SpaceMouse pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo abspielen</button><button id="dmp" style="display:none;width:auto;white-space:nowrap">⏸ Pause (P)</button></div>
  <button id="dmpj" class="nurdemo" title="Vorführung Projektmanagement (ca. 6 min): Zeitachse, Heute, kritischer Pfad, Handlungsliste mit Belastbarkeit, Fälle per Klick, Engpass und Ausfall, Gate-Reife. Eingriff pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Projekt</button>
  <button id="dmsat" class="nurdemo" title="Vorführung Satellit (ca. 4 min): Klassifizierung als Terrassen, Qualitätsstufe und Strahlung über den Geräten, Abweichungsantrag, Kennwerte mit Lastminderung und Dubletten, Abkündigungen über die Zeit. P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Satellit</button>
@@ -150,10 +150,10 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 75 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 79 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
-<div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div>
+<div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
 <div id="tip"></div><div id="legende"></div>
 <div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div>
 <div id="st"></div>
@@ -1024,7 +1024,7 @@ function zeitAnwenden(){
  matAlle=true;faerben();neu();
 }
 function faerben(){
- const nah=new Set();if(sel>=0){nah.add(N[sel]);N[sel].nb.forEach(m=>nah.add(m))}
+ const nah=new Set();if(sel>=0&&N[sel]){nah.add(N[sel]);N[sel].nb.forEach(m=>nah.add(m))}
  gruppen.forEach(g=>{g.liste.forEach((n,k)=>{TMP.copy(n.col);if(n.blass)TMP.lerp(HELL.set(0x3c4458),.5);if(sel>=0&&!nah.has(n))TMP.multiplyScalar(.28);if(N[sel]===n)TMP.lerp(HELL.set(0xff9f1c),.35);if(hov===n.i)TMP.lerp(HELL.set(0xffffff),.25);g.mesh.setColorAt(k,TMP)});g.mesh.instanceColor.needsUpdate=true});
  const fenK=hatZeit&&isFinite(tCur)?(tMax-tMin)*.04:0;
  if(kantenMesh){const C=kantenLinien?kantenMesh.geometry.attributes.color:null;E.forEach((k,i)=>{TMP.copy(k.col);if(layout==='plan'&&k.kp)TMP.copy(KRIT);if(sel>=0)TMP.multiplyScalar(k.a.i===sel||k.b.i===sel?1.6:.2);else if(fenK>0){const t=Math.max(isFinite(k.t0)?k.t0:-Infinity,isFinite(k.a.t0)?k.a.t0:-Infinity,isFinite(k.b.t0)?k.b.t0:-Infinity);if(t<=tCur&&tCur-t<fenK)TMP.lerp(GOLD,.85*(1-(tCur-t)/fenK))}if(C){C.setXYZ(2*i,TMP.r,TMP.g,TMP.b);C.setXYZ(2*i+1,TMP.r,TMP.g,TMP.b)}else{kantenMesh.setColorAt(i,TMP);if(trompMesh&&k.tj!=null)trompMesh.setColorAt(k.tj,TMP)}});if(trompMesh)trompMesh.instanceColor.needsUpdate=true;if(C)C.needsUpdate=true;else kantenMesh.instanceColor.needsUpdate=true}
@@ -1209,11 +1209,13 @@ function zeigeProfil(i){prof.i=i;
  if(typeof o.imgText==='string'&&o.imgText.trim()){pb.innerHTML='<div class="txt">'+esc(o.imgText.trim().slice(0,500))+'</div>';pb.style.display='block'}
  else{const u=bildAdr(o.img);if(u){const im=new Image();im.onload=()=>{if(prof.i!==i)return;const gr=!o.imgFoto&&istBaugruppe(n),f=Math.min(Math.min(1,(o.imgFoto?380:240)/im.naturalWidth,(o.imgFoto?320:200)/im.naturalHeight)*(gr?2:1),(gr?.6:.45)*innerHeight/im.naturalHeight,(gr?.45:.3)*innerWidth/im.naturalWidth);im.width=Math.round(im.naturalWidth*f);im.height=Math.round(im.naturalHeight*f);pb.appendChild(im);pb.style.display='block';profLage()};im.src=u}}
  profLage()}
-function schliesseProfil(){prof.i=-1;$('prof').style.display='none';$('profb').style.display='none'}
+function schliesseProfil(){prof.i=-1;$('prof').style.display='none';$('profb').style.display='none';$('profl').style.display='none'}
 function profLage(){if(prof.i<0)return;const n=N[prof.i],el=$('prof');if(!n){schliesseProfil();return}const q=proj(n,{}),w=el.offsetWidth||340,h=el.offsetHeight||300;
  const sicht=q.z<1&&q.z>-1&&n.s>.05;el.style.opacity=sicht?1:.35;
- const ra=q.R+12;let x=q.x+ra;if(x+w>innerWidth-8&&q.x-ra-w>=8)x=q.x-ra-w;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=Math.max(8,Math.min(innerHeight-h-8,q.y-20));if(DM.on&&innerWidth>900){x=innerWidth-w-8;y=8}   /* Version 65: in der Demo Projekt, seit Version 71 in allen Vorführungen fest am rechten Rand, die Bildmitte bleibt frei */
+ const ra=q.R+12;let x=q.x+ra;if(x+w>innerWidth-8&&q.x-ra-w>=8)x=q.x-ra-w;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=Math.max(8,Math.min(innerHeight-h-8,q.y-20));let rand=false;if(innerWidth>900){rand=true;x=innerWidth-w-8;y=DM.on||U?8:Math.max(8,Math.min(innerHeight-h-8,y));const ms=$('mas');if(ms&&ms.style.display==='block'){const r=ms.getBoundingClientRect();if(r.left>innerWidth*.5)x=Math.max(8,r.left-w-8)}}   /* Version 65: in der Demo Projekt, seit Version 71 in allen Vorführungen fest am rechten Rand; Version 76 (Wunsch des Nutzers): immer am rechten Rand (bzw. links neben der Handlungsliste), die Bildmitte bleibt frei, gestrichelte Linie zum Objekt */
  el.style.left=x+'px';el.style.top=y+'px';
+ {const L=$('profl');if(rand&&sicht&&!ST.on&&(q.x<x-12||q.x>x+w+12||q.y<y||q.y>y+h)){const ln=L.firstChild,ci=L.lastChild,ex=q.x<x?x:x+w,ey=Math.max(y+14,Math.min(y+h-14,q.y)),dx=ex-q.x,dy=ey-q.y,d=Math.hypot(dx,dy)||1,r0=Math.min(d*.5,(q.R||0)+4),sx=q.x+dx/d*r0,sy=q.y+dy/d*r0;
+  ln.setAttribute('x1',sx);ln.setAttribute('y1',sy);ln.setAttribute('x2',ex);ln.setAttribute('y2',ey);ci.setAttribute('cx',sx);ci.setAttribute('cy',sy);L.style.display='block'}else L.style.display='none'}
  const pb=$('profb');if(pb.style.display==='block'){const bw=pb.offsetWidth,bh=pb.offsetHeight;let bx=x+18-bw;if(bx<4)bx=Math.min(innerWidth-bw-4,x+w-18);pb.style.left=bx+'px';pb.style.top=Math.max(4,y+34-bh)+'px'}}
 
 // ---------- Legende ----------
@@ -2173,6 +2175,252 @@ function klBeschriften(L){if(!KL)return;const h=Math.max(L*.6,KL.R.fp*.03);
 // ---------- Version 74: Datenraum „Satellit (fiktiv)“ – Erdbeobachtungssatellit mit EEE-Bauteilen (alles erfunden, ohne Zufallsfolge der Seite) ----------
 // Klassenpfad (meta.Klassifizierung), Qualitätsstufe, Strahlungsfestigkeit gegen die Anforderung des Geräts, Kennwerte der Kondensatoren mit Lastminderung,
 // Lieferstatus mit Abkündigung (end), Abweichungsanträge. Teilenummern sind je Leiterplatte über Strukturlinks verbaut (mehrfach verwendet).
+// Version 76: Unterrichtsthema Apollo 13 (April 1970), eingebettet (läuft per Doppelklick ohne Webserver). Nur vorhandene Felder: Schritte (revisionen, posRev, revs),
+// Stationen (gespraech), Sternenhimmel, Punktwolke (wolken), Färbung nach Wert (faerbungen). Abstände und Größen stark verkürzt. Quellen: NASA Apollo Flight Journal,
+// Detailed Chronology of Events (NASA), Report of the Apollo 13 Review Board (Cortright, 15.06.1970).
+// Version 76: Datenstand „Tank 2 von innen“ für die Stationen zur Ursache (Bericht des Apollo 13 Review Board, NASA): Bauteile im Tank, Beteiligte, Vorgeschichte in Schritten
+function apollo13Tank(){const T=['T1','T2','T3','T4','T5','T6'],tv=(a,b)=>T.slice(a-1,b),nodes=[],edges=[],r2=x=>Math.round(x*100)/100,
+  add=(id,type,name,meta,pos,o)=>nodes.push(Object.assign({id,type,name,meta,pos},o||{})),kante=(from,to,type,revs)=>edges.push(Object.assign({from,to,type},revs?{revs}:{}));
+ add('t_tank','huelle','Sauerstofftank 2',{Hersteller:'Beech Aircraft Corporation, Boulder (Colorado), für North American Rockwell',Bauform:'kugelförmiger, doppelwandiger Druckbehälter mit Isolierung (hier als Punkthülle)',Inhalt:'Sauerstoff, sehr kalt und unter hohem Druck',
+  Aufgabe:'Sauerstoff für die Brennstoffzellen (Strom, Wasser) und für die Atemluft der Odyssey',Lebenslauf:'zuerst im Servicemodul 106 (Apollo 10), nach dem Sturz 1968 im Servicemodul 109 (Apollo 13)'},[0,5.4,0],{size:.6});
+ add('t_heiz','teil','Heizung (Heizrohr)',{Aufgabe:'erwärmt den Sauerstoff, damit der Druck bleibt, wenn Sauerstoff entnommen wird',Bordnetz:'28 Volt Gleichstrom',Boden:'seit 1965 auch 65 Volt aus der Bodenanlage'},[0,0,0],{size:1.1});
+ add('t_th1','schalter','Thermostatschalter 1',{Aufgabe:'Schutz: öffnet bei rund 27 °C (80 °F) und schaltet die Heizung ab',Auslegung:'für die 28 Volt des Bordnetzes, nie auf 65 Volt umgestellt',März1970:'schweißt beim Öffnen unter 65 Volt zusammen (Lichtbogen)'},[-.95,1.15,.7],{size:.42});
+ add('t_th2','schalter','Thermostatschalter 2',{Aufgabe:'zweiter Schutzschalter der Heizung, öffnet bei rund 27 °C',Auslegung:'für 28 Volt',März1970:'schweißt ebenfalls zusammen'},[.95,1.15,.7],{size:.42});
+ add('t_fan1','teil','Ventilator 1 (Rührmotor)',{Aufgabe:'rührt den Sauerstoff um, damit er gleichmäßig warm ist und die Mengenanzeige stimmt',Strom:'über Kabel mit Teflon-Isolierung'},[0,2.7,0],{size:.9});
+ add('t_fan2','teil','Ventilator 2 (Rührmotor)',{Aufgabe:'zweiter Rührmotor',Strom:'über Kabel mit Teflon-Isolierung'},[0,-2.7,0],{size:.9});
+ add('t_sonde','teil','Mengen- und Temperatursonde',{Aufgabe:'misst, wie viel Sauerstoff im Tank ist, und seine Temperatur'},[2,0,.9],{size:.7});
+ add('t_fuell','teil','Füllrohr',{Aufgabe:'füllt und entleert den Tank am Boden',Befund:'wahrscheinlich seit dem Sturz 1968 locker (nicht sicher belegt): der Tank ließ sich im März 1970 nicht normal entleeren'},[-2,.4,.9],{size:.7,posRev:{T1:[-2,.4,.9],T2:[-2,.4,.9],T3:[-1.75,.05,1.25]}});
+ add('t_kabel','kabel','Kabel zu den Ventilatoren',{Isolierung:'Teflon',Zustand:'in Ordnung'},[.6,1.9,1.3],{size:.5,revs:tv(1,4)});
+ add('t_kabelD','schaden','Kabel zu den Ventilatoren (beschädigt)',{Isolierung:'Teflon, durch die Überhitzung im März 1970 angeschmort, Leiter teilweise blank',Folge:'Kurzschluss, sobald die Ventilatoren im All eingeschaltet werden'},[.6,1.9,1.3],{size:.55,revs:tv(5,6)});
+ add('t_beech','firma','Beech Aircraft (Tankhersteller)',{Rolle:'baut die Sauerstofftanks im Auftrag von North American Rockwell',Versäumnis:'die Thermostatschalter wurden 1965 nicht an 65 Volt angepasst'},[-11,6,-3],{size:1.6});
+ add('t_nar','firma','North American Rockwell (Servicemodul)',{Rolle:'Hauptauftragnehmer für Kommando- und Servicemodul, Werk Downey (Kalifornien)',Vorgabe1965:'Heizungen am Boden mit 65 Volt betreiben, damit die Tanks schneller unter Druck kommen'},[-11,0,-3],{size:1.6});
+ add('t_nasa','firma','NASA (Manned Spacecraft Center)',{Rolle:'Auftraggeber, prüft die Unterlagen',Befund:'auch hier fiel die Unstimmigkeit der Schalter nicht auf'},[-11,-6,-3],{size:1.6});
+ add('t_boden','anlage','Bodenanlage (Kennedy Space Center)',{Spannung:'65 Volt Gleichstrom für die Tankheizungen',Temperaturschreiber:'zeigte nach verbreiteter Darstellung nur bis 27 °C (80 °F) an (nicht belegt)'},[-6,9.5,2],{size:1.5,revs:['T2','T4','T5']});
+ add('t_regal','regal','Sauerstoff-Regal (Einbauplatte)',{Inhalt:'trägt die Sauerstofftanks, Ventile und Leitungen im Servicemodul',Oktober1968:'beim Ausbau aus Servicemodul 106 in Downey rund 5 cm tief gefallen; Grund laut einer Quelle eine nicht gelöste Schraube (nicht belegt)',Danach:'geprüft, für in Ordnung befunden, im November 1968 in Servicemodul 109 (Apollo 13) eingebaut'},[0,-7.2,0],{size:2.4,posRev:{T1:[0,-7.2,0],T2:[0,-7.2,0],T3:[0,-8.4,.4],T4:[0,-7.2,0]}});
+ add('t_sm106','sm','Servicemodul 106 (Apollo 10)',{Hinweis:'Tank 2 war zuerst hier eingebaut und wurde für Änderungen wieder ausgebaut'},[-7,-9,3],{size:1.8,revs:['T3']});
+ add('t_sm109','sm','Servicemodul 109 (Apollo 13)',{Hinweis:'erhält das Regal mit Tank 2 im November 1968'},[7,-9,3],{size:1.8,revs:tv(3,6)});
+ add('t_odyssey','cm','Odyssey (Bedienpult)',{Unfall:'13. April 1970: Houston bittet ums Umrühren, Swigert schaltet die Ventilatoren ein'},[-6,9.5,2],{size:1.3,revs:['T6']});
+ ['t_heiz','t_th1','t_th2','t_fan1','t_fan2','t_sonde','t_fuell'].forEach(id=>kante(id,'t_tank','teil'));kante('t_kabel','t_fan1','versorgt',tv(1,4));kante('t_kabelD','t_fan1','versorgt',tv(5,6));
+ kante('t_th1','t_heiz','schaltet');kante('t_th2','t_heiz','schaltet');kante('t_beech','t_tank','baut');kante('t_nar','t_beech','beauftragt');kante('t_nasa','t_nar','beauftragt');
+ kante('t_nar','t_boden','gibtVor',['T2']);kante('t_boden','t_heiz','speist',['T2','T4','T5']);kante('t_tank','t_regal','sitzt');kante('t_regal','t_sm106','eingebaut',['T3']);kante('t_regal','t_sm109','eingebaut',tv(3,6));kante('t_odyssey','t_kabelD','schaltet',['T6']);
+ // Punktwolken: Tankwand, Sauerstoff, Hitze am Heizrohr, Feuer
+ let s0=4646;const rn=()=>{s0=(Math.imul(s0,1664525)+1013904223)>>>0;return s0/4294967296},kugel=(n,r,voll,c,v)=>{const p=[];for(let i=0;i<n;i++){const u=rn()*2-1,ph=rn()*6.283,q=Math.sqrt(1-u*u),rr=voll?r*Math.cbrt(rn()):r;p.push(r2(c[0]+q*Math.cos(ph)*rr),r2(c[1]+u*rr),r2(c[2]+q*Math.sin(ph)*rr),typeof v==='function'?r2(v(rr/r)):v)}return p};
+ const wolken=[];T.forEach(r=>{wolken.push({name:'Tank 2',rev:r,punkte:kugel(1100,4.6,false,[0,0,0],0),farben:['#9fb0c8'],groesse:.13,alpha:.55,text:'Punkthülle = Tankwand'});
+  if(r!=='T5')wolken.push({name:'Tank 2',rev:r,punkte:kugel(r==='T4'?560:600,4.3,true,[0,0,0],x=>x),min:0,max:1,farben:['#bfe6ff','#3d8fe0'],groesse:.2,alpha:.28,zittern:.06,text:'blau: Sauerstoff'});});
+ wolken.push({name:'Tank 2',rev:'T5',punkte:kugel(220,4.3,true,[0,0,0],x=>x),min:0,max:1,farben:['#bfe6ff','#3d8fe0'],groesse:.2,alpha:.22,zittern:.06,text:'blau: Sauerstoff (wird verdampft)'});
+ wolken.push({name:'Tank 2',rev:'T5',punkte:kugel(420,1.9,true,[0,.4,0],x=>1-x),min:0,max:1,farben:['#c2410c','#ff8a1a','#ffe2a8'],groesse:.24,alpha:.7,flackern:.45,zittern:.04,text:'orange: Hitze am Heizrohr, geschätzt 370 bis 540 °C'});
+ wolken.push({name:'Tank 2',rev:'T6',punkte:kugel(700,4.4,true,[.6,1.9,1.3],x=>1-x),min:0,max:1,farben:['#7a2a10','#ff7a1a','#fff1c4'],groesse:.26,alpha:.6,flackern:.35,ausdehnen:{zentrum:[.6,1.9,1.3],von:.05,bis:1,dauer:4},text:'Feuer im reinen Sauerstoff, vom Kurzschluss an den Kabeln aus'});
+ return{titel:'Sauerstofftank 2 von innen',layout:'fest',spacing:3,maxObjects:nodes.length,hintergrund:'sterne',nodes,edges,wolken,
+  types:{huelle:{label:'Tank (Mitte, Hülle als Punkte)',color:'#9fb0c8',size:.6,shape:'torus'},teil:{label:'Bauteil im Tank',color:'#5fb3e6',size:.8,shape:'box'},schalter:{label:'Thermostatschalter',color:'#f2c14e',size:.42,shape:'diamond'},
+   kabel:{label:'Kabel (Teflon-isoliert)',color:'#e6e6e6',size:.5,shape:'pille'},schaden:{label:'beschädigtes Kabel',color:'#e0352b',size:.55,shape:'pille'},firma:{label:'Firma, Behörde',color:'#9b6bd8',size:1.6,shape:'gebaeude'},
+   anlage:{label:'Bodenanlage',color:'#d9730d',size:1.5,shape:'box'},regal:{label:'Einbauplatte',color:'#8a94a6',size:2.4,shape:'bar'},sm:{label:'Servicemodul',color:'#9aa3ad',size:1.8,shape:'box'},cm:{label:'Kommandomodul',color:'#d9dde3',size:1.3,shape:'triangle'}},
+  relTypes:{teil:{label:'Teil von',color:'#8a94a6'},versorgt:{label:'versorgt',color:'#56c28a',directed:true},schaltet:{label:'schaltet',color:'#f2c14e',directed:true},baut:{label:'baut',color:'#b79be6',directed:true},
+   beauftragt:{label:'beauftragt',color:'#b79be6',directed:true},gibtVor:{label:'gibt vor',color:'#d9730d',directed:true},speist:{label:'speist mit 65 V',color:'#ff7a1a',directed:true},sitzt:{label:'sitzt auf',color:'#8a94a6'},eingebaut:{label:'eingebaut in',color:'#9aa3ad',directed:true}},
+  revisionen:[{id:'T1',titel:'Aufbau'},{id:'T2',titel:'1965: 65 Volt am Boden'},{id:'T3',titel:'Oktober 1968: Sturz in Downey'},{id:'T4',titel:'März 1970: Tank lässt sich nicht entleeren'},{id:'T5',titel:'März 1970: acht Stunden Ausheizen'},{id:'T6',titel:'13. April 1970: Ventilatoren an'}],
+  revStart:'T1',revisionenTitel:'Vorgeschichte',revKanten:false,hinweisText:'Tank 2 schematisch, Bauteile vergrößert · Quelle: Bericht des Apollo 13 Review Board (1970)'}}
+// Version 77: Datenstand „Plattform 2026“ für die Szene in der Station nach „Ursache 2“: reale Anforderungen, Spezifikationen, Bauteile, Änderung, Berichte 1965–1970
+// (belegt, siehe Stationen zur Ursache), dazu gedachte Objekte der Plattform 2026 (Konflikt, Aufgabe, Hinweis, Sperre, Entscheidung; ausdrücklich fiktiv).
+function apollo13Plm(){const P=['P1','P2','P3','P4','P5','P6'],ab=i=>P.slice(i-1),nodes=[],edges=[],
+  add=(id,type,name,meta,pos,o)=>nodes.push(Object.assign({id,type,name,meta,pos},o||{})),kante=(from,to,type,revs)=>edges.push(Object.assign({from,to,type},revs?{revs}:{}));
+ add('a1','anf','Anforderung: Bordnetz 28 V DC',{Stand:'Bordnetz von Kommando- und Servicemodul',Wert:'28 Volt Gleichstrom'},[-26,4,0]);
+ add('a2','anf','Anforderung: Tankheizung am Boden mit 65 V DC',{Stand:'1965',Herkunft:'Vorgabe von North American Rockwell an Beech',Zweck:'Tanks am Boden schneller unter Druck bringen',Wert:'65 Volt Gleichstrom aus der Bodenanlage'},[-26,0,0]);
+ add('a3','anf','Anforderung: Sauerstoff für Brennstoffzellen und Kabine',{Wert:'Sauerstoff unter Druck, sehr kalt gespeichert'},[-26,8,0]);
+ add('s1','spez','Spezifikation Sauerstofftank (Beech)',{Lieferant:'Beech Aircraft, Boulder',Inhalt:'Druckbehälter mit Heizung, Thermostatschaltern, Ventilatoren, Sonde, Füllrohr'},[-12,8,0]);
+ add('s2','spez','Spezifikation Heizung',{Spannung:'28 V Bordnetz, seit 1965 auch 65 V am Boden'},[-12,4,0]);
+ add('s3','spez','Spezifikation Thermostatschalter (28 V DC)',{Schaltpunkt:'öffnet bei rund 27 °C (80 °F)',Nennspannung:'28 Volt Gleichstrom',Stand1965:'nicht an 65 Volt angepasst'},[-12,0,0]);
+ add('s4','spez','Spezifikation Bodenanlage KSC (65 V DC)',{Spannung:'65 Volt Gleichstrom für die Tankheizungen'},[-12,-4,0]);
+ add('b0','teil','Servicemodul 109 (Apollo 13)',{Hersteller:'North American Rockwell, Downey'},[9,13,0],{size:2.2});
+ add('b1','teil','Sauerstoff-Regal',{Inhalt:'Sauerstofftanks, Ventile, Leitungen'},[9,9,0],{size:1.9});
+ add('b2','teil','Sauerstofftank 2',{Lebenslauf:'zuerst Servicemodul 106 (Apollo 10), ab November 1968 Servicemodul 109 (Apollo 13)'},[9,5,0],{size:1.9});
+ [['b3','Heizung',0],['b4','Thermostatschalter 1',3],['b5','Thermostatschalter 2',5.5],['b6','Ventilator 1',8.5],['b7','Ventilator 2',11],['b8','Füllrohr',14],['b9','Kabel der Ventilatoren (Teflon)',17]].forEach(([id,nm,x])=>add(id,'teil',nm,{},[x,0,0],{size:1.3}));
+ add('b10','teil','Servicemodul 106 (Apollo 10)',{Hinweis:'Tank 2 war zuerst hier eingebaut'},[18,13,0],{size:2.2,revs:['P3']});
+ add('b11','anlage','Bodenanlage KSC',{Spannung:'65 V DC'},[0,-6,3],{size:1.8});
+ add('c1','aend','Änderung 1965: Heizspannung am Boden 28 → 65 V',{Stand:'1965',Betroffen1965:'Heizung (angepasst)',Fehlte1965:'Thermostatschalter (blieben 28 V)'},[-32,-5,5],{size:2});
+ add('q1','pruef','Qualifikationstest Thermostatschalter (28 V)',{Ergebnis:'bestanden – aber nur für 28 V; für 65 V nie qualifiziert'},[4,-7,-4],{size:1.6});
+ add('e1','bericht','Abweichungsbericht Oktober 1968: Regal 5 cm gefallen',{Ort:'Downey, beim Ausbau aus Servicemodul 106',Befund1968:'geprüft, in Ordnung befunden'},[27,9,0],{size:1.7,revs:ab(3)});
+ add('e2','bericht','Prüfbericht März 1970: Tank 2 nur bis 92 % entleert',{Ort:'Kennedy Space Center, Countdown-Test',Vergleich:'Tank 1 normal'},[27,4,0],{size:1.7,revs:ab(4)});
+ add('e3','bericht','Sonderverfahren März 1970: Ausheizen 8 h mit 65 V',{Ziel:'Tank 2 leer bekommen',Folge1970:'Schalter verschweißt, Kabel angeschmort'},[27,-1,0],{size:1.7,revs:ab(5)});
+ add('k1','konflikt','Konflikt: Schalter 28 V – Anforderung 65 V',{Art:'2026 gedacht (fiktiv)',Regel:'Nennspannung jedes elektrisch angeschlossenen Teils ≥ geforderte Spannung',Wirkung:'Änderung kann nicht freigegeben werden'},[-4,-8,7],{size:1.8,revs:ab(2),warnung:'Konflikt'});
+ add('t1','aufgabe','Aufgabe: Schalter für 65 V auslegen und qualifizieren',{Art:'2026 gedacht (fiktiv)',Verantwortlich:'Beech (Lieferant), Prüfung North American Rockwell'},[-14,-10,7],{size:1.6,revs:ab(2)});
+ add('k2','konflikt','Hinweis: Tank 2 hat einen Sturzbericht (1968)',{Art:'2026 gedacht (fiktiv)',Regel:'neue Abweichung am selben Teil → alte Berichte zeigen'},[20,6,7],{size:1.7,revs:ab(4),warnung:'Hinweis'});
+ add('k3','konflikt','Sperre: Ausheizen nur mit 65-V-Schaltern',{Art:'2026 gedacht (fiktiv)',Regel:'Verfahren prüft die Spezifikation aller angeschlossenen Teile'},[18,-5,7],{size:1.7,revs:ab(5),warnung:'Sperre'});
+ add('d1','entsch','Entscheidung: Regal mit Tank 2 tauschen',{Art:'2026 gedacht (fiktiv)',Hinweis:'belegt ist nur: 1970 galt der Tank als flugtauglich'},[20,13,7],{size:1.8,revs:ab(6)});
+ kante('c1','a2','aendert');kante('s2','a2','erfuellt');kante('s4','a2','erfuellt');kante('s2','a1','erfuellt');kante('s3','a1','erfuellt');kante('s1','a3','erfuellt');
+ kante('s1','b2','beschreibt');kante('s2','b3','beschreibt');kante('s3','b4','beschreibt');kante('s3','b5','beschreibt');kante('s4','b11','beschreibt');
+ ['b3','b4','b5','b6','b7','b8','b9'].forEach(id=>kante(id,'b2','struktur'));kante('b2','b1','struktur');kante('b1','b0','struktur');kante('b1','b10','struktur',['P3']);
+ kante('b4','b3','elektrisch');kante('b5','b3','elektrisch');kante('b11','b3','elektrisch');kante('b9','b6','elektrisch');kante('b9','b7','elektrisch');
+ kante('q1','b4','prueft');kante('q1','b5','prueft');kante('e1','b1','betrifft',ab(3));kante('e1','b2','betrifft',ab(3));kante('e2','b2','betrifft',ab(4));kante('e3','b2','betrifft',ab(5));kante('e3','b11','nutzt',ab(5));
+ kante('k1','b4','betrifft',ab(2));kante('k1','a2','betrifft',ab(2));kante('t1','k1','loest',ab(2));kante('k1','c1','sperrt',ab(2));kante('k2','e1','verweist',ab(4));kante('k2','e2','verweist',ab(4));kante('k3','e3','sperrt',ab(5));kante('d1','b1','betrifft',ab(6));
+ return{titel:'Plattform 2026: Tank 2 als Datenraum (Gedankenexperiment)',layout:'fest',spacing:3,maxObjects:nodes.length,nodes,edges,
+  types:{anf:{label:'Anforderung',color:'#2f63c8',size:1.7,shape:'book'},spez:{label:'Spezifikation',color:'#127f86',size:1.7,shape:'folder'},teil:{label:'Bauteil',color:'#8a94a6',size:1.3,shape:'box'},anlage:{label:'Bodenanlage',color:'#d9730d',size:1.8,shape:'box'},
+   aend:{label:'Änderung',color:'#e0a526',size:2,shape:'zettel'},pruef:{label:'Prüfung',color:'#2e9d6a',size:1.6,shape:'klemmbrett'},bericht:{label:'Bericht 1968–1970',color:'#c3283a',size:1.7,shape:'klemmbrett'},
+   konflikt:{label:'Plattform 2026: Konflikt, Hinweis, Sperre (gedacht)',color:'#ff3b30',size:1.7,shape:'octagon'},aufgabe:{label:'Plattform 2026: Aufgabe (gedacht)',color:'#9b6bd8',size:1.6,shape:'klemmbrett'},entsch:{label:'Plattform 2026: Entscheidung (gedacht)',color:'#2fbf4a',size:1.8,shape:'diamond'}},
+  relTypes:{aendert:{label:'ändert',color:'#e0a526',directed:true},erfuellt:{label:'erfüllt',color:'#5b8def',directed:true},beschreibt:{label:'beschreibt',color:'#2fc4ad',directed:true},struktur:{label:'Teil von',color:'#8a94a6',directed:true},
+   elektrisch:{label:'elektrisch verbunden',color:'#f2c14e'},prueft:{label:'prüft',color:'#2e9d6a',directed:true},betrifft:{label:'betrifft',color:'#ff6b6b',directed:true},nutzt:{label:'nutzt',color:'#d9730d',directed:true},
+   loest:{label:'löst',color:'#9b6bd8',directed:true},sperrt:{label:'sperrt',color:'#ff3b30',directed:true},verweist:{label:'verweist auf',color:'#ff9f0a',directed:true}},
+  revisionen:[{id:'P1',titel:'1965: Änderung'},{id:'P2',titel:'1965: Prüfung der Änderung (2026 gedacht)'},{id:'P3',titel:'Oktober 1968: Sturz'},{id:'P4',titel:'März 1970: Countdown-Test'},{id:'P5',titel:'März 1970: Sonderverfahren'},{id:'P6',titel:'Entscheidung (2026 gedacht)'}],
+  revStart:'P1',revisionenTitel:'Stand',revKanten:false,hinweisText:'Gedankenexperiment: Objekte und Ereignisse 1965–1970 belegt (Bericht des Apollo 13 Review Board), rote Achtecke, Aufgabe und Entscheidung = Plattform 2026 (fiktiv)'}}
+function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Math.round(x*100)/100,P=(x,y,z)=>[r2(x),r2(y),r2(z)],rv=(a,b)=>R.slice(a-1,b);
+ const hin=u=>P(8+86*u,3*Math.sin(Math.PI*u),9*Math.cos(Math.PI*u)),rueck=u=>P(94-86*u,-3*Math.sin(Math.PI*u),9*Math.cos(Math.PI*u)),
+  mond=g=>{const a=g*Math.PI/180;return P(100+10.8*Math.cos(a),0,10.8*Math.sin(a))};
+ // Lage des Raumschiffs je Schritt (Kommandomodul); 13/14 = Abtrennen Servicemodul/Aquarius, 15 = Wasserung
+ const A={1:[5,11.5,7],2:hin(.04),3:hin(.3),4:hin(.8),5:hin(.8),6:hin(.83),7:hin(.86),8:hin(.9),9:mond(0),10:mond(70),11:rueck(.2),12:rueck(.55),13:rueck(.93),14:rueck(.97),15:[5.5,-2,-8.5]};
+ const nodes=[],edges=[],add=(id,type,name,meta,o)=>{nodes.push(Object.assign({id,type,name,meta},o||{}))},
+  lage=(f,von,bis)=>{const pr={};R.forEach(r=>{const i=+r,a=A[r],d=f(i);if(d)pr[r]=P(a[0]+d[0],a[1]+d[1],a[2]+d[2])});const revs=rv(von||1,bis||15);return{pos:pr['1']||pr[revs[0]],posRev:pr,revs}},
+  kante=(from,to,type,revs)=>edges.push(Object.assign({from,to,type},revs?{revs}:{})),imLM=i=>i>=7&&i<=12;
+ // Erde, Mond, Bahn
+ add('erde','erde','Erde',{Durchmesser:'12 742 km (hier stark vergrößert, Abstände verkürzt)',Start:'Kennedy Space Center, Florida','Wasserung':'Südpazifik bei Samoa'},{pos:[0,0,0],size:14});
+ add('mond','mond','Mond',{Durchmesser:'3 474 km',Abstand:'im Mittel rund 384 000 km von der Erde (hier stark verkürzt)'},{pos:[100,0,0],size:4});
+ add('framauro','ort','Fra Mauro (Landeziel)',{Lage:'Hochland auf der Vorderseite des Mondes','Warum':'Gestein aus der Entstehung des Mare Imbrium sollte untersucht werden',Ergebnis:'nicht erreicht; Apollo 14 landete dort im Februar 1971'},{pos:[98.05,-.35,.75],size:.7});
+ const B=[];for(let i=0;i<=10;i++){add('h'+i,'bahn','Hinweg '+(i+1),{Bahn:'Hinweg zum Mond'},{pos:hin(i/10),size:.55});B.push('h'+i)}
+ [-83,-41,0,41,83].forEach((g,i)=>{add('m'+i,'bahn','Um den Mond '+(i+1),{Bahn:'Bogen hinter dem Mond (freie Rückkehrbahn)'},{pos:mond(g),size:.55});B.push('m'+i)});
+ for(let i=0;i<=10;i++){add('r'+i,'bahn','Rückweg '+(i+1),{Bahn:'Rückweg zur Erde'},{pos:rueck(i/10),size:.55});B.push('r'+i)}
+ kante('erde','h0','hin');for(let i=1;i<B.length;i++)kante(B[i-1],B[i],B[i][0]==='h'?'hin':B[i][0]==='m'||B[i-1][0]==='m'?'mond':'rueck');kante('r10','erde','rueck');
+ // Raumschiff
+ const smD=i=>i<=12?[0,-2.2,0]:[-3.5,-5,1.5],lmD=i=>i<=2?[0,-4.6,0]:i<=13?[0,2.4,0]:[2,6.5,-1];
+ add('cm','cm','Kommandomodul „Odyssey“',{Aufgabe:'Wohnraum und Steuerzentrale, einziges Teil mit Hitzeschild für die Rückkehr',Besatzung:'drei Plätze',Strom:'nach dem Unfall nur noch drei Batterien für den Wiedereintritt',Schicksal:'wassert am 17. April 1970 im Pazifik'},lage(i=>[0,0,0]));
+ add('sm','sm','Servicemodul',{Inhalt:'Haupttriebwerk, zwei Sauerstofftanks, zwei Wasserstofftanks, drei Brennstoffzellen',Aufgabe:'liefert Strom, Sauerstoff und Wasser für Odyssey',Schaden:'Explosion von Tank 2 sprengt die Verkleidung von Sektor 4 ab',Schicksal:'am 17. April abgetrennt, verglüht in der Atmosphäre'},lage(smD,1,13));
+ add('lm','lm','Mondfähre „Aquarius“',{Aufgabe:'Landung auf dem Mond für zwei Astronauten',Ausgelegt:'für zwei Personen und knapp zwei Tage',Tatsächlich:'Rettungsboot für drei Personen, rund vier Tage',Schicksal:'am 17. April abgetrennt, verglüht in der Atmosphäre'},lage(lmD,1,14));
+ add('tank1','tank','Sauerstofftank 1',{Inhalt:'flüssiger Sauerstoff (für Atemluft und Brennstoffzellen)',Schicksal:'verliert nach der Explosion von Tank 2 innerhalb von etwa zwei Stunden den Sauerstoff'},lage(i=>[smD(i)[0]+.55,smD(i)[1],smD(i)[2]+1.1],1,6));
+ add('tank2','tank','Sauerstofftank 2',{Inhalt:'flüssiger Sauerstoff',Vorgeschichte:'1968 beim Ausbau rund 5 cm tief gefallen; im März 1970 beim Test nicht zu entleeren, acht Stunden lang mit 65 Volt ausgeheizt (Stationen 5 bis 10)',
+  Fehler:'Thermostatschalter nur für 28 Volt, die Bodenanlage lieferte 65 Volt: die Schalter verschweißten, die Kabelisolierung (Teflon) verschmorte',Unfall:'13. April 1970, 55:55 Missionszeit: Kurzschluss beim Umrühren, Feuer, der Tank platzt'},lage(i=>[smD(i)[0]-.55,smD(i)[1],smD(i)[2]+1.1],1,5));
+ [1,2,3].forEach(k=>add('bz'+k,'bz','Brennstoffzelle '+k,{Aufgabe:'macht aus Wasserstoff und Sauerstoff Strom, als Nebenprodukt Trinkwasser',Schicksal:'fällt nach dem Unfall aus (ohne Sauerstoff kein Strom)'},lage(i=>[smD(i)[0]+(k-2)*.7,smD(i)[1]-.4,smD(i)[2]-1.1],1,5)));
+ add('saturn','rakete','Saturn V',{Höhe:'rund 110 m',Stufen:'drei',Start:'11. April 1970, 13:13 Uhr Houston-Zeit, Kennedy Space Center',Zwischenfall:'mittleres Triebwerk der zweiten Stufe schaltet sich gut zwei Minuten zu früh ab (Pogo-Schwingungen); die übrigen Triebwerke brennen länger'},lage(i=>[0,-8.2,0],1,2));
+ add('sivb','rakete','Dritte Stufe S-IVB',{Aufgabe:'schickt Apollo 13 zum Mond (Zündung nach gut 2½ Stunden)',Danach:'wird absichtlich auf den Mond gelenkt',Einschlag:'14. April 1970; die Erschütterung misst das Seismometer von Apollo 12'},
+  Object.assign(lage(i=>i===3?[0,-7.5,-1]:i<=8?[6,1.5,-3]:i>=9?[97.95-A[i][0],.75-A[i][1],-.5-A[i][2]]:null,3,15),{size:1}));
+ const crew=[['lovell','Jim Lovell',{Rolle:'Kommandant',Erfahrung:'vierter Raumflug (Gemini 7, Gemini 12, Apollo 8)'}],['swigert','Jack Swigert',{Rolle:'Pilot des Kommandomoduls',Hinweis:'ersetzt wenige Tage vor dem Start Ken Mattingly (Ersatzmannschaft)'}],
+  ['haise','Fred Haise',{Rolle:'Pilot der Mondfähre',Hinweis:'bekommt auf dem Rückflug eine Harnwegsinfektion mit Fieber'}]];
+ crew.forEach(([id,nm,m],k)=>{add(id,'astronaut',nm,Object.assign({Mission:'Apollo 13'},m),Object.assign(lage(i=>{const b=imLM(i)?lmD(i):[0,0,0];return[b[0]+(k-1)*.75,b[1]+.4+(k===1?.2:0),b[2]+1.3]}),{color:['#f08a4b','#38c6d9','#e86bb0'][k]}));
+  kante(id,'cm','anBord',R.filter(r=>!imLM(+r)));kante(id,'lm','anBord',R.filter(r=>imLM(+r)))});
+ add('filterCM','filter','CO₂-Patronen der Odyssey (eckig)',{Inhalt:'Lithiumhydroxid, bindet Kohlendioxid aus der Atemluft',Problem:'eckig, passen nicht in die runde Halterung der Aquarius'},lage(i=>[-1.3,0,0]));
+ add('filterLM','filter2','CO₂-Patronen der Aquarius (rund)',{Inhalt:'Lithiumhydroxid',Problem:'für zwei Personen und zwei Tage berechnet, mit drei Personen bald verbraucht'},lage(i=>{const b=lmD(i);return[b[0]+1.3,b[1],b[2]]},1,14));
+ add('adapter','adapter','Adapter „Briefkasten“',{Bauteile:'Plastiktüten, Pappe, Schläuche der Raumanzüge, Klebeband',Entwurf:'Ingenieure in Houston, per Funk Schritt für Schritt durchgegeben',Wirkung:'die eckigen Patronen der Odyssey reinigen die Luft in der Aquarius'},lage(i=>{const b=lmD(i);return[b[0]+1.3,b[1]-.9,b[2]+.7]},11,12));
+ kante('sm','cm','versorgt',rv(1,5));kante('lm','cm','versorgt',rv(7,14));kante('cm','lm','angedockt',rv(3,14));kante('saturn','cm','traegt',rv(1,2));
+ kante('tank1','sm','teil',rv(1,6));kante('tank2','sm','teil',rv(1,5));[1,2,3].forEach(k=>kante('bz'+k,'sm','teil',rv(1,5)));
+ kante('filterCM','cm','teil');kante('filterLM','lm','teil');kante('filterCM','adapter','passt',rv(11,12));kante('adapter','lm','passt',rv(11,12));kante('framauro','mond','liegt');
+ // Mission Control Houston
+ add('houston','mcc','Mission Control, Houston',{Ort:'Manned Spacecraft Center (heute Johnson Space Center), Houston, Texas',Arbeitsweise:'vier Schichten unter je einem Flugdirektor, rund um die Uhr',Funk:'Verbindung über die großen Antennen in Goldstone, Madrid und Canberra'},{pos:[-4,8,4],size:1.6});
+ [['kranz','Gene Kranz','Flugdirektor (Team „White“), im Dienst bei der Explosion',[-1.8,1.5,.6]],['lunney','Glynn Lunney','Flugdirektor (Team „Black“), Schicht nach der Explosion',[-.6,1.9,.6]],
+  ['griffin','Gerry Griffin','Flugdirektor (Team „Gold“)',[.6,1.9,.6]],['windler','Milt Windler','Flugdirektor (Team „Maroon“)',[1.8,1.5,.6]],
+  ['lousma','Jack Lousma','CAPCOM (Sprecher zur Mannschaft) bei der Explosion',[-1.2,.3,1.6]],['mattingly','Ken Mattingly','vorgesehener Pilot des Kommandomoduls; hilft in Houston, die Abläufe zum Wiederhochfahren der Odyssey zu entwickeln',[1.2,.3,1.6]]
+ ].forEach(([id,nm,rolle,d])=>{add(id,'mensch',nm,{Rolle:rolle},{pos:P(-4+d[0],8+d[1],4+d[2]),size:.55});kante(id,'houston','arbeitet')});
+ kante('houston','cm','funk',R.filter(r=>!imLM(+r)&&r!=='9'));kante('houston','lm','funk',R.filter(r=>imLM(+r)&&r!=='9'));
+ // Färbung: Energie nach der Explosion (Stationen 6 und 7)
+ const fw={cm:.35,sm:0,tank1:0,tank2:0,bz1:0,bz2:0,bz3:0,lm:1,filterLM:.6,filterCM:.8};nodes.forEach(n=>{if(fw[n.id]!=null)n.werte={energie:fw[n.id]}});
+ // Punktwolke: Explosion von Tank 2 (Schritt 4), gedämpft
+ const z0=nodes.find(n=>n.id==='tank2').posRev['4'],pk=[];let s0=1313;const rn=()=>{s0=(Math.imul(s0,1664525)+1013904223)>>>0;return s0/4294967296};
+ for(let i=0;i<700;i++){const u=rn()*2-1,ph=rn()*6.283,q=Math.sqrt(1-u*u),r=Math.pow(rn(),.6)*6.5;let x=q*Math.cos(ph),y=u,z=q*Math.sin(ph);z=Math.abs(z)*1.8+.2;const L=Math.hypot(x,y,z);pk.push(r2(z0[0]+x/L*r),r2(z0[1]+y/L*r),r2(z0[2]+z/L*r),r2(1-r/6.5))}
+ const wolken=[{name:'Explosion von Tank 2',rev:'4',punkte:pk,min:0,max:1,farben:['#8a94a6','#ffb070','#fff3df'],groesse:.3,alpha:.5,zittern:.03,flackern:.2,ausdehnen:{zentrum:z0,von:.05,bis:1,dauer:2.5},text:'Gas und Trümmer aus Tank 2 und der abgesprengten Verkleidung (vereinfacht, gedämpft)'}];
+ const S=[
+  {titel:'Die Mannschaft',rev:['1'],ziel:['lovell','swigert','haise','mattingly'],namen:true,
+   text:'Apollo 13 soll die dritte bemannte Mondlandung werden, Ziel ist das Hochland Fra Mauro. Kommandant ist Jim Lovell, Pilot der Mondfähre ist Fred Haise. Pilot des Kommandomoduls sollte Ken Mattingly sein. Doch Charlie Duke aus der Ersatzmannschaft steckt sich bei einem Kind mit Röteln an, und Mattingly ist als Einziger nicht immun. Wenige Tage vor dem Start ersetzt ihn sein Ersatzmann Jack Swigert. Mattingly erkrankt nie.',
+   frage:'Warum tauscht die NASA so kurz vor dem Start lieber einen Mann aus, statt das Risiko einzugehen?',
+   antwort:'Röteln brechen erst nach einigen Tagen aus. Mattingly hätte mitten im Flug erkranken können, ausgerechnet dann, wenn er allein im Kommandomodul um den Mond kreist. Swigert war als Ersatzmann voll ausgebildet; die drei übten in den letzten Tagen noch gemeinsam im Simulator.'},
+  {titel:'Start mit der Saturn V',rev:['2'],ziel:['saturn','lovell'],profil:'saturn',
+   text:'Am 11. April 1970 um 13:13 Uhr Houston-Zeit hebt die Saturn V vom Kennedy Space Center in Florida ab. Während die zweite Stufe brennt, schaltet sich ihr mittleres von fünf Triebwerken gut zwei Minuten zu früh ab: Es war in starke Längsschwingungen geraten (Pogo). Die übrigen Triebwerke und die dritte Stufe brennen länger und gleichen den Verlust aus. Nach gut zweieinhalb Stunden zündet die dritte Stufe erneut und schickt Apollo 13 zum Mond.',
+   frage:'Ein Triebwerk fällt aus, und trotzdem fliegt die Mission weiter. Wie geht das?',
+   antwort:'Die Rakete hat Reserven: Die restlichen Triebwerke laufen einfach länger, bis die geplante Geschwindigkeit erreicht ist. Die Steuerung der Saturn V rechnet das selbst nach. Erst die Auswertung danach zeigte, wie gefährlich stark die Schwingungen gewesen waren.'},
+  {titel:'Odyssey holt Aquarius',rev:['3'],ziel:['sm','filterLM','sivb'],namen:true,
+   text:'Das Raumschiff hat drei Teile: das Kommandomodul „Odyssey“ (hier wohnt die Mannschaft, nur dieses Teil kehrt zur Erde zurück), das Servicemodul (Triebwerk, Sauerstofftanks, Brennstoffzellen für Strom und Wasser) und die Mondfähre „Aquarius“. Etwa drei Stunden nach dem Start löst sich Odyssey von der dritten Stufe, wendet, koppelt an die Mondfähre an und zieht sie heraus. Die leere dritte Stufe wird später absichtlich auf den Mond gelenkt: Ihr Einschlag soll mit dem Seismometer von Apollo 12 gemessen werden.',
+   frage:'Warum ist die Mondfähre beim Start unter dem Servicemodul verstaut und nicht gleich vorne angekoppelt?',
+   antwort:'Ganz oben auf der Rakete sitzt der Rettungsturm, der das Kommandomodul bei einem Unfall beim Start wegzieht. Die empfindliche Mondfähre fliegt darum geschützt in einer Verkleidung über der dritten Stufe und wird erst im All herausgeholt.'},
+  {titel:'„Houston, we\'ve had a problem“',rev:['4'],wolke:'Explosion von Tank 2',ziel:['tank2','tank1','swigert'],profil:'tank2',
+   text:'13. April 1970, 21:08 Uhr Houston-Zeit, 55 Stunden 55 Minuten nach dem Start, rund 320 000 km von der Erde entfernt. Houston bittet um das übliche Umrühren der Sauerstofftanks, Swigert schaltet die Ventilatoren ein. Kurz danach gibt es einen Knall, Warnlampen leuchten. Swigert meldet: „Okay, Houston, we\'ve had a problem here.“ Lovell wiederholt: „Houston, we\'ve had a problem.“ Tank 2 ist geplatzt und hat eine Verkleidung des Servicemoduls abgesprengt.',
+   frage:'Die Mannschaft weiß zunächst nicht, was passiert ist. Woran kann sie es erkennen?',
+   antwort:'An den Anzeigen: Ein Sauerstofftank zeigt nichts mehr an, der andere verliert Druck, zwei Brennstoffzellen liefern keinen Strom mehr. Lovell sieht außerdem durchs Fenster Gas ausströmen. Wie groß der Schaden ist, sehen die drei erst kurz vor der Landung.'},
+  {titel:'Ursache 1: Tank 2 von innen',daten:'tank',rev:['T1'],wolke:'Tank 2',ziel:['t_heiz','t_fan1','t_fan2','t_sonde','t_fuell'],namen:true,profil:'t_heiz',
+   text:'Der Untersuchungsausschuss unter Edgar Cortright fand die Ursache in Tank 2 selbst. Der Tank stammt von Beech Aircraft, das Servicemodul von North American Rockwell. In der Kugel ist Sauerstoff, sehr kalt und unter hohem Druck. Damit der Druck bleibt, wenn Sauerstoff entnommen wird, gibt es ein Heizrohr; zwei Thermostatschalter schalten es bei rund 27 °C ab. Zwei Ventilatoren rühren den Sauerstoff um, eine Sonde misst Menge und Temperatur, durch ein Füllrohr wird der Tank am Boden befüllt. Die Kabel sind mit Teflon isoliert, mitten im reinen Sauerstoff.',
+   frage:'Warum braucht ein Tank mit sehr kaltem Sauerstoff ausgerechnet eine Heizung?',
+   antwort:'Wird Sauerstoff entnommen, sinkt der Druck im Tank, und es fließt nicht mehr genug zu den Brennstoffzellen und in die Kabine. Die Heizung erwärmt den Sauerstoff ein wenig und hält so den Druck. Die Ventilatoren sorgen dafür, dass der Sauerstoff gleichmäßig warm ist, sonst zeigt die Sonde falsche Mengen an.'},
+  {titel:'Ursache 2: 1965, eine Änderung, die nicht überall ankam',daten:'tank',rev:['T2'],wolke:'Tank 2',ziel:['t_th1','t_th2','t_boden','t_nar','t_beech'],namen:true,profil:'t_th1',
+   text:'1965 wurde die Vorgabe geändert: Am Boden sollten die Tankheizungen mit 65 Volt aus der Bodenanlage betrieben werden können, damit die Tanks schneller unter Druck kommen. Im Bordnetz sind es 28 Volt. Die Heizung wurde angepasst, die beiden Thermostatschalter nicht: Sie blieben für 28 Volt ausgelegt. Weder Beech noch North American Rockwell noch die NASA bemerkten die Unstimmigkeit in den Unterlagen, und kein Test deckte sie auf. Solange die Schalter geschlossen bleiben, merkt man davon nichts.',
+   frage:'Wie hätte man den Fehler 1965 finden können?',
+   antwort:'Mit einer Auswirkungsanalyse: Welche Bauteile hängen an der geänderten Spannung? Heizung, Schalter, Kabel, Prüfanlage. Jedes davon muss gegen die neue Vorgabe geprüft und freigegeben werden. Im Konfigurationsmanagement heißt das: Bei einer Änderung alle betroffenen Teile über die Verwendungsnachweise ermitteln und nachweislich abhaken, auch beim Zulieferer.'},
+  {titel:'Gedankenexperiment: Plattform 2026',daten:'plm',rev:['P1'],ziel:['c1','a2','s3','b4'],namen:true,
+   text:'Was wäre, wenn die echten Unterlagen von 1965 bis 1970 in einer Kollaborationsplattform von heute lägen? Links die Anforderungen, daneben die Spezifikationen, rechts der Aufbau von Servicemodul 109 bis zu den Thermostatschaltern, ganz rechts die Berichte von 1968 und 1970. Die Objekte und Ereignisse sind belegt; was die Plattform daraus macht (rote Achtecke, Aufgabe, Entscheidung), ist gedacht. Starte die Szene (etwa eine Minute).',
+   frage:'Die Plattform hätte drei Gelegenheiten gehabt: 1965, 1968 und 1970. Welche wäre die günstigste gewesen?',
+   antwort:'1965: Da war der Fehler nur ein Widerspruch zwischen zwei Unterlagen, die Schalter ließen sich vor dem Bau neu auslegen und prüfen. 1968 und 1970 hätte man die Spur ebenfalls finden können, aber mit Ausbau, Austausch und Verzug. Je später ein Fehler gefunden wird, desto teurer ist er.',
+   szene:[
+    {art:'rev',rev:'P1'},{art:'heim',gier:0,nick:.12,text:'<b>2026, Gedankenexperiment:</b> dieselben Anforderungen, Spezifikationen und Bauteile wie 1965–1970, verknüpft in einer Kollaborationsplattform',dauer:3,ms:5500},
+    {art:'flug',ziel:'Änderung 1965: Heizspannung am Boden 28 → 65 V',text:'<b>1965:</b> Die Änderung „Heizspannung am Boden 28 → 65 V“ wird angelegt',dauer:2.5},
+    {art:'profil',ziel:'Änderung 1965: Heizspannung am Boden 28 → 65 V',ms:4000},
+    {art:'kette',gier:0,nick:.12,start:'Änderung 1965: Heizspannung am Boden 28 → 65 V',kette:'aendert> erfuellt< beschreibt>',text:'<b>Linkchain:</b> Änderung → Anforderung 65 V → Spezifikationen → Bauteile. 1965 endete die Prüfung hier: Heizung und Bodenanlage angepasst.',dauer:3,ms:7000},
+    {art:'kette',gier:0,nick:.12,start:'Änderung 1965: Heizspannung am Boden 28 → 65 V',kette:'aendert> erfuellt< beschreibt> elektrisch-',text:'<b>Die Plattform geht weiter:</b> Was ist elektrisch mit der Heizung verbunden? Thermostatschalter 1 und 2.',dauer:3,ms:6500},
+    {art:'kette',gier:0,nick:.12,start:'Thermostatschalter 1',kette:'beschreibt< erfuellt>',text:'<b>Nennwerte vergleichen:</b> Der Schalter ist nur für 28 V spezifiziert und erfüllt nur die Anforderung „Bordnetz 28 V“, nicht 65 V. Qualifiziert wurde er auch nur für 28 V.',dauer:3,ms:6500},
+    {art:'alle'},{art:'rev',rev:'P2'},{art:'flug',ziel:'Konflikt: Schalter 28 V – Anforderung 65 V',text:'<b>Konflikt (gedacht):</b> Die Änderung bleibt gesperrt, bis die Aufgabe „Schalter für 65 V auslegen und qualifizieren“ erledigt ist. 1965 fiel der Widerspruch niemandem auf.',dauer:2.5},
+    {art:'profil',ziel:'Konflikt: Schalter 28 V – Anforderung 65 V',ms:5000},{art:'profilZu'},
+    {art:'rev',rev:'P3'},{art:'flug',ziel:'Abweichungsbericht Oktober 1968: Regal 5 cm gefallen',text:'<b>Oktober 1968:</b> Das Regal fällt in Downey 5 cm tief. Der Abweichungsbericht hängt am Regal und an Tank 2, er reist mit ins Servicemodul 109.',dauer:2.5,ms:3500},
+    {art:'rev',rev:'P4'},{art:'kette',gier:0,nick:.12,start:'Prüfbericht März 1970: Tank 2 nur bis 92 % entleert',kette:'betrifft> betrifft< verweist<',text:'<b>März 1970:</b> Tank 2 lässt sich nur bis 92 % entleeren. Die Linkchain über Tank 2 holt den Sturzbericht von 1968 automatisch hervor.',dauer:3,ms:7000},
+    {art:'rev',rev:'P5'},{art:'kette',gier:0,nick:.12,start:'Sonderverfahren März 1970: Ausheizen 8 h mit 65 V',kette:'nutzt> elektrisch- elektrisch- beschreibt<',text:'<b>Sonderverfahren „Ausheizen 8 h mit 65 V“:</b> Die Plattform prüft alle angeschlossenen Teile, findet die 28-V-Schalter und sperrt das Verfahren (gedacht).',dauer:3,ms:7000},
+    {art:'alle'},{art:'rev',rev:'P6'},{art:'heim',gier:0,nick:.12,text:'<b>Drei Gelegenheiten, ein Fehler:</b> 1965 die Änderung, 1968 der Sturz, 1970 der Test. Entscheidung (gedacht): Regal mit Tank 2 tauschen. Belegt ist: 1970 hielt man den Tank für flugtauglich.',dauer:3,ms:8000}]},
+  {titel:'Ursache 3: Oktober 1968, der Sturz in Downey',daten:'tank',rev:['T3'],wolke:'Tank 2',ziel:['t_regal','t_sm106','t_sm109','t_fuell'],namen:true,profil:'t_regal',
+   text:'Tank 2 war zuerst für Apollo 10 eingebaut, im Servicemodul 106. Für Änderungen wurde das Regal mit den Sauerstofftanks im Oktober 1968 im Werk Downey wieder ausgebaut. Das Regal fiel dabei rund 5 cm tief (Grund laut einer Quelle: eine Schraube war nicht gelöst; nicht belegt). Es wurde geprüft, für in Ordnung befunden und im November 1968 in das Servicemodul 109 für Apollo 13 eingebaut. Wahrscheinlich hat der Stoß das Füllrohr im Tank gelockert. Sicher belegt ist das nicht, aber es passt zu dem, was 1970 geschah.',
+   frage:'Der Tank wurde nach dem Sturz geprüft und für gut befunden. Warum reicht eine Prüfung von außen nicht immer?',
+   antwort:'Die Teile im Inneren sind von außen nicht zu sehen. Ein lockeres Rohr fällt erst auf, wenn es gebraucht wird, hier beim Entleeren. Ein Sturz ist ein Ereignis, das in die Geschichte des Bauteils gehört und bei jeder späteren Auffälligkeit wieder hervorgeholt werden muss.'},
+  {titel:'Ursache 4: März 1970, der Tank lässt sich nicht entleeren',daten:'tank',rev:['T4'],wolke:'Tank 2',ziel:['t_fuell','t_tank','t_boden'],namen:true,profil:'t_fuell',
+   text:'Im März 1970 übt das Kennedy Space Center den Countdown (Test ab 16. März), dabei werden die Tanks gefüllt. Danach sollen sie wieder geleert werden. Tank 1 verhält sich normal, Tank 2 kommt nur auf 92 Prozent herunter. Der Sauerstoff entweicht nicht wie vorgesehen, vermutlich wegen des lockeren Füllrohrs. Das Team entscheidet, den Sauerstoff mit Heizung und Ventilatoren zu verdampfen, die Heizung gespeist aus der Bodenanlage mit 65 Volt. Der Tank gilt danach als in Ordnung.',
+   frage:'Tank 2 verhält sich anders als Tank 1. Was hätte man an dieser Stelle tun können?',
+   antwort:'Die Abweichung als Warnsignal nehmen und nach der Ursache suchen, auch in der Vorgeschichte: Der Sturz 1968 hätte zum Füllrohr gepasst. Ein Austausch des Regals hätte den Start verzögert. Stattdessen löste man das Symptom (Tank leer bekommen) und hielt den Tank für flugtauglich.'},
+  {titel:'Ursache 5: acht Stunden Ausheizen',daten:'tank',rev:['T5'],wolke:'Tank 2',ziel:['t_heiz','t_th1','t_th2','t_kabelD','t_boden'],namen:true,profil:'t_th1',
+   text:'Die Heizung läuft rund acht Stunden mit 65 Volt. Bei 27 °C wollen die Thermostatschalter öffnen, doch unter 65 Volt entsteht beim Öffnen ein Lichtbogen, und die Kontakte schweißen zusammen. Jetzt ist die Heizung nicht mehr abgesichert. Am Heizrohr werden es nach Schätzung des Ausschusses 370 bis 540 °C (700 bis 1000 °F). Niemand bemerkt es; nach verbreiteter Darstellung zeigte der Temperaturschreiber der Bodenanlage nur bis 27 °C an (nicht belegt). Die Teflon-Isolierung der Kabel zu den Ventilatoren schmort an, die Leiter liegen teilweise blank. Der Tank wird wieder gefüllt und fliegt.',
+   frage:'Warum bemerkte niemand die Überhitzung?',
+   antwort:'Man verließ sich auf den Schutzschalter, der aber gerade verschweißt war. Nach verbreiteter Darstellung (nicht belegt) endete zudem die Anzeige am Boden genau bei der Abschalttemperatur: Am Anschlag sah alles normal aus. Eine Messung, die den Fehlerfall gar nicht anzeigen kann, gibt falsche Sicherheit.'},
+  {titel:'Ursache 6: Die Zündung im All',daten:'tank',rev:['T6'],wolke:'Tank 2',ziel:['t_kabelD','t_fan1','t_odyssey','t_sonde'],namen:true,profil:'t_kabelD',
+   text:'13. April 1970, etwa 55 Stunden 53 Minuten nach dem Start: Houston bittet ums Umrühren, Swigert schaltet die Ventilatoren ein. Strom fließt durch die beschädigten Kabel, es kommt zum Kurzschluss. Der Funke entzündet die Teflon-Isolierung im reinen Sauerstoff unter hohem Druck. Das Feuer treibt Druck und Temperatur hoch, kurz darauf (55:54:53) platzt der Tank. Die Verkleidung von Sektor 4 fliegt weg, Leitungen und Ventile von Tank 1 werden beschädigt, und damit fallen auch die Brennstoffzellen aus.',
+   frage:'Teflon gilt als schwer entflammbar. Warum brennt es trotzdem?',
+   antwort:'In reinem Sauerstoff unter hohem Druck brennen viele Stoffe, die in normaler Luft kaum brennen. Der Kurzschluss lieferte die Zündung, der Sauerstoff im Tank den Rest. Deshalb verlangte der Ausschuss, brennbare Stoffe im Tank so weit wie möglich zu vermeiden.'},
+  {titel:'Strom und Sauerstoff gehen verloren',rev:['6'],faerbung:'energie',ziel:['sm','tank1','lovell'],profil:'tank1',
+   text:'Auch Tank 1 verliert Sauerstoff. Die Brennstoffzellen, die aus Sauerstoff und Wasserstoff Strom und Trinkwasser machen, fallen aus. In Houston arbeiten Flugdirektor Gene Kranz und sein Team: Odyssey hat bald nur noch ihre Batterien, und die werden für den Wiedereintritt gebraucht. Die Mondlandung ist abgesagt, jetzt geht es nur noch um die Rückkehr. Die Färbung zeigt, was noch Energie hat: grün die Mondfähre, rot das Servicemodul.',
+   frage:'Warum dürfen die Batterien der Odyssey jetzt nicht verbraucht werden?',
+   antwort:'Nach dem Abtrennen des Servicemoduls ist das Kommandomodul in den letzten Stunden ganz auf seine Batterien angewiesen: für Steuerung, Funk und Fallschirme beim Wiedereintritt. Wer sie jetzt leert, kommt nicht heil durch die Atmosphäre.'},
+  {titel:'Aquarius wird zum Rettungsboot',rev:['7'],faerbung:'energie',ziel:['lovell','swigert','haise','filterLM'],
+   text:'Knapp drei Stunden nach der Explosion ist Odyssey abgeschaltet. Die drei Astronauten ziehen in die Mondfähre Aquarius um und schalten sie ein. Vorher müssen die Lagedaten aus dem Rechner der Odyssey in den der Mondfähre übertragen werden. Aquarius war für zwei Personen und knapp zwei Tage gebaut, jetzt muss sie drei Männer rund vier Tage lang versorgen.',
+   frage:'Warum ist die Mondfähre als Rettungsboot geeignet, obwohl sie nur für zwei Personen und zwei Tage gebaut ist?',
+   antwort:'Sie hat eigene Batterien, eigenen Sauerstoff, eigenes Wasser und ein eigenes Triebwerk, alles unabhängig vom beschädigten Servicemodul. Wenn fast alle Geräte ausgeschaltet bleiben, reichen die Vorräte für mehr Menschen und mehr Zeit. Knapp wird vor allem das Wasser, und die Luftreinigung (Station 11).'},
+  {titel:'Zurück auf die freie Rückkehrbahn',rev:['8'],faerbung:'',ziel:['lovell','swigert','haise','m2'],
+   text:'Auf einer freien Rückkehrbahn fällt ein Raumschiff ohne Triebwerk um den Mond herum zurück zur Erde. Apollo 13 hatte diese Bahn nach dem Start verlassen, um Fra Mauro zu erreichen. Am 14. April, 61:30 Stunden nach dem Start, zündet die Mannschaft das Abstiegstriebwerk der Aquarius gut eine halbe Minute lang. Nun führt die Bahn wieder um den Mond herum zur Erde. Das große Triebwerk des Servicemoduls wird nicht benutzt: Niemand weiß, wie schwer es beschädigt ist.',
+   frage:'Warum dreht das Raumschiff nicht einfach um, statt einmal um den Mond zu fliegen?',
+   antwort:'Es ist schon zu schnell in Richtung Mond unterwegs. Für eine direkte Umkehr hätte man das Haupttriebwerk im beschädigten Servicemodul gebraucht, mit dem Risiko eines weiteren Schadens, und die Mondfähre hätte vorher abgeworfen werden müssen. Der Weg um den Mond dauert länger, braucht aber kaum Treibstoff.'},
+  {titel:'Hinter dem Mond',rev:['9'],ziel:['lovell','swigert','haise','mond'],
+   text:'Am Abend des 14. April (Houston-Zeit) fliegt Apollo 13 hinter dem Mond vorbei, rund 250 km über seiner Rückseite. Solange der Mond zwischen Raumschiff und Erde steht, gibt es keinen Funk. Weil der Mond gerade weit von der Erde entfernt ist, erreichen die drei rund 400 000 km Abstand zur Erde: weiter als je Menschen vor ihnen. Erst die Mannschaft von Artemis II übertraf diesen Rekord im April 2026. In dieser Zeit schlägt auch die dritte Stufe auf dem Mond ein.',
+   frage:'Warum ist der Funk hinter dem Mond unterbrochen?',
+   antwort:'Funkwellen breiten sich geradlinig aus, ähnlich wie Licht. Hinter dem Mond steht der Mond selbst zwischen Raumschiff und Erde. Erst wenn das Raumschiff wieder hervorkommt, empfangen die großen Antennen auf der Erde es wieder.'},
+  {titel:'PC+2: schneller nach Hause',rev:['10'],ziel:['lovell','swigert','haise','filterLM'],
+   text:'Zwei Stunden nach der größten Annäherung an den Mond („PC+2“, pericynthion plus 2 Stunden), um 79:28 Stunden Missionszeit, zündet das Abstiegstriebwerk der Aquarius erneut, diesmal gut vier Minuten lang. Das verkürzt die Heimreise um rund zehn Stunden und verlegt die Landung vom Indischen Ozean in den Pazifik, wo die Bergungsschiffe stehen. Glitzernde Trümmerteilchen um das Raumschiff machen die Sterne schwer erkennbar, darum prüft die Mannschaft die Ausrichtung an der Sonne.',
+   frage:'Die Bahn führt ohnehin zur Erde. Warum lohnt es sich trotzdem, schneller zu werden?',
+   antwort:'Jede Stunde kostet Strom, Wasser und Sauerstoff, die in der Aquarius knapp sind. Außerdem warten die Bergungsschiffe im Pazifik; im Indischen Ozean wäre die Bergung schwieriger gewesen.'},
+  {titel:'Kohlendioxid: eckig in rund',rev:['11'],ziel:['filterCM','filterLM','adapter'],profil:'adapter',namen:true,
+   text:'Drei Männer atmen in einer Fähre für zwei. Die Lithiumhydroxid-Patronen der Aquarius, die das Kohlendioxid aus der Luft binden, sind bald erschöpft. In der Odyssey gibt es Ersatz, doch deren Patronen sind eckig, die Halterung der Aquarius ist rund. Ingenieure in Houston entwerfen aus Dingen, die an Bord sind, einen Adapter: Plastiktüten, Pappe, Schläuche der Raumanzüge und Klebeband. Die Mannschaft baut ihn nach Anweisung per Funk nach, der Kohlendioxidwert sinkt wieder.',
+   frage:'Was macht das Kohlendioxid gefährlich, obwohl genug Sauerstoff da ist?',
+   antwort:'Schon wenig zu viel Kohlendioxid in der Atemluft macht müde, verursacht Kopfschmerzen und verlangsamt das Denken; in höherer Menge wird es lebensgefährlich. Mehr Sauerstoff hilft nicht, das Kohlendioxid muss aus der Luft heraus.'},
+  {titel:'Kälte, Durst und eine Zündung von Hand',rev:['12'],ziel:['lovell','swigert','haise','filterLM'],profil:'haise',
+   text:'Um Strom zu sparen, läuft fast nichts mehr. Die Kabine kühlt auf wenige Grad über null ab, an den Wänden schlägt sich Wasser nieder. Trinkwasser ist knapp, jeder trinkt nur wenig, und Fred Haise bekommt Fieber. Weil die Bahn zu flach in die Atmosphäre führen würde, zündet die Mannschaft rund 105 Stunden nach dem Start das Triebwerk noch einmal, ohne die übliche Führung durch den Rechner: Sie halten die Erde in einer festen Lage im Zielfernrohr des Fensters und steuern von Hand, etwa 14 Sekunden lang.',
+   frage:'Wie kann man ohne Rechner die Richtung eines Raumschiffs halten?',
+   antwort:'Mit einem festen Bezugspunkt draußen: Die Grenze zwischen Tag und Nacht auf der Erde muss an einer bestimmten Stelle im Fadenkreuz bleiben. Weicht sie ab, steuert man mit den kleinen Lagedüsen nach. Einer steuert die eine Achse, ein anderer die zweite, der dritte stoppt die Zeit.'},
+  {titel:'Abschied von Servicemodul und Aquarius',rev:['13','14'],revDauer:6,ziel:['sm','filterLM','lovell'],
+   text:'Am Morgen des 17. April wird das Servicemodul abgetrennt. Als es vorbeitreibt, sehen und fotografieren die Astronauten den Schaden: Eine ganze Seitenwand fehlt. Dann wird Odyssey nach fast vier Tagen in der Kälte wieder hochgefahren; ihre Batterien wurden zuvor mit Strom aus der Aquarius nachgeladen. Gut eine Stunde vor dem Eintauchen in die Atmosphäre lösen sie auch die Aquarius. Aus Houston kommt: „Farewell, Aquarius, and we thank you.“',
+   frage:'Warum behalten die Astronauten die Aquarius bis kurz vor dem Ende?',
+   antwort:'Solange Odyssey ausgeschaltet ist, liefert die Aquarius Luft, Strom und Steuerung. Nur das Kommandomodul hat einen Hitzeschild, die Mondfähre würde in der Atmosphäre verglühen. Darum wird sie erst abgeworfen, wenn Odyssey wieder voll arbeitet.'},
+  {titel:'Funkstille, Wasserung, Untersuchung',rev:['15'],ziel:['cm','lovell','swigert','haise'],
+   text:'Beim Wiedereintritt umgibt glühendes Gas die Odyssey, der Funk bricht ab, wie bei jedem Apollo-Flug. Diesmal dauert die Stille etwa anderthalb Minuten länger als erwartet. Dann meldet sich Swigert. Am 17. April 1970 um 12:08 Uhr Houston-Zeit, 142 Stunden 55 Minuten nach dem Start, wassert Odyssey im Südpazifik bei Samoa; die Mannschaft kommt auf die USS Iwo Jima. Der Untersuchungsausschuss empfahl Änderungen, unter anderem einen dritten Sauerstofftank und eine zusätzliche Batterie im Servicemodul. Apollo 14 landete im Februar 1971 in Fra Mauro.',
+   frage:'Apollo 13 gilt als „erfolgreicher Fehlschlag“. Was ist damit gemeint?',
+   antwort:'Das Ziel, die Mondlandung, wurde verfehlt. Aber Mannschaft und Bodenteams haben unter großem Druck improvisiert und alle drei Männer lebend zurückgebracht. Der Ausschuss fand die Ursache, und die folgenden Flüge wurden sicherer.'}];
+ S.forEach(st=>{if(st.wolke===undefined)st.wolke='';if(st.faerbung===undefined)st.faerbung=''});
+ const RT=['vor dem Start · 6.–11. April 1970','0:00 · 11. April, 13:13 Uhr','ca. 3:00 · 11. April','55:55 · 13. April, 21:08 Uhr','ca. 56 · 13. April','ca. 56–58 · 13. April','ca. 58 · 13./14. April','61:30 · 14. April','ca. 77 · 14. April, abends',
+  '79:28 · 14. April','ca. 80–100 · 15. April','ca. 105 · 15./16. April','ca. 138 · 17. April, morgens','ca. 141:30 · 17. April','142:55 · 17. April, 12:08 Uhr'];
+ return{titel:'Apollo 13, 11.–17. April 1970',layout:'fest',spacing:3,maxObjects:nodes.length,hintergrund:'sterne',nodes,edges,wolken,
+  types:{erde:{label:'Erde',color:'#3d7fd9',size:14},mond:{label:'Mond',color:'#b9b6ad',size:4},ort:{label:'Ort auf dem Mond',color:'#ffd166',size:.7,shape:'torus'},bahn:{label:'Flugbahn (verkürzt)',color:'#7f8fb0',size:.55},
+   cm:{label:'Kommandomodul',color:'#d9dde3',size:1.4,shape:'triangle'},sm:{label:'Servicemodul',color:'#9aa3ad',size:1.8,shape:'box'},lm:{label:'Mondfähre',color:'#e0b84c',size:1.7,shape:'octagon'},
+   tank:{label:'Sauerstofftank',color:'#5fb3e6',size:.5,shape:'pille'},bz:{label:'Brennstoffzelle',color:'#56c28a',size:.45,shape:'box'},rakete:{label:'Rakete',color:'#f2f2f2',size:2.2,shape:'bar'},
+   astronaut:{label:'Astronaut',color:'#f08a4b',size:.55,shape:'bust'},filter:{label:'CO₂-Patronen (eckig)',color:'#c0c6d0',size:.45,shape:'box'},filter2:{label:'CO₂-Patronen (rund)',color:'#c0c6d0',size:.45,shape:'torus'},
+   adapter:{label:'Bastel-Adapter',color:'#e05d5d',size:.5,shape:'diamond'},mcc:{label:'Mission Control',color:'#9b6bd8',size:1.6,shape:'gebaeude'},mensch:{label:'Team in Houston',color:'#b79be6',size:.55,shape:'bust'}},
+  relTypes:{hin:{label:'Hinweg',color:'#6f8fd0',directed:true},mond:{label:'um den Mond',color:'#c9c4b6',directed:true},rueck:{label:'Rückweg',color:'#7fd18a',directed:true},versorgt:{label:'versorgt (Strom, Sauerstoff)',color:'#56c28a',directed:true},
+   angedockt:{label:'angedockt',color:'#e0b84c'},anBord:{label:'an Bord',color:'#f08a4b'},teil:{label:'Teil von',color:'#8a94a6'},traegt:{label:'trägt',color:'#d0d0d0'},passt:{label:'passt über',color:'#e05d5d'},
+   liegt:{label:'liegt auf',color:'#ffd166'},funk:{label:'Funkverbindung',color:'#9b6bd8'},arbeitet:{label:'arbeitet in',color:'#b79be6'}},
+  faerbungen:[{id:'energie',name:'Energie nach der Explosion',min:0,max:1,farben:['#d7301f','#f2c14e','#2fbf4a']}],
+  revisionen:R.map((r,i)=>({id:r,titel:RT[i]})),revStart:'1',revisionenTitel:'Missionszeit (Std:Min) · Datum, Uhrzeit Houston',revKanten:false,
+  hinweisText:'Abstände und Größen stark verkürzt · Quellen: NASA Apollo Flight Journal, NASA-Chronik, Bericht des Apollo 13 Review Board (1970)',
+  gespraech:{titel:'Unterricht: Apollo 13',knopf:'▶ Unterricht',escFragen:true,hinweis:'Abstände und Größen stark verkürzt · Zeiten: Missionszeit und Houston-Zeit',stationen:S,daten:{tank:apollo13Tank(),plm:apollo13Plm()}}}}
 function satellitDaten(){let s0=74028;const R=()=>{s0=(Math.imul(s0,1664525)+1013904223)>>>0;return s0/4294967296},pk=a=>a[Math.floor(R()*a.length)];
  const types={sat:{label:'Satellit',color:'#b8c4d6',size:6,shape:'octagon'},geraet:{label:'Gerät',color:'#4f8cff',size:3.4,shape:'box'},lp:{label:'Leiterplatte',color:'#2e9d6a',size:2,shape:'box'},
   kond:{label:'Kondensator',color:'#f2a53a',size:1},wid:{label:'Widerstand',color:'#7fa6d6',size:1},halb:{label:'Halbleiter',color:'#9b6bd8',size:1},ic:{label:'Integrierte Schaltung',color:'#21a99a',size:1.15},
@@ -2345,6 +2593,7 @@ function waehleRaum(v){if(DM.on){DM.vorher=null;demoStop()}eigeneWahl();lauf=nul
  else if(v==='projekt')laden(projektDaten());
  else if(v==='konstr')laden(konstruktionDaten());
  else if(v==='sat')laden(satellitDaten());
+ else if(v==='apollo13')laden(apollo13Daten());   // Version 76: Apollo 13 im Unterrichtsmodus
  else if(v==='pv')laden(pvDaten());   // Version 75: Photovoltaik mit Klassifizierung   // Version 74: Satellit mit Klassifizierung   // Version 70: Revisionsvergleich wie 3Deep (Werkzeugbau-Konstruktion A.1–C.1)   // Version 57: Projekt wie in 3Deep
  else if(v.startsWith('stress:'))laden(stressDaten(+v.slice(7)));
  else if(v.startsWith('thema:')){const name=v.slice(6);const pfade=['themen/'+name+'.json','3deep-widget/themen/'+name+'.json'];
@@ -2506,7 +2755,7 @@ function uKnopf(){const w=uDaten(),g=w&&w.gespraech,an=!!(g&&Array.isArray(g.sta
 function uStart(i){const g=D&&D.gespraech;if(!g||!Array.isArray(g.stationen)||!g.stationen.length)return;$('ustart').style.display='none';
  U={wurzel:D,key:null,i:-1,g,tm:[],kf:null,namen:NM.an};document.body.classList.add('unterricht');$('utxt').style.display='block';$('ust').style.display='flex';$('uhin').textContent=g.hinweis||'';$('uhin').style.display=g.hinweis?'block':'none';uGehe(i||0);uKnopf()}
 function uTimer(){if(U){U.tm.forEach(clearTimeout);U.tm=[];U.kf=null}}
-function uStop(still){if(!U)return;uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht');
+function uStop(still){if(!U)return;szeneStop();uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht');
  if(!still){if(key)laden(w,{unterricht:true});namenUmschalten(nm);schliesseProfil()}uKnopf()}
 function uZiel(ids,nachbarn){const Z=(Array.isArray(ids)?ids:ids!=null?[ids]:[]).map(id=>byId[id]).filter(n=>n&&!n.revAus);if(nachbarn)[...Z].forEach(n=>n.nb.forEach(m=>{if(!m.revAus&&!Z.includes(m))Z.push(m)}));return Z}
 function uKamera(st){const Z=uZiel(st.ziel,true),z=heimZiel(Z.length?Z:null);if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true;neu();
@@ -2514,8 +2763,8 @@ function uKamera(st){const Z=uZiel(st.ziel,true),z=heimZiel(Z.length?Z:null);if(
  if(sw&&U){const Z2=uZiel(sw.ziel||st.ziel),z2=heimZiel(Z2.length?Z2:null),zg=heimZiel(null);if(z2&&zg){z2.d=Math.max(z2.d,zg.d/Math.max(1,+sw.zoom||1))*Math.max(1,+sw.zoom||1);const zoom=+sw.zoom||1;U.tm.push(setTimeout(()=>{if(!U)return;K.flug=false;U.kf={t0:performance.now(),dur:Math.max(.3,+sw.dauer||3)*1000,c0:K.ziel.clone(),d0:K.dist,c1:z2.c,d1:z2.d/zoom}},1300))}}}
 function uGehe(i){if(!U)return;const S=U.g.stationen;if(i>=S.length){uEnde();return}i=Math.max(0,i);uTimer();U.i=i;const st=S[i]||{};
  const key=st.daten&&U.g.daten&&U.g.daten[st.daten]?st.daten:null;
+ szeneStop(); schliesseProfil();waehle(-1);   // Version 76: Auswahl vor dem Datenwechsel lösen (sonst zeigt sel auf ein Objekt, das es im neuen Datenstand nicht gibt)
  if(key!==U.key){U.key=key;laden(key?U.g.daten[key]:U.wurzel,{unterricht:true})}
- schliesseProfil();waehle(-1);
  if(st.wolke!==undefined)wkWahl(st.wolke||'');
  if(st.faerbung!==undefined)fbSetzen(st.faerbung||'');
  const revs=(Array.isArray(st.rev)?st.rev:st.rev!=null?[st.rev]:[]).map(String).filter(r=>RV.ids.includes(r)),dau=Math.max(.5,+st.revDauer||3)*1000;
@@ -2523,21 +2772,29 @@ function uGehe(i){if(!U)return;const S=U.g.stationen;if(i>=S.length){uEnde();ret
  namenUmschalten(st.namen?true:U.namen);
  U.tm.push(setTimeout(()=>{if(U)uKamera(st)},400));
  if(st.profil&&byId[st.profil])U.tm.push(setTimeout(()=>{if(!U)return;const n=byId[st.profil];waehle(n.i);zeigeProfil(n.i)},1800));
- $('utxt').innerHTML='<div class="uk">Station '+(i+1)+' von '+S.length+'</div><h2>'+esc(st.titel||'')+'</h2>'+(st.text?'<p>'+esc(st.text)+'</p>':'');
+ $('utxt').innerHTML='<div class="uk">Station '+(i+1)+' von '+S.length+'</div><h2>'+esc(st.titel||'')+'</h2>'+(st.text?'<p>'+esc(st.text)+'</p>':'')+(Array.isArray(st.szene)?'<button id="uszene">▶ Szene abspielen</button>':'');if($('uszene'))$('uszene').onclick=()=>{$('uszene').blur();szeneStart()};
  const fr=$('ufr');if(st.frage){fr.style.display='block';fr.innerHTML='<div class="uk">Frage</div><p>'+esc(st.frage)+'</p>'+(st.antwort?'<button id="uaw">Antwort zeigen (A)</button><p id="uan" style="display:none"></p>':'');
   if(st.antwort){$('uaw').onclick=()=>uAntwort()}}else fr.style.display='none';
  uBar();neu()}
+// Version 77 (Wunsch des Nutzers): Szene in einer Station (Feld szene = Schritte der Vorführung: flug, profil, kette, text, heim, rev, alle …); Knopf in der Station,
+// läuft mit der Vorführungsmaschine (DM.szene), ohne den Unterricht zu verlassen; ← →, Ziffern, Esc und Stationsknöpfe beenden sie.
+function szeneStart(){const st=U&&U.g.stationen[U.i];if(!st||!Array.isArray(st.szene)||DM.on)return;uTimer();schliesseProfil();waehle(-1);
+ DM.on=true;DM.szene=true;DM.paused=false;DM.id++;DM.ctx={};DM.ablauf={tempo:1,stationen:[{titel:st.titel||'',schritte:st.szene}]};DM.sprung=null;DM.schnell=false;DM.station=0;DM.vorher=null;
+ document.body.classList.add('szene');const id=DM.id;
+ (async()=>{try{for(const s of st.szene)await dmSchritt(s)}catch(x){if(x!=='stop')meldeFehler(x)}if(DM.szene&&DM.id===id)szeneStop()})()}
+function szeneStop(){if(!DM.szene)return;DM.szene=false;document.body.classList.remove('szene');demoStop();
+ const b=$('uszene');if(b)b.textContent='▶ Szene noch einmal';neu()}
 function uAntwort(){const st=U&&U.g.stationen[U.i];if(!st||!st.antwort||!$('uan'))return;$('uan').textContent=st.antwort;$('uan').style.display='';$('uaw').style.display='none'}
 function uEnde(){uTimer();U.i=U.g.stationen.length;$('ufr').style.display='none';
  $('utxt').innerHTML='<h2>Geschafft!</h2><p>'+esc(/unterricht/i.test(U.g.knopf||'Unterricht')?'Ende des Unterrichts.':'Ende des Gesprächs.')+'</p><div class="uw"><button id="unoch">Nochmal von vorn</button>'+(SCH&&SCH.themen.length>1?'<button id="uthema">Anderes Thema</button>':'')+'<button id="uselbst">Selbst erkunden</button></div>';
  $('unoch').onclick=()=>uGehe(0);$('uselbst').onclick=()=>uStop();if($('uthema'))$('uthema').onclick=()=>{uStop();schuelerStart()};uBar()}
 function uBar(){if(!U)return;const S=U.g.stationen;
  $('ust').innerHTML='<button data-u="z" title="Vorige Station (←)">◀</button>'+S.map((st,i)=>'<button data-u="'+i+'" class="'+(i===U.i?'an':'')+(st.optional?' opt':'')+'" title="'+esc(st.titel||'')+'">'+(i+1)+'</button>').join('')+'<button data-u="v" title="Nächste Station (→)">▶</button><button data-u="x" title="Beenden (Esc)">■</button>';
- $('ust').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;if(u==='z')uGehe(Math.max(0,U.i-1));else if(u==='v')uGehe(U.i+1);else if(u==='x')uBeenden();else uGehe(+u)})}
+ $('ust').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;if(u==='z')uGehe(Math.max(0,U.i-1));else if(u==='v')uGehe(U.i+1);else if(u==='x')uBeenden();else uGehe(+u)});const bar=$('ust');bar.classList.toggle('eng',S.length>14);$('ufr').style.bottom=Math.max(58,bar.offsetHeight+18)+'px'}   // Version 76: viele Stationen: engere Knöpfe, Fragekasten über der Leiste
 function uBeenden(){if(!U)return;if(U.g.escFragen&&U.i<U.g.stationen.length&&!confirm('Unterricht wirklich beenden?'))return;uStop()}
 function uTick(jetzt){if(!U||!U.kf)return;const k=U.kf,e=Math.min(1,(jetzt-k.t0)/k.dur),f=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;K.ziel.lerpVectors(k.c0,k.c1,f);K.zZiel.copy(K.ziel);K.dist=k.d0+(k.d1-k.d0)*f;K.zDist=K.dist;dirty=true;if(e>=1)U.kf=null}
 addEventListener('keydown',e=>{const tg=e.target;if(!U||tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&!/range|checkbox|button|file/.test(tg.type))||e.ctrlKey||e.altKey||e.metaKey)return;let ok=true;
- if(e.key==='ArrowRight')uGehe(U.i+1);else if(e.key==='ArrowLeft')uGehe(Math.max(0,U.i-1));else if(e.key==='Escape')uBeenden();else if(e.code==='KeyA')uAntwort();
+ if(e.key==='Escape'&&DM.szene)szeneStop();else if(e.key==='ArrowRight')uGehe(U.i+1);else if(e.key==='ArrowLeft')uGehe(Math.max(0,U.i-1));else if(e.key==='Escape')uBeenden();else if(e.code==='KeyA')uAntwort();
  else if(/^Digit[1-9]$/.test(e.code))uGehe(+e.code.slice(5)-1);else ok=false;if(ok){e.preventDefault();e.stopImmediatePropagation()}},true);
 // Sammlung und Schüleransicht
 function sammlungLaden(S){const L=S.themen.filter(t=>t&&t.daten&&Array.isArray(t.daten.nodes));if(!L.length){meld('Keine Themen in der Sammlung.');return}
@@ -3444,12 +3701,25 @@ function dmKette(start,txt){const st=kSchritte(txt).filter(Boolean);let gekuerzt
 function kSchritte(txt){return String(txt||'').trim().split(/[\s,→]+/).filter(Boolean).map(t=>{const m=t.match(/^(.+?)([<>-]?)(\*?)$/);return m?{typ:m[1],dir:m[2]||'-',vor:m[2]==='>',oft:!!m[3]}:null})}
 const K_GEN=[{name:'Alle direkten Nachbarn',chain:'?-'},{name:'Zwei Schritte (beliebig)',chain:'?- ?-'},{name:'Struktur abwärts (beliebig tief)',chain:'struktur<*'},{name:'Struktur aufwärts (beliebig tief)',chain:'struktur>*'}];
 function attrWert(n,k){const v=(n.o.meta||{})[k];return v==null||v===''?'(leer)':typeof v==='object'?JSON.stringify(v):String(v)}
-function attrReihe(L){const k=$('at').value,cnt={};N.forEach(n=>{if(typAus[n.ty]||n.dmAus)return;const v=attrWert(n,k);cnt[v]=(cnt[v]||0)+1});
- const order=Object.keys(cnt).sort((a,b)=>a==='(leer)'?1:b==='(leer)'?-1:a.localeCompare(b,'de',{numeric:true})),ab=order.length<=8?reifeAbst(L):L*2.6;
- return{k,cnt,order,val:n=>attrWert(n,k),y:v=>{const i=order.indexOf(v);return(order.length-1-(i<0?order.length:i))*ab}}}
+// Version 78 (Korrektur des Nutzers): Datumsattribute (Erstellt, Geändert …) chronologisch nach dem Zeitpunkt sortieren, nicht nach der Textdarstellung;
+// Zeitpunkt aus deutscher Darstellung des Adapters („10.06.2021, 14:46“), ISO oder US-Format; bei mehr als 30 Werten zu Tagen, Monaten bzw. Jahren zusammenfassen. Älteste Gruppe oben.
+function zeitGenau(v){if(v==null||v==='')return NaN;if(typeof v==='number')return v;const s=String(v).trim();let m;
+ if((m=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})(?:,?\s*(\d{1,2}):(\d\d)(?::(\d\d))?)?$/)))return Date.UTC(+m[3],+m[2]-1,+m[1],+(m[4]||0),+(m[5]||0),+(m[6]||0));
+ if((m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:,?\s*(\d{1,2}):(\d\d)(?::(\d\d))?\s*([AP]M)?)?$/i))){let h=+(m[4]||0);if(m[7]){h%=12;if(/p/i.test(m[7]))h+=12}return Date.UTC(+m[3],+m[1]-1,+m[2],h,+(m[5]||0),+(m[6]||0))}
+ if(/^\d{4}-\d\d-\d\d/.test(s)){const t=Date.parse(s.length===10?s+'T00:00:00Z':s);return isNaN(t)?NaN:(/[zZ]|[+-]\d\d:?\d\d$/.test(s)||s.length===10?t:t-new Date(t).getTimezoneOffset()*6e4)}return NaN}
+function attrDatum(k){const L=[];for(const n of N){const v=(n.o.meta||{})[k];if(v==null||v==='')continue;const t=zeitGenau(v);if(!isFinite(t))return null;L.push(t)}if(!L.length)return null;
+ const z2=x=>String(x).padStart(2,'0'),F={min:t=>{const d=new Date(t);return z2(d.getUTCDate())+'.'+z2(d.getUTCMonth()+1)+'.'+d.getUTCFullYear()+', '+z2(d.getUTCHours())+':'+z2(d.getUTCMinutes())},tag:t=>{const d=new Date(t);return z2(d.getUTCDate())+'.'+z2(d.getUTCMonth()+1)+'.'+d.getUTCFullYear()},
+  monat:t=>{const d=new Date(t);return z2(d.getUTCMonth()+1)+'.'+d.getUTCFullYear()},jahr:t=>String(new Date(t).getUTCFullYear())},K={min:t=>Math.floor(t/6e4)*6e4,tag:t=>Math.floor(t/864e5)*864e5,monat:t=>{const d=new Date(t);return Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),1)},jahr:t=>Date.UTC(new Date(t).getUTCFullYear(),0,1)};
+ const g=['min','tag','monat','jahr'].find(g=>new Set(L.map(K[g])).size<=30)||'jahr';return{g,t:n=>{const v=(n.o.meta||{})[k];return K[g](zeitGenau(v))},lab:n=>{const v=(n.o.meta||{})[k];return v==null||v===''?'(leer)':F[g](zeitGenau(v))}}}
+function attrReihe(L){const k=$('at').value,dt=attrDatum(k),wert=n=>dt?dt.lab(n):attrWert(n,k),cnt={},ts={};N.forEach(n=>{if(typAus[n.ty]||n.dmAus)return;const v=wert(n);cnt[v]=(cnt[v]||0)+1;if(dt&&v!=='(leer)')ts[v]=dt.t(n)});
+ const order=Object.keys(cnt).sort((a,b)=>a==='(leer)'?1:b==='(leer)'?-1:dt?ts[a]-ts[b]:a.localeCompare(b,'de',{numeric:true})),ab=order.length<=8?reifeAbst(L):L*2.6;
+ return{k,cnt,order,datum:dt?dt.g:null,val:wert,y:v=>{const i=order.indexOf(v);return(order.length-1-(i<0?order.length:i))*ab}}}
+// Version 78 (Wunsch des Nutzers): Eigenschaften aus 3DEXPERIENCE (Adapter), die immer zur Gruppierung angeboten werden, auch mit nur einem Wert, vielen Werten oder als Datum.
+// Offen (Notiz des Nutzers): Liste der 3DEXPERIENCE-Attribute zentral pflegen, Plan dafür in START_PROMPT.md.
+const ATTR_3DX=['Besitzer','Organisation','Collaborative Space','Erstellt','Geändert'];
 function suFuellen(behalten){const ks={},cn={},zahl=v=>v!==''&&isFinite(+String(v).replace(',','.')),datum=v=>/^\d{4}-\d{1,2}-\d{1,2}([T ].*)?$|^\d{1,2}\.\d{1,2}\.\d{2,4}( .*)?$/.test(String(v).trim());
  N.forEach(n=>Object.entries(n.o.meta||{}).forEach(([k,v])=>{if(v==null||typeof v==='object')return;(ks[k]=ks[k]||new Set()).add(String(v));cn[k]=(cn[k]||0)+1}));
- const ok=Object.keys(ks).filter(k=>{const z=ks[k].size,nz=[...ks[k]].every(zahl);return z>=2&&z<=30&&!(nz&&z>12)&&!(z===cn[k]&&cn[k]>6)&&![...ks[k]].every(datum)});   /* keine Kennzahlen mit vielen Werten, keine Einzelwerte (E-Mail o. Ä.), Version 67: keine Datumsfelder */
+ const ok=Object.keys(ks).filter(k=>{const z=ks[k].size,nz=[...ks[k]].every(zahl);return z>=2&&z<=30&&!(nz&&z>12)&&!(z===cn[k]&&cn[k]>6)&&![...ks[k]].every(datum)||ATTR_3DX.includes(k)});   /* keine Kennzahlen mit vielen Werten, keine Einzelwerte (E-Mail o. Ä.), Version 67: keine Datumsfelder */
  const at=$('at'),alt=at.value;at.innerHTML=ok.map(k=>'<option value="'+esc(k)+'">'+esc(k)+' ('+ks[k].size+')</option>').join('');$('lyattr').hidden=!ok.length;
  const pref=[behalten&&alt,D&&D.attr,'Status','Abteilung','Lieferant','Owner','Revision'].find(k=>k&&ok.includes(k));if(pref)at.value=pref;
  if(!behalten){relAus={};$('q').value='';$('kin').value=''}KUI=null;$('kres').innerHTML='';$('qres').innerHTML='';
@@ -3511,7 +3781,8 @@ async function dmSchritt(s){const C=DM.ctx,ms=s.ms||0;if(/^(daten|achsen|heim|fl
   case'profilZu':schliesseProfil();demoCap(DM.cap);break;
   case'umfeld':{const I=dmKnoten(s.ziel),M=dmUmfeld(I);if(s.merke)C[s.merke]=M;waehle(-1);demoCap(dmText(s.text));await dmW(1600);dmAusblenden(M);dmFahrt(dmBlick(null,{dreh:.35}),s.dauer||3);break}
   case'kette':{const a=dmKnoten(s.start);dmAusblenden(null);const R=dmKette(a,s.kette);Object.assign(C,{pfade:R.pfade.length,objekte:R.nodes.size,stufe1:R.stufe1,ende:R.ende});C.kette=R;
-   schliesseProfil();waehle(-1);dmAusblenden(R.nodes);DM.pfad=R.segs;dmFahrt(dmBlick(null,{dreh:-.3}),s.dauer||3);demoCap(dmText(s.text));break}
+   schliesseProfil();waehle(-1);dmAusblenden(R.nodes);DM.pfad=R.segs;dmFahrt(dmBlick(null,{dreh:s.dreh!=null?s.dreh:-.3,gier:s.gier,nick:s.nick}),s.dauer||3);demoCap(dmText(s.text));break}
+  case'rev':rvSetzen(s.rev);break;   // Version 77: Schritt (revisionen) setzen
   case'alle':DM.pfad=null;schliesseProfil();waehle(-1);dmAusblenden(null);break;
   case'heim':{if(s.text)demoCap(dmText(s.text));dmFahrt(dmBlick(null,{dreh:s.dreh||0,gier:s.gier,nick:s.nick,weit:s.weit}),s.dauer||3);break}
   case'klasseFlug':{if(s.text)demoCap(dmText(s.text));const c=KL&&KL.plat.find(x=>x.name===s.klasse);if(c){const L=abstand(),Z=[{ziel:new T.Vector3(c.x-c.fp,c.y,c.z),r:L},{ziel:new T.Vector3(c.x+c.fp,c.y,c.z),r:L},{ziel:new T.Vector3(c.x,c.y,c.z-c.fp),r:L},{ziel:new T.Vector3(c.x,c.y,c.z+c.fp),r:L},{ziel:new T.Vector3(c.x,c.y+L*3,c.z),r:L}];dmFahrt(dmBlick(Z,{gier:s.gier,nick:s.nick!=null?s.nick:.5,dreh:s.dreh||0,weit:s.weit||1}),s.dauer||3.5)}break}   // Version 75: Flug zu einer Klasse der Terrassen
