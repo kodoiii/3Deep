@@ -1,4 +1,7 @@
-/* 3Deep-Widget, Adapter Version 52.
+/* 3Deep-Widget, Adapter Version 53.
+   Adapter 53 (Wunsch des Nutzers, Schritt b „Übergabeliste“): im 4Deep-Widget (window.__3deepMehrfach) bekommt jedes übergebbare Objekt (Baugruppe, Teil, Zeichnung, Dokument,
+   Bookmark, anderes Objekt aus dem Bookmark) das Feld dx {objectId, objectType}; oben daten.uebergabe {kopf, vorlage} für 3DXContent (Vorlage aus dem letzten echten Drop,
+   sonst Tenant/3DSpace/Security Context). Die Darstellung baut daraus die Übergabe zum Herausziehen. Diagnose „Übergabe (Adapter 53)“.
    Adapter 52 (Wunsch des Nutzers, Test a „Löschliste“): nach einem Drop Griffe „⠿ 1 Objekt“ / „⠿ alle (n)“ neben dem Drop-Feld, die die erhaltene 3DXContent-Übergabe
    unverändert wieder herausziehen lassen (Test, ob andere Apps/Tabs sie annehmen); Ergebnis (dropEffect) in Status und Diagnose. Nur mit window.__3deepMehrfach (4Deep-Widget).
    Adapter 51 (Wunsch des Nutzers): mehrere Objekte auf einmal ablegen (Physical Products, Issues, Bookmarks gemischt), nur wenn der Lader eine Grenze setzt
@@ -61,7 +64,7 @@
   var DOKREL = [{ rel: 'SpecificationDocument', art: 'spec' }, { rel: 'PLMDocConnection', art: 'praes' }, { rel: 'Reference Document', art: 'praes' }];
   var S = { foto: {}, fotoInfo: null, live: false, WAF: null, space: '', tenant: '', ctx: '', root: null, log: [], roh: {}, bereit: false, wartend: null,
     frame: null, viewerUrl: '', max: 1500, issCache: {}, issCacheZ: { treffer: 0, neu: 0 }, issCacheMs: 30 * 60 * 1000,
-    cache: {}, cacheMs: 30 * 60 * 1000, cacheZ: { treffer: 0, neu: 0 }, stufen: [], lauf: 0, abbruch: false, vorn: '', zuletzt: null, nachladen: false, neuVerzug: 500, neuLaden: 0, laeuft: false, treffer: [], dateien: {}, csrf: '', cad: {}, cadTyp: {}, cadInfo: [], vorschau: {}, vorschauZahl: 0, vorschauInfo: null, vorschauTest: null };
+    cache: {}, cacheMs: 30 * 60 * 1000, cacheZ: { treffer: 0, neu: 0 }, stufen: [], lauf: 0, abbruch: false, vorn: '', zuletzt: null, nachladen: false, neuVerzug: 500, neuLaden: 0, laeuft: false, treffer: [], dateien: {}, csrf: '', cad: {}, cadTyp: {}, dxTyp: {}, cadInfo: [], vorschau: {}, vorschauZahl: 0, vorschauInfo: null, vorschauTest: null };
 
   // ---------- kleine Helfer ----------
   function q(sel) { return S.root.querySelector(sel); }
@@ -679,6 +682,7 @@
     var e = (d && d.dataelements) || d || {}, dateien = [], anz = 0;
     try { (((d && d.relateddata) || {}).files || []).forEach(function (f) { anz++; var t = (f.dataelements || {}).title || f.title; if (t) dateien.push(t); }); } catch (x) { }
     S.dateien[id] = { n: (d && d.relateddata && d.relateddata.files) ? anz : 1 };
+    if (!S.dxTyp[id] && d && d.type) S.dxTyp[id] = d.type;   // Adapter 53
     var meta = { Titel: e.title || '', Name: e.name || '', Revision: e.revision || '', Reifegrad: e.stateNLS || e.state || '', Beschreibung: e.description || '', Dateien: dateien.join(', '),
       Besitzer: e.owner || '', Erstellt: datum(e.originated || e.created), 'Geändert': datum(e.modified), 'Collaborative Space': e.collabspace || '', Typ: e.typeNLS || (d && d.type) || typ || 'Document', ID: id };
     Object.keys(meta).forEach(function (k) { if (meta[k] === '') delete meta[k]; });
@@ -1350,6 +1354,7 @@
       var k = inh.kopf || {};
       // Adapter 46: Anzeige-Name = Titel. Items2 liefert auf der Plattform nur id/name (technischer Name), der Titel kommt aus der Suche (Details) bzw. ds6w:label (getecosystem).
       var bmTit = k.title || o.titel || k.name || 'Bookmark';
+      S.ordnerTyp = S.ordnerTyp || {}; S.ordnerTyp[o.id] = o.typ || (o.eltern ? 'Workspace Vault' : 'Workspace');   // Adapter 53
       nodes.push({ id: 'bm:' + o.id, type: 'folder', name: bmTit,
         meta: { Titel: k.title || o.titel || '', Name: k.name && k.name !== bmTit ? k.name : '', Beschreibung: k.description || '', Besitzer: k.owner || '', Erstellt: datum(k.created), 'Geändert': datum(k.modified), 'Collaborative Space': k.collabspace || '', 'Objekte im Ordner': String(inh.items.length), ID: o.id } });
       if (o.eltern) edges.push({ from: 'bm:' + o.id, to: 'bm:' + o.eltern, type: 'inhalt' });
@@ -1358,7 +1363,7 @@
         if (!id) return;
         if (istProdukt(typ)) { startProdukte.push({ id: id, bm: o.id }); if (typ && !S.cadTyp[id]) S.cadTyp[id] = typ; }
         else if (istOrdner(typ)) { if (!ordnerDa(id, o.id)) ordner.push({ id: id, titel: ro.title || it.title || '', eltern: o.id, typ: typ }); }
-        else andere.push({ id: id, typ: typ, bm: o.id, titel: ro.title || it.title || ro.name || it.name || '' });
+        else S.dxTyp[id] = S.dxTyp[id] || typ; andere.push({ id: id, typ: typ, bm: o.id, titel: ro.title || it.title || ro.name || it.name || '' });
       });
       var typen = {}, vorher = ordner.length, ausFeld = [];
       inh.items.forEach(function (it) { var ro = (it && it.referencedObject) || it || {}, t = ro.type || it.type || '?'; typen[t] = (typen[t] || 0) + 1; });
@@ -1832,7 +1837,33 @@
   }
 
   // ---------- Darstellung (iframe) ----------
+  // Adapter 53: Übergabe-Angaben je Objekt (nur 4Deep-Widget). Kennung: meta.ID; Typ: bekannter technischer Typ (CAD, Dokument, Bookmark-Inhalt) oder meta.Typ.
+  var DX_ARTEN = { asm: 1, part: 1, dwg: 1, folder: 1 };
+  function dxTyp(n, oid) {
+    var m = n.meta || {};
+    if (n.type === 'folder') return m['Typ (3DEXPERIENCE)'] || (S.ordnerTyp && S.ordnerTyp[oid]) || 'Workspace';
+    return S.cadTyp[oid] || S.dxTyp[oid] || (n.type === 'asm' || n.type === 'part' ? 'VPMReference' : '') || m.Typ || '';
+  }
+  function dxVorlage() {
+    var v = S.dxQuelle || null, k = (v && v.kopf) || { protocol: '3DXContent', version: '1.1.0' };
+    var vorlage = (v && v.vorlage) || { envId: S.tenant || '', serviceId: '3DSpace', contextId: S.ctx || '' };
+    return { kopf: k, vorlage: vorlage, herkunft: v ? 'aus dem letzten Drop (' + v.zeit + ')' : 'aus Tenant und Security Context des Widgets' };
+  }
+  function dxErgaenzen(d) {
+    if (!d || !Array.isArray(d.nodes) || !(+window.__3deepMehrfach > 1)) return d;
+    var zahl = 0;
+    d.nodes.forEach(function (n) {
+      var m = n.meta || {}, oid = m.ID || (/^(bm|o|z):/.test(n.id) ? n.id.replace(/^[a-z]+:/, '') : (n.type === 'asm' || n.type === 'part' ? n.id : ''));
+      if (!oid || !(DX_ARTEN[n.type] || /^o:/.test(n.id))) return;
+      var t = dxTyp(n, oid); if (!t) return;
+      n.dx = { objectId: String(oid), objectType: t }; zahl++;
+    });
+    var u = dxVorlage(); d.uebergabe = { kopf: u.kopf, vorlage: u.vorlage };
+    S.dxInfo = [zahl + ' von ' + d.nodes.length + ' Objekten übergebbar; Vorlage ' + u.herkunft + ': ' + JSON.stringify(u.vorlage).replace(/"envId":"[^"]*"/, '"envId":"…"')];
+    return d;
+  }
   function sende(nachricht) {
+    if (nachricht && nachricht.daten) dxErgaenzen(nachricht.daten);
     S.wartend = nachricht;
     if (S.bereit && S.frame && S.frame.contentWindow) { S.frame.contentWindow.postMessage(nachricht, '*'); S.wartend = null; }
   }
@@ -1913,6 +1944,12 @@
     var h = q('.td-zh'); if (!h || !(+window.__3deepMehrfach > 1)) return;
     var d = roh; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
     var items = d && ((d.data && d.data.items) || d.items); if (!Array.isArray(items) || !items.length) return;
+    // Adapter 53: Kopf und objektunabhängige Felder des ersten Items als Vorlage für die Übergabeliste merken
+    try {
+      var kopf = {}; Object.keys(d).forEach(function (k) { if (k !== 'data' && k !== 'items' && typeof d[k] !== 'object') kopf[k] = d[k]; });
+      var vl = {}, i0 = items[0] || {}; ['envId', 'serviceId', 'contextId'].forEach(function (k) { if (i0[k] != null) vl[k] = i0[k]; });
+      if (vl.envId || vl.serviceId) S.dxQuelle = { kopf: kopf, vorlage: vl, zeit: new Date().toLocaleTimeString(), felder: Object.keys(i0) };
+    } catch (x) { }
     function mit(n) { var k = JSON.parse(JSON.stringify(d)); if (k.data && k.data.items) k.data.items = items.slice(0, n); else k.items = items.slice(0, n); return JSON.stringify(k); }
     h.innerHTML = ''; h.style.display = 'inline-flex';
     [[1, '⠿ 1 Objekt']].concat(items.length > 1 ? [[items.length, '⠿ alle (' + items.length + ')']] : []).forEach(function (v) {
@@ -2117,7 +2154,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 52, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 53, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
@@ -2149,6 +2186,7 @@
     }
     if (S.dropInfo) { z.push('', 'Letzter Drop:'); S.dropInfo.forEach(function (c) { z.push('  ' + c); }); }
     if (S.ziehInfo) { z.push('', 'Herausziehen (Adapter 52):'); S.ziehInfo.forEach(function (c) { z.push('  ' + c); }); }
+    if (S.dxInfo || S.dxQuelle) { z.push('', 'Übergabe (Adapter 53):'); (S.dxInfo || []).forEach(function (c) { z.push('  ' + c); }); if (S.dxQuelle) z.push('  Felder eines Items im letzten Drop: ' + S.dxQuelle.felder.join(', '), '  Kopf: ' + JSON.stringify(S.dxQuelle.kopf)); if (S.dxZieh) z.push('  ' + S.dxZieh); }
     if (S.personInfo) { var pp = S.personInfo; z.push('', 'Person: ' + (pp.voll || '-') + ', Benutzername ' + (pp.login || '-') + ' (aus ' + pp.quelle + (pp.fehler ? ', pno-Fehler: ' + pp.fehler : '') + ')' + (pp.issues ? ', ' + pp.issues : '')); }
     if (S.bmInfo && S.bmInfo.length) { z.push('', 'Bookmark-Ordner:'); S.bmInfo.forEach(function (c) { z.push('  ' + c); }); }
     if (S.zgInfo && S.zgInfo.length) { z.push('', 'Zeichnungen:'); S.zgInfo.forEach(function (c) { z.push('  ' + c); }); }
