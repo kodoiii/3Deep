@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="87">
+<meta name="4deep-darstellung" content="89">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -31,6 +31,15 @@ html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #
 #lg i.r-kristall{background:linear-gradient(135deg,#e8f6ff,#9fd3ff 45%,#f4c6ff);box-shadow:0 0 4px #bfe6ff}#lg i.r-glanz{background:radial-gradient(circle at 35% 30%,#fff,#8aa6c8 60%,#4c6386)}#lg i.r-roh{background:#8b94a3;opacity:.8}#lg i.r-alt{background:#8b94a3;opacity:.4}
 #axui .axz{display:flex;align-items:center;gap:5px;margin-top:4px}#axui .axz select{flex:1;min-width:0}#axui .axl{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--mu)}
 #ver{color:var(--mu);font-size:10px;margin-top:8px}
+#fin2{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(1080px,calc(100% - 32px));height:min(720px,calc(100% - 40px));background:#fff;color:#191919;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.45);z-index:30;display:none;padding:16px 22px;box-sizing:border-box;overflow:auto;font-size:13px}   /* Version 88: Finanzauswertung 2D */
+#fin2 .fk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}#fin2 h2{font-size:18px;margin:0 14px 0 0}
+#fin2 .ft{padding:5px 12px;border-radius:14px;border:1px solid #d6d9df;color:#444;background:#fff;font-size:12.5px;cursor:pointer}#fin2 .ft.an{background:#191919;color:#fff;border-color:#191919}
+#fin2 .fr{margin-left:auto;display:flex;gap:6px}#fin2 .fb{padding:5px 10px;border:1px solid #d6d9df;border-radius:6px;font-size:12px;color:#444;background:#fff;cursor:pointer}#fin2 .fb:hover,#fin2 .ft:hover{border-color:#999}
+#fin2 .fs{color:#666;margin:2px 0 8px}#fin2 .fkpi{display:flex;gap:28px;margin:4px 0 6px}#fin2 .fkpi div{font-size:11.5px;color:#666}#fin2 .fkpi b{display:block;font-size:22px;color:#191919;font-weight:600}
+#fin2 svg text{font:11.5px system-ui,Segoe UI,sans-serif;fill:#666}#fin2 svg .w{fill:#191919}#fin2 svg .hit{cursor:pointer}#fin2 svg .hit:hover>.mk{opacity:.8}
+#fin2 .fl{display:flex;gap:16px;font-size:12px;color:#444;margin:2px 0 4px;flex-wrap:wrap}#fin2 .fl i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+#fin2 table{border-collapse:collapse;font-size:12.5px;margin-top:6px}#fin2 td,#fin2 th{padding:4px 12px;border-bottom:1px solid #eceef2;text-align:right}#fin2 td:first-child,#fin2 th:first-child{text-align:left}#fin2 th{color:#666;font-weight:600}
+#fin2tip{position:fixed;background:#191919;color:#fff;border-radius:6px;padding:6px 9px;font-size:12px;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:31;pointer-events:none;display:none;line-height:1.4}
 #such{position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 320px));min-width:200px;z-index:5}   /* Version 87: Suchfeld oben, halbtransparent */
 #q{width:100%;box-sizing:border-box;margin:0;padding:6px 32px 6px 12px;border-radius:16px;background:rgba(18,24,38,.30);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;outline:none;box-shadow:0 2px 10px rgba(0,0,0,.12)}
 #q::placeholder{color:rgba(255,255,255,.62)}#q:focus{background:rgba(18,24,38,.5);border-color:rgba(255,255,255,.5)}
@@ -56,6 +65,12 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #zt select{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:3px;font:inherit}
 #zt input{flex:1}#zt button{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
 #zjahr{min-width:170px;text-align:right;font-weight:600;color:var(--ak)}
+/* Version 89 (Wunsch des Nutzers): Zeitleiste dezent und halbtransparent wie das Suchfeld, Legende oben in der Fenstermitte (gleiche Achse wie Suchfeld und Ladekugel) */
+#zt{background:rgba(18,24,38,.30);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:4px 10px 5px;backdrop-filter:none;box-shadow:0 2px 10px rgba(0,0,0,.12);gap:4px 8px;width:min(620px,calc(100% - 40px));color:#fff}
+#zk{height:24px;opacity:.9}#zt input[type=range]{accent-color:rgba(255,255,255,.85);height:14px}
+#zt button,#zt select{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:10px;padding:1px 8px;font-size:12px}#zt select option{color:#111;background:#fff}
+#zt button:hover,#zt select:hover{background:rgba(255,255,255,.18)}#zt .zr{color:rgba(255,255,255,.75);font-size:11.5px}#zjahr{min-width:0;font-size:12px;color:#ffd27a}
+#legende{left:10px;right:10px;max-width:calc(100% - 20px)}
 #chr{right:10px;top:10px;width:390px;max-height:calc(100% - 120px);overflow:auto;display:none;z-index:15;font-size:12px}#chr h2{font-size:15px;margin:0 18px 6px 0}#chr .x{position:absolute;right:8px;top:6px;cursor:pointer;color:var(--mu);font-size:16px}
 #mas{right:10px;top:10px;width:420px;max-height:calc(100% - 120px);overflow:auto;display:none;z-index:15;font-size:12px}#mas h2{font-size:15px;margin:0 18px 6px 0}#mas[data-art="lage"],#mas[data-art="mas"]:not([data-pj="1"]),#mas[data-art="hin"]{zoom:1.25;max-height:calc((100% - 120px)/1.25)}/* Version 51 (Wunsch des Nutzers): Lagebericht, Handlungsliste und Hinweis 125 % – Anweisungen für die Geschäftsführung groß und deutlich */body.dmpj #zt{display:none!important}/* Version 65 (Wunsch des Nutzers): Zeitleiste während „Demo Projekt“ aus; Handlungsliste Projekt in normaler Schriftgröße */#mas .x{position:absolute;right:8px;top:6px;cursor:pointer;color:var(--mu);font-size:16px}
 #chr select{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:3px;font:inherit;margin-bottom:6px}#chr .sum{border:1px solid var(--rand);border-radius:6px;padding:5px 7px;margin-bottom:6px;line-height:1.5}
@@ -107,7 +122,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <div id="rvw" style="display:none"><label id="rvl">Ablauf</label><div id="rvkopf" style="display:none;margin:2px 0 4px"></div><div class="rvz"><button id="rvz">◀</button><input type="range" id="rvr" min="0" max="0" value="0"><button id="rvv">▶</button></div><div id="rvnam" class="m" style="display:none;justify-content:space-between;font-size:11px"></div><div id="rvt" class="m"></div><div id="rvx" style="display:none"><button id="rvp" title="Revisionen nacheinander zeigen (2,6 s je Revision)">▶ Abspielen</button><div class="cb"><input type="checkbox" id="rvn" checked><span>Änderungen zur nächsten Revision zeigen</span></div><div id="rvinfo" style="margin-top:4px"></div><div id="rvres" style="max-height:30vh;overflow:auto"></div><div class="m" id="rvleg" style="margin-top:4px"><span style="color:#2fbf4a">●</span> neu · <span style="color:#ff9a1a">●</span> Revision geändert · <span style="color:#e0282e">◌</span> entfallen (blass) · <span style="color:#d9b300">●</span> ändert sich in der nächsten Revision. Klick auf einen Eintrag = hinfliegen.</div></div></div>
  <div id="wkw" style="display:none"><label>Punktwolke</label><select id="wks"></select><div id="wkt" class="m"></div></div>
  <div id="fbw" style="display:none"><label>Färbung</label><select id="fbs"></select><div id="fbt" class="m"></div></div>
- <button id="finb" style="display:none" title="Finanzauswertung: Layout „Kennzahlen (Achsen)“ mit der Vorlage „Rechnungen“; weitere Vorlagen darunter (Projekte, Billing Sheets, Kundenportfolio)">Finanzauswertung …</button>
+ <button id="finb" style="display:none" title="Finanzauswertung in 2D: Umsatz und Marge je Quartal, Kunden, Portfolio. Die 3D-Darstellung gibt es weiter unter Layout „Kennzahlen (Achsen)“.">Finanzauswertung …</button>
  <button id="chrb" style="display:none" title="Aktionen nach Datum mit Ergebnis, Zusammenfassung je Zeitraum">Chronik (Aktionen nach Zeit) …</button>
  <button id="lgbb" style="display:none" title="Lagebericht für die Geschäftsführung: je Firma Kennzahlen und die drei dringendsten Punkte der Handlungsliste; Klick auf die Firma = nur diese Firma zeigen, Klick auf einen Punkt = zum Beleg fliegen">Lagebericht (je Firma) …</button>
  <button id="fokb" style="display:none" title="Zurück zu allen Firmen (Layout Firmen-Skyline)">◀ Alle Firmen</button>
@@ -160,12 +175,12 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 87 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 89 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
 <div id="tip"></div><div id="such"><input id="q" type="text" placeholder="Suchen (Name, ID, Metadaten)" autocomplete="off" spellcheck="false" title="Enter = ersten Treffer anfliegen"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6.6" cy="6.6" r="4.8"/><path d="M10.2 10.2 14.5 14.5"/></svg><div id="qres"></div></div>
-<div id="legende"></div>
+<div id="legende"></div><div id="fin2"></div><div id="fin2tip"></div>
 <div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div><div class="pn" id="ufrag"></div>
 <div id="st"></div>
 
@@ -1684,7 +1699,7 @@ function faktenExport(){const F=D&&D.fakten;if(!F)return;const t=faktenText($('f
  const fi=(F.firmen&&F.firmen[0]&&F.firmen[0].nr)||'crm',a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));a.download='fakten-'+fi+'-'+(F.stichtag||'stand')+'.json';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
 $('fkb').onclick=faktenExport;
 // Version 25: Knopf „Finanzauswertung“ (Layout Kennzahlen, Vorlage Rechnungen); Menügruppen aufklappbar, Zustand bleibt im Browser
-$('finb').onclick=()=>{$('ly').value='achsen';setzeLayout('achsen',true);const o=[...$('axp').options].findIndex(x=>/^Rechnungen/.test(x.text));if(o>=0&&$('axp').selectedIndex!==o){$('axp').selectedIndex=o;$('axp').dispatchEvent(new Event('change'))}};
+$('finb').onclick=()=>fin2Zeigen();   /* Version 88 (Wunsch des CEO): klassisch in 2D; die 3D-Achsen bleiben unter Layout „Kennzahlen (Achsen)“ */
 document.querySelectorAll('#pn details.grp').forEach(d=>{try{d.open=localStorage.getItem('4d_auf_'+d.id)==='1'}catch(_){}d.addEventListener('toggle',()=>{try{localStorage.setItem('4d_auf_'+d.id,d.open?'1':'0')}catch(_){}})});
 $('masb').onclick=()=>{const el=$('mas');if(el.style.display==='block'&&el.dataset.art==='mas')el.style.display='none';else{$('chr').style.display='none';massnahmenZeigen()}};
 // Version 52 (Wunsch des Nutzers): „Batches einzeln“ / eigene Domain bauen die aktuelle Ansicht neu auf (Layout, geöffnete Firma, Kamera, Zeitpunkt bleiben;
@@ -1739,7 +1754,7 @@ function kurveZeichnen(){const cv2=$('zk');if(!kurve||!cv2.offsetWidth)return;co
  const g=cv2.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h);const {B,sum,ae}=kurve,mx=Math.max(1,sum[B-1]),ma=Math.max(1,...ae),xi=i=>(i+.5)/B*w;
  const tc=isFinite(tCur)?(tCur-tMin)/(tMax-tMin):1,ic=Math.floor(tc*B);
  if($('raffen').checked&&kurve.w){g.fillStyle='rgba(147,163,189,.13)';for(let i=0;i<B;i++)if(kurve.w[i]<1){let j=i;while(j+1<B&&kurve.w[j+1]<1)j++;g.fillRect(i/B*w,0,(j-i+1)/B*w,h);i=j}}
- for(let pass=0;pass<2;pass++){g.beginPath();g.moveTo(0,h);for(let i=0;i<B;i++){if(pass===0&&i>ic)break;g.lineTo(xi(i),h-2-sum[i]/mx*(h-6))}if(pass===0){g.lineTo(xi(Math.min(ic,B-1)),h);g.closePath();g.fillStyle='rgba(79,140,255,.55)';g.fill()}else{g.strokeStyle='rgba(147,163,189,.8)';g.lineWidth=1.2;g.stroke()}}
+ for(let pass=0;pass<2;pass++){g.beginPath();g.moveTo(0,h);for(let i=0;i<B;i++){if(pass===0&&i>ic)break;g.lineTo(xi(i),h-2-sum[i]/mx*(h-6))}if(pass===0){g.lineTo(xi(Math.min(ic,B-1)),h);g.closePath();g.fillStyle='rgba(79,140,255,.38)';g.fill()}else{g.strokeStyle='rgba(147,163,189,.8)';g.lineWidth=1.2;g.stroke()}}
  g.fillStyle='#19c3d6';for(let i=0;i<B;i++)if(ae[i]){const bh=Math.max(2,ae[i]/ma*(h*.45));g.globalAlpha=i<=ic?1:.35;g.fillRect(xi(i)-.75,h-bh,1.5,bh)}g.globalAlpha=1;
  if(HEUTE>=tMin&&HEUTE<=tMax){const xh=(HEUTE-tMin)/(tMax-tMin)*w;g.fillStyle='#e0352b';for(let y=0;y<h;y+=4)g.fillRect(xh-.75,y,1.5,2);g.font='600 9px system-ui,sans-serif';g.textBaseline='top';g.textAlign=xh>w-34?'right':'left';g.fillText('Heute',xh+(xh>w-34?-3:3),1)}
  if(kurve.bet){const mb=Math.max(1,kurve.bet[B-1]);g.beginPath();for(let i=0;i<B;i++){const y=h-2-kurve.bet[i]/mb*(h-6);i?g.lineTo(xi(i),y):g.moveTo(xi(i),y)}g.strokeStyle='#f4c430';g.lineWidth=2;g.stroke();
@@ -2758,6 +2773,75 @@ function msAnwenden(){if(layout!=='fest'||!MS.d)return;const ax={x:0,y:1,z:2}[MS
  N.forEach(n=>{const p=revPos(n.o,RV.akt)||n.fest;if(!Array.isArray(p))return;const q=[+p[0]||0,+p[1]||0,+p[2]||0];if(MS.an&&q[ax]>ab)q[ax]=ab+(q[ax]-ab)*f;n.ziel.set(q[0]*FEST_F,q[1]*FEST_F,q[2]*FEST_F)});neu()}
 function msUmschalten(an){if(!MS.d)return;MS.an=an==null?!MS.an:!!an;msAnwenden();msUi();wkGrp.visible=!MS.an;   /* Punktwolken gehören zu den verkürzten Lagen */
  const z=heimZiel(null);if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true}neu()}
+
+// ---------- Version 88 (Wunsch des CEO): Finanzauswertung klassisch in 2D (Umsatz und Marge je Quartal, Kunden, Portfolio) ----------
+// Daten aus dem CRM-Datenraum: Rechnungen (skyline.umsatzTyp: Netto, Deckungsbeitrag, Rechnungsdatum), Firmen-Kennzahlen (skyline.hoehe, farbe, pfeil, „Umsatz Vorjahr“).
+// Klick auf ein Quartal: Zeitpunkt auf das Quartalsende; Klick auf einen Kunden: Firmen-Skyline, Flug zur Firma. Tabelle, CSV, Bild je Reiter.
+const F2={tab:'u',tabelle:false,d:null};
+function fin2Daten(){const c=D&&D.skyline;if(!c)return null;const ty=c.umsatzTyp||'tSI',mz=n=>numv((n.o.meta||{})[c.farbe||'Marge']);
+ const ref0=N.map(n=>Date.parse((n.o.meta||{})['Kennzahlen zum'])).find(isFinite),ref=isFinite(ref0)?ref0:Date.now();
+ const Q={};let u12=0,d12=0,ges=0;N.forEach(n=>{if(n.ty!==ty)return;const m=n.o.meta||{},t=numv(m.Rechnungsdatum!=null?m.Rechnungsdatum:m.Datum),ne=numv(m.Netto!=null?m.Netto:m.Betrag),db=numv(m.Deckungsbeitrag);
+  if(!isFinite(t)||!isFinite(ne))return;const d=new Date(t),k=d.getFullYear()+' Q'+(Math.floor(d.getMonth()/3)+1),q=Q[k]||(Q[k]={k,u:0,db:0,dbu:0,n:0,ende:Date.UTC(d.getFullYear(),Math.floor(d.getMonth()/3)*3+3,1)-1});
+  q.u+=ne;q.n++;if(isFinite(db)){q.db+=db;q.dbu+=ne}ges+=ne;if(t>ref-365*864e5&&t<=ref){u12+=ne;if(isFinite(db))d12+=db}});
+ const quart=Object.values(Q).sort((a,b)=>a.ende-b.ende);quart.forEach(q=>q.m=q.dbu?q.db/q.dbu*100:NaN);
+ const fir=skyFirmen().map(f=>({f,name:firmenName(f),u12:kzv(f,c.hoehe)||0,uv:numv((f.o.meta||{})['Umsatz Vorjahr'])||0,w:kzv(f,c.pfeil),m:mz(f)})).filter(x=>x.u12>0||x.uv>0);
+ return{quart,fir,u12,m12:u12?d12/u12*100:NaN,ges,ref,gr:c.farbeGrenzen||[10,25]}}
+const f2T=v=>(v/1000).toLocaleString('de-DE',{maximumFractionDigits:v<1e4?1:0})+' T€',f2E=v=>Math.round(v).toLocaleString('de-DE')+' €',f2P=v=>isFinite(v)?v.toLocaleString('de-DE',{maximumFractionDigits:1})+' %':'–';
+function fin2Skala(mx){const r=Math.pow(10,Math.floor(Math.log10(mx||1))),st=[1,2,2.5,5,10].map(k=>k*r).find(k=>mx/k<=6)||r*10;return{st,max:Math.ceil((mx||1)/st)*st}}
+function fin2Zeigen(){F2.d=fin2Daten();if(!F2.d){meld('Finanzauswertung braucht CRM-Daten (Firmen-Skyline).');return}$('fin2').style.display='block';fin2Malen()}
+function fin2Zu(){$('fin2').style.display='none';$('fin2tip').style.display='none'}
+function fin2Tip(e,h){const t=$('fin2tip');if(!h){t.style.display='none';return}t.innerHTML=h;t.style.display='block';const x=Math.min(innerWidth-t.offsetWidth-8,e.clientX+14),y=Math.max(8,e.clientY-t.offsetHeight-10);t.style.left=x+'px';t.style.top=y+'px'}
+function fin2Malen(){fin2Tip();const el=$('fin2'),d=F2.d,t=F2.tab,BL='#257de0',GR='#c3c8d1',OR='#f47230',W=Math.max(560,el.clientWidth-44),kurz=n=>n.replace(/^[A-Z]{2}\d+ · /,'').replace(/ (GmbH|AG|KG|SE|e\.K\.|GmbH & Co\. KG)$/,'');
+ let h='<div class="fk"><h2>Finanzauswertung</h2>'+[['u','Umsatz und Marge'],['k','Kunden'],['p','Portfolio']].map(([k,n])=>'<button class="ft'+(k===t?' an':'')+'" data-t="'+k+'">'+n+'</button>').join('')+
+  '<div class="fr"><button class="fb" id="f2tab">'+(F2.tabelle?'Diagramm':'Tabelle')+'</button><button class="fb" id="f2csv">CSV</button><button class="fb" id="f2bild"'+(F2.tabelle?' disabled':'')+'>Bild</button><button class="fb" id="f2x" title="Schließen (Esc)">✕</button></div></div>';
+ const zeilen=[];let s='';
+ if(t==='u'){const Q=d.quart;zeilen.push(['Quartal','Netto (€)','Deckungsbeitrag (€)','Marge (%)','Rechnungen']);Q.forEach(q=>zeilen.push([q.k,Math.round(q.u),Math.round(q.db),isFinite(q.m)?Math.round(q.m*10)/10:'',q.n]));
+  h+='<div class="fs">Rechnungen netto je Quartal und Marge (Deckungsbeitrag / Netto). Klick auf ein Quartal: Zeitpunkt auf das Quartalsende. Stand '+new Date(d.ref).toLocaleDateString('de-DE')+'.</div>';
+  h+='<div class="fkpi"><div>Umsatz 12 Monate<b>'+f2T(d.u12)+'</b></div><div>Marge 12 Monate<b>'+f2P(d.m12)+'</b></div><div>Umsatz gesamt<b>'+f2T(d.ges)+'</b></div></div>';
+  if(!F2.tabelle){const sk=fin2Skala(Math.max(...Q.map(q=>q.u),1)),x0=70,hh=270,n=Q.length||1,sp=(W-x0-20)/n,bw=Math.min(90,sp*.72),Y=v=>18+hh-v/sk.max*hh;
+   s+='<svg width="'+W+'" height="'+(hh+44)+'">';for(let g=0;g<=sk.max+1e-9;g+=sk.st)s+='<line x1="'+x0+'" x2="'+(W-10)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#e8eaee"/><text x="'+(x0-8)+'" y="'+(Y(g)+4)+'" text-anchor="end">'+f2T(g)+'</text>';
+   Q.forEach((q,i)=>{const x=x0+i*sp+(sp-bw)/2,y=Y(q.u),r=Math.min(4,bw/2);s+='<g class="hit" data-q="'+i+'"><rect x="'+(x0+i*sp)+'" y="18" width="'+sp+'" height="'+hh+'" fill="transparent"/><path class="mk" d="M'+x+' '+(18+hh)+'V'+(y+r)+'q0 -'+r+' '+r+' -'+r+'h'+(bw-2*r)+'q'+r+' 0 '+r+' '+r+'V'+(18+hh)+'Z" fill="'+BL+'"/></g>';
+    s+='<text x="'+(x+bw/2)+'" y="'+(hh+36)+'" text-anchor="middle">'+q.k+'</text>'});s+='</svg>';
+   const ms=Q.map(q=>q.m).filter(isFinite),lo=Math.floor(Math.min(d.gr[1]-5,...ms)/5)*5,hi=Math.ceil(Math.max(d.gr[1]+5,...ms)/5)*5,mh=100,Ym=v=>10+(hi-v)/(hi-lo||1)*mh;
+   s+='<div class="fs" style="margin:6px 0 0">Marge je Quartal</div><svg width="'+W+'" height="'+(mh+24)+'">';for(let g=lo;g<=hi;g+=5)s+='<line x1="'+x0+'" x2="'+(W-10)+'" y1="'+Ym(g)+'" y2="'+Ym(g)+'" stroke="#e8eaee"/><text x="'+(x0-8)+'" y="'+(Ym(g)+4)+'" text-anchor="end">'+g+' %</text>';
+   s+='<line x1="'+x0+'" x2="'+(W-10)+'" y1="'+Ym(d.gr[1])+'" y2="'+Ym(d.gr[1])+'" stroke="#999" stroke-dasharray="4 4"/><text x="'+(W-12)+'" y="'+(Ym(d.gr[1])-5)+'" text-anchor="end">Ziel '+d.gr[1]+' %</text>';
+   const P=Q.map((q,i)=>isFinite(q.m)?[x0+i*sp+sp/2,Ym(q.m),i]:null).filter(Boolean);s+='<polyline fill="none" stroke="'+BL+'" stroke-width="2" points="'+P.map(p=>p[0]+','+p[1]).join(' ')+'"/>';
+   P.forEach(p=>{s+='<g class="hit" data-q="'+p[2]+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="12" fill="transparent"/><circle class="mk" cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="'+BL+'" stroke="#fff" stroke-width="2"/></g>'});
+   if(P.length){const l=P[P.length-1];s+='<text class="w" x="'+(l[0]+9)+'" y="'+(l[1]+4)+'">'+f2P(Q[l[2]].m)+'</text>'}s+='</svg>'}}
+ if(t==='k'){const F=d.fir.slice().sort((a,b)=>b.u12-a.u12);zeilen.push(['Kunde','Umsatz 12 Monate (€)','Umsatz Vorjahr (€)','Wachstum (%)','Marge (%)']);F.forEach(f=>zeilen.push([kurz(f.name),Math.round(f.u12),Math.round(f.uv),isFinite(f.w)?f.w:'',isFinite(f.m)?f.m:'']));
+  h+='<div class="fs">Umsatz der letzten 12 Monate je Kunde, darunter grau das Vorjahr. Rechts Wachstum und Marge (unter '+d.gr[0]+' % rot). Klick auf einen Kunden: Firmen-Skyline, Flug zur Firma.</div>';
+  if(!F2.tabelle){const sk=fin2Skala(Math.max(...F.map(f=>Math.max(f.u12,f.uv)),1)),x0=Math.min(240,W*.24),wd=W-x0-250,rh=40,X=v=>x0+v/sk.max*wd;
+   h+='<div class="fl"><span><i style="background:'+BL+'"></i>12 Monate</span><span><i style="background:'+GR+'"></i>Vorjahr</span></div>';
+   s+='<svg width="'+W+'" height="'+(30+F.length*rh)+'">';for(let g=0;g<=sk.max+1e-9;g+=sk.st)s+='<line x1="'+X(g)+'" x2="'+X(g)+'" y1="20" y2="'+(22+F.length*rh)+'" stroke="#e8eaee"/><text x="'+X(g)+'" y="13" text-anchor="middle">'+f2T(g)+'</text>';
+   s+='<text x="'+(x0+wd+150)+'" y="13" text-anchor="end">Wachstum</text><text x="'+(x0+wd+235)+'" y="13" text-anchor="end">Marge</text>';
+   F.forEach((f,i)=>{const y=24+i*rh;s+='<g class="hit" data-f="'+f.f.i+'"><rect x="0" y="'+(y-3)+'" width="'+W+'" height="'+rh+'" fill="transparent"/><text class="w" x="'+(x0-10)+'" y="'+(y+14)+'" text-anchor="end">'+esc(kurz(f.name))+'</text>'+
+    '<rect class="mk" x="'+x0+'" y="'+y+'" width="'+Math.max(1,f.u12/sk.max*wd)+'" height="16" rx="4" fill="'+BL+'"/><rect x="'+x0+'" y="'+(y+19)+'" width="'+Math.max(1,f.uv/sk.max*wd)+'" height="9" rx="3" fill="'+GR+'"/>'+
+    '<text class="w" x="'+(X(f.u12)+6)+'" y="'+(y+13)+'">'+f2T(f.u12)+'</text><text class="w" x="'+(x0+wd+150)+'" y="'+(y+14)+'" text-anchor="end">'+(isFinite(f.w)?(f.w>=0?'↗ +':'↘ ')+f2P(f.w):'–')+'</text>'+
+    '<text class="w" x="'+(x0+wd+235)+'" y="'+(y+14)+'" text-anchor="end"'+(f.m<d.gr[0]?' style="fill:#c62828;font-weight:600"':'')+'>'+f2P(f.m)+'</text></g>'});s+='</svg>'}}
+ if(t==='p'){const F=d.fir.filter(f=>isFinite(f.m));zeilen.push(['Kunde','Umsatz 12 Monate (€)','Marge (%)','Wachstum (%)']);F.forEach(f=>zeilen.push([kurz(f.name),Math.round(f.u12),f.m,isFinite(f.w)?f.w:'']));
+  h+='<div class="fs">Jeder Kreis ein Kunde: rechts = viel Umsatz (12 Monate), oben = hohe Marge. Farbe: wächst oder schrumpft gegenüber dem Vorjahr, Größe: Stärke der Veränderung. Klick: Firmen-Skyline, Flug zur Firma.</div>';
+  if(!F2.tabelle){h+='<div class="fl"><span><i style="background:'+BL+';border-radius:50%"></i>wächst</span><span><i style="background:'+OR+';border-radius:50%"></i>schrumpft</span><span style="color:#666">gestrichelt: Marge '+d.gr[0]+' % und '+d.gr[1]+' % (Grenzen der Skyline-Farben)</span></div>';
+   const sx=fin2Skala(Math.max(...F.map(f=>f.u12),1)*1.12),my=Math.max(d.gr[1]+5,...F.map(f=>f.m)),sy=fin2Skala(my),ylo=Math.min(0,Math.floor(Math.min(...F.map(f=>f.m),0)/sy.st)*sy.st),x0=64,y0=14,wd=W-x0-24,hh=Math.max(260,Math.min(440,el.clientHeight-230)),X=v=>x0+v/sx.max*wd,Y=v=>y0+(sy.max-v)/(sy.max-ylo)*hh;
+   s+='<svg width="'+W+'" height="'+(hh+50)+'">';for(let g=0;g<=sx.max+1e-9;g+=sx.st)s+='<line x1="'+X(g)+'" x2="'+X(g)+'" y1="'+y0+'" y2="'+(y0+hh)+'" stroke="#eef0f3"/><text x="'+X(g)+'" y="'+(y0+hh+16)+'" text-anchor="middle">'+f2T(g)+'</text>';
+   for(let g=ylo;g<=sy.max+1e-9;g+=sy.st)s+='<line x1="'+x0+'" x2="'+(x0+wd)+'" y1="'+Y(g)+'" y2="'+Y(g)+'" stroke="#eef0f3"/><text x="'+(x0-8)+'" y="'+(Y(g)+4)+'" text-anchor="end">'+g+' %</text>';
+   d.gr.forEach(v=>{s+='<line x1="'+x0+'" x2="'+(x0+wd)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#999" stroke-dasharray="4 4"/>'});
+   s+='<text x="'+(x0+wd)+'" y="'+(y0+hh+34)+'" text-anchor="end">Umsatz 12 Monate →</text><text x="'+(x0+6)+'" y="'+(y0+12)+'">↑ Marge</text>';
+   F.slice().sort((a,b)=>Math.abs(b.w||0)-Math.abs(a.w||0)).forEach(f=>{const r=6+Math.min(16,Math.sqrt(Math.abs(f.w||0))*1.1),x=X(f.u12),y=Y(f.m),links=x>x0+wd*.78;
+    s+='<g class="hit" data-f="'+f.f.i+'"><circle class="mk" cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+((f.w||0)>=0?BL:OR)+'" fill-opacity=".85" stroke="#fff" stroke-width="2"/><text class="w" x="'+(links?x-r-5:x+r+5)+'" y="'+(y+4)+'"'+(links?' text-anchor="end"':'')+'>'+esc(kurz(f.name).split(' ')[0])+(isFinite(f.w)?' '+(f.w>=0?'+':'')+f2P(f.w):'')+'</text></g>'});s+='</svg>'}}
+ if(F2.tabelle)s='<table>'+zeilen.map((z,i)=>'<tr>'+z.map(c=>i?'<td>'+(typeof c==='number'?c.toLocaleString('de-DE'):esc(String(c)))+'</td>':'<th>'+esc(c)+'</th>').join('')+'</tr>').join('')+'</table>';
+ el.innerHTML=h+s;F2.zeilen=zeilen;
+ el.querySelectorAll('.ft').forEach(b=>b.onclick=()=>{F2.tab=b.dataset.t;fin2Malen()});$('f2x').onclick=fin2Zu;$('f2tab').onclick=()=>{F2.tabelle=!F2.tabelle;fin2Malen()};
+ $('f2csv').onclick=()=>fin2Laden(new Blob(['﻿'+F2.zeilen.map(z=>z.map(c=>typeof c==='number'?String(c).replace('.',','):'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n')],{type:'text/csv'}),'finanzen-'+F2.tab+'.csv');
+ $('f2bild').onclick=()=>{const sv=el.querySelectorAll('svg');if(!sv.length)return;const hs=[...sv].map(x=>+x.getAttribute('height')),H=hs.reduce((a,b)=>a+b,0)+20,c=document.createElement('canvas'),k=2;c.width=W*k;c.height=H*k;const g=c.getContext('2d');g.scale(k,k);g.fillStyle='#fff';g.fillRect(0,0,W,H);let y=10,i=0;
+  const naechstes=()=>{if(i>=sv.length){c.toBlob(b=>fin2Laden(b,'finanzen-'+F2.tab+'.png'));return}const x=sv[i].cloneNode(true);x.setAttribute('xmlns','http://www.w3.org/2000/svg');x.querySelectorAll('text').forEach(e=>{e.setAttribute('font-family','system-ui,Segoe UI,sans-serif');e.setAttribute('font-size','11.5');if(!e.getAttribute('fill'))e.setAttribute('fill',e.classList.contains('w')?'#191919':'#666')});
+   const im=new Image();im.onload=()=>{g.drawImage(im,0,y);y+=hs[i];i++;naechstes()};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(x))};naechstes()};
+ el.querySelectorAll('.hit').forEach(g=>{g.onmousemove=e=>{if(g.dataset.q!=null){const q=d.quart[+g.dataset.q];fin2Tip(e,'<b>'+q.k+'</b><br>Netto '+f2E(q.u)+'<br>Marge '+f2P(q.m)+'<br>'+q.n+' Rechnungen<br><span style="color:#aaa">Klick: Zeitpunkt Quartalsende</span>')}
+   else{const f=d.fir.find(x=>x.f.i===+g.dataset.f);fin2Tip(e,'<b>'+esc(firmenName(f.f))+'</b><br>Umsatz 12 Monate '+f2E(f.u12)+'<br>Vorjahr '+f2E(f.uv)+'<br>Wachstum '+f2P(f.w)+' · Marge '+f2P(f.m)+'<br><span style="color:#aaa">Klick: zur Firma</span>')}};
+  g.onmouseleave=()=>fin2Tip();
+  g.onclick=()=>{fin2Zu();if(g.dataset.q!=null){const q=d.quart[+g.dataset.q];if(layout!=='skyline'&&D.skyline){$('ly').value='skyline';setzeLayout('skyline',true)}spiel=false;$('zp').textContent='▶';tCur=q.ende;zeitAnwenden();neu()}
+   else{const f=N[+g.dataset.f];if(layout!=='skyline'){$('ly').value='skyline';setzeLayout('skyline',true)}suSpringen(f)}}})}
+function fin2Laden(b,name){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+addEventListener('resize',()=>{if($('fin2').style.display==='block')fin2Malen()});
 // Version 84: Drehung je Objekt (rot = [x,y,z] in Grad) und je Schritt (rotRev wie posRev); gleitet beim Schrittwechsel
 function revRot(o,r){const P=o.rotRev;if(!P||r==null||!RV.ids.length)return o.rot;if(P[r])return P[r];const i=RV.ids.indexOf(r);
  for(let j=i-1;j>=0;j--)if(P[RV.ids[j]])return P[RV.ids[j]];for(let j=i+1;j<RV.ids.length;j++)if(P[RV.ids[j]])return P[RV.ids[j]];return o.rot}
@@ -2939,6 +3023,7 @@ function uSeiteZu(){$('useite').style.display='none'}
 function uSeiteStart(name){USEITE.von=USEITE.auto===name?name:null;if(USEITE.auto!==name)return;USEITE.auto=null;setTimeout(()=>{const g=D&&D.gespraech;if(g&&Array.isArray(g.stationen)&&g.stationen.length&&!U)uStart(0)},400)}
 $('useb').onclick=()=>{$('useb').blur();uSeiteZeigen()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('useite').style.display==='block'){uSeiteZu();e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('fin2').style.display==='block'){fin2Zu();e.preventDefault();e.stopImmediatePropagation()}},true);   /* Version 88 */
 if(/[?&]uebersicht=1/.test(location.search))setTimeout(uSeiteZeigen,300);
 function uDaten(){return U?U.wurzel:D}
 function uKnopf(){const w=uDaten(),g=w&&w.gespraech,an=!!(g&&Array.isArray(g.stationen)&&g.stationen.length);$('ubtn').style.display=an?'':'none';if(!an)return;
@@ -3143,7 +3228,7 @@ function kugelAn(){try{return localStorage.getItem('4d_ladekugel')!=='aus'}catch
 function ladeKugel(an){if(an){if(!$('kugelan').checked)return;if(KG.on&&!KG.aus)return;if(KG.aus){clearTimeout(KG.aus);KG.aus=0;kugelZeigen();return}if(!KG.timer)KG.timer=setTimeout(()=>{KG.timer=0;kugelZeigen()},300);return}
  if(KG.timer){clearTimeout(KG.timer);KG.timer=0}if(!KG.on||KG.aus)return;kugelSzene(1);kugelPlatzen()}
 function kugelSzene(o){['cv','nm'].forEach(id=>$(id).style.opacity=o);$('leer').style.visibility=o?'':'hidden'}
-function kugelMitte(){const r=$('pn').getBoundingClientRect(),l=r.width&&r.right<innerWidth*.6&&getComputedStyle($('pn')).display!=='none'?r.right:0;return[(l+innerWidth)/2,innerHeight/2]}
+function kugelMitte(){return[innerWidth/2,innerHeight/2]}   /* Version 88 (Wunsch des Nutzers): Fenstermitte, gleiche Achse wie das Suchfeld oben */
 function kugelZeigen(){const c=$('kugel');KG.on=true;KG.platzt=null;c.style.transition='';if(!KG.t0)KG.t0=performance.now();c.style.opacity=1;kugelSzene(0);cancelAnimationFrame(KG.raf);const tick=()=>{kugelMalen(c);if(KG.on&&!KG.platzt)KG.raf=requestAnimationFrame(tick)};tick()}
 const kugelRadius=ph=>KG_R*(1+.55*ph-.15*ph*ph);
 function kugelStufe(R){const lam=Math.max(0,1+Math.log2(R/(KG_R*.6))),lv=Math.min(3,Math.floor(lam)),f0=Math.min(1,lam-lv);return{lv,f:f0*f0*(3-2*f0),zellen:KGEO.L[lv].F.length}}
