@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="86">
+<meta name="4deep-darstellung" content="87">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -31,6 +31,12 @@ html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #
 #lg i.r-kristall{background:linear-gradient(135deg,#e8f6ff,#9fd3ff 45%,#f4c6ff);box-shadow:0 0 4px #bfe6ff}#lg i.r-glanz{background:radial-gradient(circle at 35% 30%,#fff,#8aa6c8 60%,#4c6386)}#lg i.r-roh{background:#8b94a3;opacity:.8}#lg i.r-alt{background:#8b94a3;opacity:.4}
 #axui .axz{display:flex;align-items:center;gap:5px;margin-top:4px}#axui .axz select{flex:1;min-width:0}#axui .axl{display:flex;align-items:center;gap:2px;font-size:11px;color:var(--mu)}
 #ver{color:var(--mu);font-size:10px;margin-top:8px}
+#such{position:fixed;top:64px;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 320px));min-width:200px;z-index:5}   /* Version 87: Suchfeld oben, halbtransparent */
+#q{width:100%;box-sizing:border-box;margin:0;padding:6px 32px 6px 12px;border-radius:16px;background:rgba(18,24,38,.30);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:13px;outline:none;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+#q::placeholder{color:rgba(255,255,255,.62)}#q:focus{background:rgba(18,24,38,.5);border-color:rgba(255,255,255,.5)}
+#such svg{position:absolute;right:11px;top:7px;width:15px;height:15px;pointer-events:none;opacity:.75}
+#qres{margin-top:4px;border-radius:10px;background:rgba(18,24,38,.36);color:#fff;font-size:12.5px;overflow:hidden}#qres:empty{display:none}
+#qres .it{padding:4px 12px;cursor:pointer}#qres .it:hover{background:rgba(255,255,255,.14)}#qres .m{color:rgba(255,255,255,.65);padding:4px 12px}#qres .it .m{padding:0}
 #legende{position:fixed;top:10px;left:280px;right:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 300px);display:none;z-index:4;background:var(--pn);border:1px solid var(--rand);border-radius:8px;padding:5px 12px;font-size:12.5px;line-height:1.45;color:var(--tx);text-align:center;pointer-events:none;backdrop-filter:blur(6px)}#legende b{color:#e0b040}html.stereo #legende{display:none!important}
 #pn .rvz{display:flex;gap:4px;align-items:center}#pn .rvz button{width:auto;margin:0;padding:3px 9px}#pn .rvz input{flex:1;min-width:0}#wkt,#fbt{margin-top:4px}
 #fbt span{display:block;height:8px;border-radius:4px;margin-bottom:2px}#fbt b{font-weight:400;font-size:10.5px}#fbt b+b{float:right}
@@ -120,8 +126,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
   <div class="axz"><span style="color:#1fa463" title="oben">↑</span><select id="axy" title="oben"></select><span class="axl"><input type="checkbox" id="axly">log</span></div>
   <div class="axz"><span style="color:#2f6fe0" title="vorne">↙</span><select id="axz" title="vorne (zum Betrachter)"></select><span class="axl"><input type="checkbox" id="axlz">log</span></div>
   <div id="axnote" class="m" style="margin-top:4px"></div></div>
- <details id="sud" class="grp nurdemo"><summary>Suche, Linkchain, Beziehungsfilter</summary>
- <input id="q" type="text" placeholder="Suche (Name, ID, Metadaten) …" style="width:100%;box-sizing:border-box;margin-top:4px" title="Enter = ersten Treffer anfliegen"><div id="qres"></div>
+<details id="sud" class="grp nurdemo"><summary>Linkchain, Beziehungsfilter</summary>
  <label>Linkchain-Analyse</label><div id="kinfo" class="m">Startobjekt anklicken, dann Chain wählen und „Pfade zeigen“.</div>
  <select id="kpre" style="margin-top:4px"></select><input id="kin" type="text" placeholder="z. B. struktur&gt;*" style="width:100%;box-sizing:border-box;margin-top:4px">
  <div style="display:flex;gap:4px"><button id="kgo">Pfade zeigen</button><button id="kno">Zurücksetzen</button></div><div id="kres" class="m"></div>
@@ -134,6 +139,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <div class="cb"><input type="checkbox" id="vergangen" checked><span>Vergangenes blass zeigen</span></div>
  <div class="cb" title="Netz, Schichten, Baum und Zeitachse: Abstände zwischen den Objekten, im Baum die Länge der Beziehungen (wird im Browser gespeichert)"><span style="min-width:44px">Dichte</span><input type="range" id="dichte" min="0" max="100" step="5" style="flex:1"><span id="dichtew" style="min-width:26px;text-align:right"></span></div>
  <div class="cb"><input type="checkbox" id="namen"><span>Namen am Objekt (N)</span></div>
+ <div class="cb" title="Suchfeld oben in der Bildmitte (wird im Browser gespeichert)"><input type="checkbox" id="suchan" checked><span>Suchfeld oben</span></div>
  <div class="cb"><input type="checkbox" id="glanz" checked><span>Glanz und Reifegrade</span></div>
  <div class="cb" title="Pulsierende Kugel während des Ladens (wird im Browser gespeichert)"><input type="checkbox" id="kugelan" checked><span>Ladekugel</span></div>
  <div class="cb" title="Kurzes Intro in 3D beim Öffnen (wird im Browser gespeichert)"><input type="checkbox" id="introan" checked><span>Intro beim Start zeigen</span></div>
@@ -154,11 +160,12 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 86 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 87 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
-<div id="tip"></div><div id="legende"></div>
+<div id="tip"></div><div id="such"><input id="q" type="text" placeholder="Suchen (Name, ID, Metadaten)" autocomplete="off" spellcheck="false" title="Enter = ersten Treffer anfliegen"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6.6" cy="6.6" r="4.8"/><path d="M10.2 10.2 14.5 14.5"/></svg><div id="qres"></div></div>
+<div id="legende"></div>
 <div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div><div class="pn" id="ufrag"></div>
 <div id="st"></div>
 
@@ -286,6 +293,11 @@ function apolloTeile(form,q){const G=[],PI=Math.PI,B=(w,h,d,x,y,z,c)=>G.push([ne
   const P=new T.Vector3(-3.1,-4.9,0);stab([-1.9,-3.9,0],[P.x+.25,P.y,0],.06,.8);G.push([new T.BoxGeometry(.25,.25,.25).translate(P.x+.15,P.y,0),.7]);
   [[.42,.42],[.42,-.42],[-.42,.42],[-.42,-.42]].forEach(([dy,dz])=>G.push([schuessel(.38,.16).rotateZ(PI/2).translate(P.x,P.y+dy,dz),1.15]));
   return G}
+ if(form==='fallschirm'){   // Version 87: Ringsegel-Hauptschirm (Durchmesser 2 = Einheit), Bahnen orange-weiß, 12 Leinen zum Sammelpunkt unten
+  const bahn=(x,y,z)=>{const g=Math.floor((Math.atan2(z,x)+PI)/(2*PI)*12),r=Math.floor((.55-y)*9);return (g+r)%2?[1.05,.46,.12]:1.02};
+  G.push([drehteil([[0,.55],[.35,.53],[.65,.44],[.86,.28],[.98,.08],[1,0],[.97,.01],[.84,.26],[.63,.41],[.34,.5],[0,.52]],Math.max(12,q*2)),bahn]);
+  for(let i=0;i<12;i++){const a=i*PI/6;stab([Math.cos(a)*.99,.01,Math.sin(a)*.99],[0,-2,0],.008,.92)}
+  return G}
  if(form==='apollo_lm'||form==='apollo_lm_ein'){const ein=form==='apollo_lm_ein';   // Version 85: apollo_lm_ein = Landebeine eingeklappt (Start bis Abtrennen)
    // aufrecht gebaut (Beine unten), wird für den gekoppelten Flug umgedreht: Abstiegsstufe in Goldfolie, vier Beine mit Tellern, kantige Aufstiegsstufe
   G.push([new T.CylinderGeometry(2.1,2.1,1.7,8,1).rotateY(PI/8).translate(0,.85,0),knitter]);
@@ -368,12 +380,12 @@ function symbolGeo(form,grob){const q=grob?6:12;let L;
    const band=new T.TorusGeometry(1,.07,6,grob?24:44);band.rotateX(Math.PI/2);band.scale(.95,2.4,1.12);band.translate(0,0,-1.62);
    const oben=new T.TorusGeometry(1.15,.06,6,grob?12:24,Math.PI);oben.rotateY(Math.PI/2);oben.scale(1,.55,.98);oben.translate(0,.2,-1.62);
    L=[[gh,1],[vis,.12],kam(-.68,.27),kam(.68,.27),kam(-.68,-.27),kam(.68,-.27),[pol,.14],[band,.28],[oben,.28]];break}
-  case'apollo_cm':case'apollo_sm':case'apollo_lm':case'apollo_lm_ein':L=apolloTeile(form,q);break;   // Version 84
+  case'apollo_cm':case'apollo_sm':case'apollo_lm':case'apollo_lm_ein':case'fallschirm':L=apolloTeile(form,q);break;   // Version 84
   default:return null}
  const g0=teile(L);if(/^apollo_lm/.test(form))g0.rotateX(Math.PI);
  if(form==='apollo_lm_ein'){const r=geo('apollo_lm',grob).userData.einpass;g0.translate(-r.m.x,-r.m.y,-r.m.z);g0.scale(r.f,r.f,r.f);g0.computeBoundingSphere();return g0}   /* gleicher Maßstab und Mittelpunkt wie ausgeklappt */   /* Mondfähre im gekoppelten Flug umgedreht (Kopplungstunnel zum Kommandomodul) */
  const g=einpassen(g0,{zettel:1.25,klemmbrett:1.3,vrbrille:1.3,gehry:1.35,wright:1.35,puppe:1.45,pille:1}[form]||1.15);
- if(form==='zettel'||form==='klemmbrett'){g.rotateX(-.15);g.rotateY(-.35)}else if(form==='vrbrille'){g.rotateX(.18);g.rotateY(-.75)}else if(form==='gehry')g.rotateY(-.5);else if(form==='wright')g.rotateY(.6);else if(!/^apollo_/.test(form))g.rotateY(-.2);
+ if(form==='zettel'||form==='klemmbrett'){g.rotateX(-.15);g.rotateY(-.35)}else if(form==='vrbrille'){g.rotateX(.18);g.rotateY(-.75)}else if(form==='gehry')g.rotateY(-.5);else if(form==='wright')g.rotateY(.6);else if(!/^apollo_|^fallschirm$/.test(form))g.rotateY(-.2);
  return g}
 const GEO={};
 // ---------- Version 84: Texturen (Datenfeld „textur“ an Typ oder Objekt: 'erde', 'mond' aus texturen4d.js oder eine Bild-Adresse) ----------
@@ -509,7 +521,7 @@ function laden(daten,opt){
  else N.forEach(n=>{if(n.alt)return;const k=n.nb.find(m=>m.alt);if(k)n.pos.copy(k.pos).add(V.set(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4));else n.pos.set((rnd()-.5)*20,(rnd()-.5)*20,(rnd()-.5)*20)});
  baueMeshes();legende();suFuellen(!!opt.behalten);
  const hatPos=N.some(n=>n.fest);
- axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!PROJ;$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display=Array.isArray(daten.chronik)&&daten.chronik.length?'':'none';if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
+ axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!PROJ;$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display='none';   /* Version 87 (Wunsch des CEO): Chronik nicht mehr anbieten, die Kundenreise reicht (Code bleibt) */if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
  rvVorbereiten(daten);if(N.some(n=>n.o.shapeRev))baueMeshes();   /* Version 85: Form je Schritt gleich zum ersten Schritt */
  let ly=opt.behalten?layout:(daten.layout==='baum'||daten.layout==='kegel'||daten.layout==='klasse'?daten.layout:daten.layout==='achsen'&&AXP.length?'achsen':daten.layout==='plan'&&PROJ?'plan':daten.layout==='plan'||daten.zeitArt?'zeit':hatPos?'fest':'netz');
  if(!opt.behalten&&daten.skyline&&skyFirmen().length)ly='skyline';   // Version 36 (Wunsch des Nutzers): mit Firmen-Kennzahlen immer zuerst die Skyline
@@ -1274,7 +1286,7 @@ function bezListe(n){const RT=(D&&D.relTypes)||{},kn=E.filter(k=>k.a===n||k.b===
  let h='';Object.keys(gr).sort((a,b)=>gr[b].length-gr[a].length).forEach(g=>{const L=gr[g];h+='<div class="bzg">'+esc(g)+' · '+L.length+'</div>'+L.slice(0,100).map(k=>{const o2=k.a===n?k.b:k.a;
   return'<div class="it" data-i="'+o2.i+'">'+(k.a===n?'→':'←')+' '+esc(o2.name)+' <span>'+esc((TY[o2.ty]||{}).label||o2.ty)+'</span></div>'}).join('')+(L.length>100?'<div class="bzg">… und '+(L.length-100)+' weitere</div>':'')});
  return'<details class="bz"'+(prof.auf?' open':'')+'><summary>Beziehungen ('+kn.length+')</summary><div class="bzl">'+h+'</div></details>'}
-const FORMNAME={sphere:'Kugel',box:'Würfel',torus:'Torus',dodecahedron:'Dodekaeder',diamond:'Raute',octagon:'Achteck',triangle:'Dreieck',book:'Buch',folder:'Ordner',bust:'Person',gebaeude:'Firma',zettel:'Zettel',klemmbrett:'Klemmbrett',vrbrille:'VR-Brille',alien:'Alien',figur:'Spielfigur',bueste:'Büste',puppe:'Gliederpuppe',avatar:'Avatar',pille:'Pille',gehry:'Gebäude (Gehry-Stil)',wright:'Gebäude (Wright-Stil)',bar:'Balken',linie:'Linie',muenze:'Goldmünze',saphir:'Saphir',apollo_cm:'Apollo-Kommandomodul',apollo_sm:'Apollo-Servicemodul',apollo_lm:'Apollo-Mondfähre',apollo_lm_ein:'Apollo-Mondfähre (Beine eingeklappt)',globus:'Kugel mit Textur'};
+const FORMNAME={sphere:'Kugel',box:'Würfel',torus:'Torus',dodecahedron:'Dodekaeder',diamond:'Raute',octagon:'Achteck',triangle:'Dreieck',book:'Buch',folder:'Ordner',bust:'Person',gebaeude:'Firma',zettel:'Zettel',klemmbrett:'Klemmbrett',vrbrille:'VR-Brille',alien:'Alien',figur:'Spielfigur',bueste:'Büste',puppe:'Gliederpuppe',avatar:'Avatar',pille:'Pille',gehry:'Gebäude (Gehry-Stil)',wright:'Gebäude (Wright-Stil)',bar:'Balken',linie:'Linie',muenze:'Goldmünze',saphir:'Saphir',apollo_cm:'Apollo-Kommandomodul',apollo_sm:'Apollo-Servicemodul',apollo_lm:'Apollo-Mondfähre',apollo_lm_ein:'Apollo-Mondfähre (Beine eingeklappt)',fallschirm:'Fallschirm',globus:'Kugel mit Textur'};
 const bildAdr=u=>{if(typeof u!=='string')return'';u=u.trim();return u&&(/^(https?:|data:image\/|blob:)/i.test(u)||!/^[a-z][a-z0-9+.-]*:/i.test(u))?u:''};
 function profilAttr(n){const o=n.o,RT=(D&&D.relTypes)||{},meta=o.meta||{};
  const A=[['Name',n.name],['Typ',(TY[n.ty]||{}).label||n.ty],['ID',String(o.id)]];if(o.state)A.push(['Reifegrad',o.state+(n.stufe!=='normal'?' ('+STUFEN[n.stufe].replace(/^[^(]*\(|\)$/g,'')+')':'')]);
@@ -1866,7 +1878,7 @@ $('jl').onclick=()=>$('jf').click();
 $('jf').onchange=e=>{const f=e.target.files[0];if(f)leseDatei(f);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)leseDatei(f)});
-function leseDatei(f){if(DM.on){DM.vorher=null;demoStop()}if(/\.zip$/i.test(f.name)){leseZip(f);return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(istMassnahmenDatei(j)){massnahmenLaden(j);return}if(j&&j.format==='4deep-gebaeude'){j._datei=f.name;gebaeudeLaden([j]);return}   /* Version 63 */eigeneWahl();lauf=null;laden(j.daten&&j.daten.nodes?j.daten:j)}catch(e){meld('Datei ist kein gültiges JSON: '+e.message)}};r.readAsText(f)}
+function leseDatei(f){if(DM.on){DM.vorher=false;demoStop()}if(/\.zip$/i.test(f.name)){leseZip(f);return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(istMassnahmenDatei(j)){massnahmenLaden(j);return}if(j&&j.format==='4deep-gebaeude'){j._datei=f.name;gebaeudeLaden([j]);return}   /* Version 63 */eigeneWahl();lauf=null;laden(j.daten&&j.daten.nodes?j.daten:j);arbeitMerken()}catch(e){meld('Datei ist kein gültiges JSON: '+e.message)}};r.readAsText(f)}
 $('ds').onchange=e=>waehleRaum(e.target.value);
 $('ubtn').onclick=()=>{if(U)uBeenden();else uStart(0)};$('wks').onchange=e=>wkWahl(e.target.value);$('fbs').onchange=e=>fbSetzen(e.target.value);
 $('rvr').oninput=e=>{rvStop();rvSetzen(RV.ids[+e.target.value])};$('msb').onclick=()=>msUmschalten();
@@ -1908,9 +1920,9 @@ async function leseZip(f){
   if(busse.length){let zuord=null;
    if(ordner.length>1){const fn=id=>{const o=busse.find(b=>b&&String(b.id)===id),d=o&&o.data||{};return o?String(d.cTitle||o.name||'').trim():''};   // Ordner heißt nach der Firma (bus.sct.public.tCO.202_<Zeitstempel>) → Firmenname
     const kurz=ordner.map(x=>{const l=x.split('/').filter(Boolean).pop()||'(Wurzel)',m=/^(bus\.[^_]+)_\d+$/.exec(l);return m&&fn(m[1])||l});zuord={};Object.keys(bId).forEach(k=>zuord[k]=bId[k].ord.map(x=>kurz[ordner.indexOf(x)]).join(', '))}
-   CRM_ROH={b:busse,r:rels,zuord};const d=crmZuDaten(busse,rels,{einzeln:$('bae').checked,zuord,domain:$('crmdom').value});if(zuord)d.titel='CRM · '+ordner.length+' Export-Ordner';if(GEB.length)gebaeudeZuNodes(d.nodes,GEB.filter(gebaeudePruefen),d.skyline&&d.skyline.typ);eigeneWahl();lauf=null;laden(d);
+   CRM_ROH={b:busse,r:rels,zuord};const d=crmZuDaten(busse,rels,{einzeln:$('bae').checked,zuord,domain:$('crmdom').value});if(zuord)d.titel='CRM · '+ordner.length+' Export-Ordner';if(GEB.length)gebaeudeZuNodes(d.nodes,GEB.filter(gebaeudePruefen),d.skyline&&d.skyline.typ);eigeneWahl();lauf=null;laden(d);arbeitMerken();
    return}
-  if(json4d){const d4=json4d.daten&&json4d.daten.nodes?json4d.daten:json4d;if(GEB.length&&Array.isArray(d4.nodes))gebaeudeZuNodes(d4.nodes,GEB.filter(gebaeudePruefen),d4.skyline&&d4.skyline.typ);eigeneWahl();lauf=null;laden(d4);return}
+  if(json4d){const d4=json4d.daten&&json4d.daten.nodes?json4d.daten:json4d;if(GEB.length&&Array.isArray(d4.nodes))gebaeudeZuNodes(d4.nodes,GEB.filter(gebaeudePruefen),d4.skyline&&d4.skyline.typ);eigeneWahl();lauf=null;laden(d4);arbeitMerken();return}
   meld('Im ZIP wurden weder CRM-Daten (Ordner busses/ und rels/) noch ein 4Deep-JSON gefunden.')
  }catch(err){meld('ZIP konnte nicht gelesen werden: '+err.message)}}
 
@@ -2350,17 +2362,25 @@ function apollo13Plm(){const P=['P1','P2','P3','P4','P5','P6'],ab=i=>P.slice(i-1
    loest:{label:'löst',color:'#9b6bd8',directed:true},sperrt:{label:'sperrt',color:'#ff3b30',directed:true},verweist:{label:'verweist auf',color:'#ff9f0a',directed:true}},
   revisionen:[{id:'P1',titel:'1965: Änderung'},{id:'P2',titel:'1965: Prüfung der Änderung (2026 gedacht)'},{id:'P3',titel:'Oktober 1968: Sturz'},{id:'P4',titel:'März 1970: Countdown-Test'},{id:'P5',titel:'März 1970: Sonderverfahren'},{id:'P6',titel:'Entscheidung (2026 gedacht)'}],
   revStart:'P1',revisionenTitel:'Stand',revKanten:false,hinweisText:'Gedankenexperiment: Objekte und Ereignisse 1965–1970 belegt (Bericht des Apollo 13 Review Board), rote Achtecke, Aufgabe und Entscheidung = Plattform 2026 (fiktiv)'}}
-function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Math.round(x*100)/100,P=(x,y,z)=>[r2(x),r2(y),r2(z)],rv=(a,b)=>R.slice(a-1,b);
+function apollo13Daten(){const R=[...Array(16)].map((_,i)=>String(i+1)),r2=x=>Math.round(x*100)/100,P=(x,y,z)=>[r2(x),r2(y),r2(z)],rv=(a,b)=>R.slice(a-1,b);
  const DM=210;   /* Version 86: Abstand Erde–Mond 30 Erdradien (Erde Radius 7), halb so weit wie in Wirklichkeit (60,3 Erdradien); vorher 100 */
  const hin=u=>P(8+(DM-14)*u,5*Math.sin(Math.PI*u),14*Math.cos(Math.PI*u)),rueck=u=>P(DM-6-(DM-14)*u,-5*Math.sin(Math.PI*u),14*Math.cos(Math.PI*u)),
   mond=g=>{const a=g*Math.PI/180;return P(DM+10.8*Math.cos(a),0,10.8*Math.sin(a))};
  // Lage des Raumschiffs je Schritt (Kommandomodul); 13/14 = Abtrennen Servicemodul/Aquarius, 15 = Wasserung
- const A={1:[5,11.5,7],2:hin(.04),3:hin(.3),4:hin(.8),5:hin(.8),6:hin(.83),7:hin(.86),8:hin(.9),9:mond(0),10:mond(70),11:rueck(.2),12:rueck(.55),13:rueck(.93),14:rueck(.97),15:[5.5,-2,-8.5]};
+ /* Version 87: Wiedereintritt (Schritt 15) und Wasserung am Fallschirm (Schritt 16) über der echten Stelle (21,6° S, 165,4° W, Südpazifik bei Samoa); die Erde dreht sich dafür
+   um ihre Achse, bis dort früher Morgen ist (Sonne gut 15° hoch, Wasserung um 7 Uhr Ortszeit) */
+ const EP=23.44*Math.PI/180,AX=new T.Vector3(Math.sin(EP),Math.cos(EP),0),SO=new T.Vector3(.75,.32,.58).normalize(),la=-21.63*Math.PI/180,lo=-165.37*Math.PI/180;
+ const v0=new T.Vector3(Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)).applyAxisAngle(new T.Vector3(0,1,0),-40*Math.PI/180).applyAxisAngle(new T.Vector3(0,0,1),-EP);
+ let th=0,best=9;for(let g=0;g<360;g+=.5){const t=g*Math.PI/180,a=v0.clone().applyAxisAngle(AX,t).dot(SO),b=v0.clone().applyAxisAngle(AX,t+.01).dot(SO);if(b>a&&Math.abs(a-.27)<best){best=Math.abs(a-.27);th=t}}
+ const UP=v0.clone().applyAxisAngle(AX,th),OST=new T.Vector3().crossVectors(AX,UP).normalize(),deg=e=>[e.x,e.y,e.z].map(v=>Math.round(v*1800/Math.PI)/10);
+ const ERDE_ROT=deg(new T.Euler().setFromQuaternion(new T.Quaternion().setFromAxisAngle(AX,th))),P16=UP.clone().multiplyScalar(8.1),P15=UP.clone().addScaledVector(OST,-.42).normalize().multiplyScalar(10.4),VW=P16.clone().sub(P15).normalize();
+ const CM_ROT15=deg(new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,-1,0),VW))),CM_ROT16=deg(new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),UP)));
+ const A={1:[5,11.5,7],2:hin(.04),3:hin(.3),4:hin(.8),5:hin(.8),6:hin(.83),7:hin(.86),8:hin(.9),9:mond(0),10:mond(70),11:rueck(.2),12:rueck(.55),13:rueck(.93),14:rueck(.97),15:P(P15.x,P15.y,P15.z),16:P(P16.x,P16.y,P16.z)};
  const nodes=[],edges=[],add=(id,type,name,meta,o)=>{nodes.push(Object.assign({id,type,name,meta},o||{}))},
-  lage=(f,von,bis)=>{const pr={};R.forEach(r=>{const i=+r,a=A[r],d=f(i);if(d)pr[r]=P(a[0]+d[0],a[1]+d[1],a[2]+d[2])});const revs=rv(von||1,bis||15);return{pos:pr['1']||pr[revs[0]],posRev:pr,revs}},
+  lage=(f,von,bis)=>{const pr={};R.forEach(r=>{const i=+r,a=A[r],d=f(i);if(d)pr[r]=P(a[0]+d[0],a[1]+d[1],a[2]+d[2])});const revs=rv(von||1,bis||16);return{pos:pr['1']||pr[revs[0]],posRev:pr,revs}},
   kante=(from,to,type,revs)=>edges.push(Object.assign({from,to,type},revs?{revs}:{})),imLM=i=>i>=7&&i<=12;
  // Erde, Mond, Bahn
- add('erde','erde','Erde',{Durchmesser:'12 742 km (Erde und Mond im richtigen Größenverhältnis, Abstand halbiert; Knopf „Maßstabsgetreu“ zeigt den echten Abstand)',Start:'Kennedy Space Center, Florida','Wasserung':'Südpazifik bei Samoa',Bildquelle:'NASA Visible Earth: Blue Marble Next Generation und City Lights (Lichter von heute), gemeinfrei'},{pos:[0,0,0],size:14});
+ add('erde','erde','Erde',{Durchmesser:'12 742 km (Erde und Mond im richtigen Größenverhältnis, Abstand halbiert; Knopf „Maßstabsgetreu“ zeigt den echten Abstand)',Start:'Kennedy Space Center, Florida','Wasserung':'Südpazifik bei Samoa',Bildquelle:'NASA Visible Earth: Blue Marble Next Generation und City Lights (Lichter von heute), gemeinfrei'},{pos:[0,0,0],size:14,rotRev:{'1':[0,0,0],'15':ERDE_ROT}});
  add('mond','mond','Mond',{Durchmesser:'3 474 km',Abstand:'im Mittel rund 384 000 km, gut 60 Erdradien (hier halbiert: 30 Erdradien; Knopf „Maßstabsgetreu“)',Bildquelle:'NASA Scientific Visualization Studio, CGI Moon Kit (LRO/LROC), gemeinfrei'},{pos:[DM,0,0],size:4});
  add('framauro','ort','Fra Mauro (Landeziel)',{Lage:'Hochland auf der Vorderseite des Mondes','Warum':'Gestein aus der Entstehung des Mare Imbrium sollte untersucht werden',Ergebnis:'nicht erreicht; Apollo 14 landete dort im Februar 1971'},{pos:[DM-1.95,-.13,-.62],size:.7});
  const B=[];for(let i=0;i<=10;i++){add('h'+i,'bahn','Hinweg '+(i+1),{Bahn:'Hinweg zum Mond'},{pos:hin(i/10),size:.55});B.push('h'+i)}
@@ -2369,7 +2389,7 @@ function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Ma
  kante('erde','h0','hin');for(let i=1;i<B.length;i++)kante(B[i-1],B[i],B[i][0]==='h'?'hin':B[i][0]==='m'||B[i-1][0]==='m'?'mond':'rueck');kante('r10','erde','rueck');
  // Raumschiff
  const smD=i=>i<=12?[-.25,-2.04,0]:[-3.5,-5,1.5],lmD=i=>i<=2?[0,-5,0]:i<=13?[0,1.81,0]:[2,6.5,-1];   /* Version 84: Abstände passend zu den maßstäblichen Modellen (0,38 Einheiten je Meter) */
- add('cm','cm','Kommandomodul „Odyssey“',{Aufgabe:'Wohnraum und Steuerzentrale, einziges Teil mit Hitzeschild für die Rückkehr',Besatzung:'drei Plätze',Strom:'nach dem Unfall nur noch drei Batterien für den Wiedereintritt',Schicksal:'wassert am 17. April 1970 im Pazifik'},lage(i=>[0,0,0]));
+ add('cm','cm','Kommandomodul „Odyssey“',{Aufgabe:'Wohnraum und Steuerzentrale, einziges Teil mit Hitzeschild für die Rückkehr',Besatzung:'drei Plätze',Strom:'nach dem Unfall nur noch drei Batterien für den Wiedereintritt',Schicksal:'wassert am 17. April 1970 im Pazifik'},Object.assign(lage(i=>[0,0,0]),{rotRev:{'1':[0,0,0],'15':CM_ROT15,'16':CM_ROT16}}));
  add('sm','sm','Servicemodul',{Inhalt:'Haupttriebwerk, zwei Sauerstofftanks, zwei Wasserstofftanks, drei Brennstoffzellen',Aufgabe:'liefert Strom, Sauerstoff und Wasser für Odyssey',Schaden:'Explosion von Tank 2 sprengt die Verkleidung von Sektor 4 ab',Schicksal:'am 17. April abgetrennt, verglüht in der Atmosphäre'},lage(smD,1,13));
  add('lm','lm','Mondfähre „Aquarius“',{Aufgabe:'Landung auf dem Mond für zwei Astronauten',Ausgelegt:'für zwei Personen und knapp zwei Tage',Tatsächlich:'Rettungsboot für drei Personen, rund vier Tage',Schicksal:'am 17. April abgetrennt, verglüht in der Atmosphäre'},Object.assign(lage(lmD,1,14),{rotRev:{'1':[180,0,0],'2':[180,0,0],'3':[0,0,0]},shapeRev:{'1':'apollo_lm_ein','14':'apollo_lm'}}));   /* Version 84: beim Start aufrecht im Adapter unter dem Servicemodul, ab dem Umkoppeln (Schritt 3) mit dem Tunnel zum Kommandomodul; V85: Beine bis zum Abtrennen eingeklappt */
  add('tank1','tank','Sauerstofftank 1',{Inhalt:'flüssiger Sauerstoff (für Atemluft und Brennstoffzellen)',Schicksal:'verliert nach der Explosion von Tank 2 innerhalb von etwa zwei Stunden den Sauerstoff'},lage(i=>[smD(i)[0]+.55,smD(i)[1],smD(i)[2]+1.1],1,6));
@@ -2381,27 +2401,39 @@ function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Ma
   Object.assign(lage(i=>i===3?[0,-7.5,-1]:i<=8?[6,1.5,-3]:i>=9?[DM-2.05-A[i][0],.75-A[i][1],-.5-A[i][2]]:null,3,15),{size:1}));
  const crew=[['lovell','Jim Lovell',{Rolle:'Kommandant',Erfahrung:'vierter Raumflug (Gemini 7, Gemini 12, Apollo 8)'}],['swigert','Jack Swigert',{Rolle:'Pilot des Kommandomoduls',Hinweis:'ersetzt wenige Tage vor dem Start Ken Mattingly (Ersatzmannschaft)'}],
   ['haise','Fred Haise',{Rolle:'Pilot der Mondfähre',Hinweis:'bekommt auf dem Rückflug eine Harnwegsinfektion mit Fieber'}]];
- crew.forEach(([id,nm,m],k)=>{add(id,'astronaut',nm,Object.assign({Mission:'Apollo 13'},m),Object.assign(lage(i=>{const b=imLM(i)?lmD(i):[0,0,0];return[b[0]+(k-1)*.75,b[1]+.4+(k===1?.2:0),b[2]+1.3]}),{color:['#f08a4b','#38c6d9','#e86bb0'][k]}));
+ /* Version 87 (Wunsch des Nutzers): Mannschaft klein und im Inneren (Kabine von Odyssey bzw. Aquarius), nur vor dem Start (Schritt 1) außen; Namen mit N */
+ crew.forEach(([id,nm,m],k)=>{add(id,'astronaut',nm,Object.assign({Mission:'Apollo 13'},m),Object.assign(lage(i=>{if(i===1)return[(k-1)*.75,.6+(k===1?.2:0),1.3];if(imLM(i)){const b=lmD(i);return[b[0]+(k-1)*.28,b[1]-.66,b[2]-.17]}return[(k-1)*.28,-.15,0]}),{size:.3,color:['#f08a4b','#38c6d9','#e86bb0'][k]}));
   kante(id,'cm','anBord',R.filter(r=>!imLM(+r)));kante(id,'lm','anBord',R.filter(r=>imLM(+r)))});
- add('filterCM','filter','CO₂-Patronen der Odyssey (eckig)',{Inhalt:'Lithiumhydroxid, bindet Kohlendioxid aus der Atemluft',Problem:'eckig, passen nicht in die runde Halterung der Aquarius'},lage(i=>[-1.3,0,0]));
- add('filterLM','filter2','CO₂-Patronen der Aquarius (rund)',{Inhalt:'Lithiumhydroxid',Problem:'für zwei Personen und zwei Tage berechnet, mit drei Personen bald verbraucht'},lage(i=>{const b=lmD(i);return[b[0]+1.3,b[1],b[2]]},1,14));
+ add('filterCM','filter','CO₂-Patronen der Odyssey (eckig)',{Inhalt:'Lithiumhydroxid, bindet Kohlendioxid aus der Atemluft',Problem:'eckig, passen nicht in die runde Halterung der Aquarius'},lage(i=>i>=10&&i<=12?[-1.3,0,0]:[0,.1,0]));   /* Version 87: im Inneren, außen (schematisch) nur in den Schritten 10–12 (Kohlendioxid) */
+ add('filterLM','filter2','CO₂-Patronen der Aquarius (rund)',{Inhalt:'Lithiumhydroxid',Problem:'für zwei Personen und zwei Tage berechnet, mit drei Personen bald verbraucht'},lage(i=>{const b=lmD(i);return i>=10&&i<=12?[b[0]+1.3,b[1],b[2]]:[b[0],b[1]-.6,b[2]-.1]},1,14));
  add('adapter','adapter','Adapter „Briefkasten“',{Bauteile:'Plastiktüten, Pappe, Schläuche der Raumanzüge, Klebeband',Entwurf:'Ingenieure in Houston, per Funk Schritt für Schritt durchgegeben',Wirkung:'die eckigen Patronen der Odyssey reinigen die Luft in der Aquarius'},lage(i=>{const b=lmD(i);return[b[0]+1.3,b[1]-.9,b[2]+.7]},11,12));
  kante('sm','cm','versorgt',rv(1,5));kante('lm','cm','versorgt',rv(7,14));kante('cm','lm','angedockt',rv(3,14));kante('saturn','cm','traegt',rv(1,2));
  kante('tank1','sm','teil',rv(1,6));kante('tank2','sm','teil',rv(1,5));[1,2,3].forEach(k=>kante('bz'+k,'sm','teil',rv(1,5)));
  kante('filterCM','cm','teil');kante('filterLM','lm','teil');kante('filterCM','adapter','passt',rv(11,12));kante('adapter','lm','passt',rv(11,12));kante('framauro','mond','liegt');
+ // Version 87: drei Hauptfallschirme (orange-weiß, Ringsegel), am Kommandomodul; gegenüber der Kapsel verkleinert (echt gut 25 m Durchmesser)
+ {const apex=P16.clone().addScaledVector(UP,.56),q0=new T.Vector3(0,1,0);[0,1,2].forEach(k=>{const a=k*2*Math.PI/3,quer=OST.clone().applyAxisAngle(UP,a),ax=UP.clone().multiplyScalar(Math.cos(.62)).addScaledVector(quer,Math.sin(.62)).normalize(),c=apex.clone().addScaledVector(ax,2.3);
+  add('schirm'+(k+1),'schirm','Hauptfallschirm '+(k+1),{Art:'Ringsegel-Fallschirm, orange-weiß',Durchmesser:'25,4 m (hier verkleinert)',Öffnung:'in gut 3 km Höhe, nach zwei Bremsschirmen in rund 7 km Höhe',Wirkung:'bremst Odyssey auf etwa 35 km/h'},
+   {pos:P(c.x,c.y,c.z),revs:['16'],rot:deg(new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(q0,ax)))});kante('schirm'+(k+1),'cm','traegt',['16'])})}
  // Mission Control Houston
  add('houston','mcc','Mission Control, Houston',{Ort:'Manned Spacecraft Center (heute Johnson Space Center), Houston, Texas',Arbeitsweise:'vier Schichten unter je einem Flugdirektor, rund um die Uhr',Funk:'Verbindung über die großen Antennen in Goldstone, Madrid und Canberra'},{pos:[-4,8,4],size:1.6});
  [['kranz','Gene Kranz','Flugdirektor (Team „White“), im Dienst bei der Explosion',[-1.8,1.5,.6]],['lunney','Glynn Lunney','Flugdirektor (Team „Black“), Schicht nach der Explosion',[-.6,1.9,.6]],
   ['griffin','Gerry Griffin','Flugdirektor (Team „Gold“)',[.6,1.9,.6]],['windler','Milt Windler','Flugdirektor (Team „Maroon“)',[1.8,1.5,.6]],
   ['lousma','Jack Lousma','CAPCOM (Sprecher zur Mannschaft) bei der Explosion',[-1.2,.3,1.6]],['mattingly','Ken Mattingly','vorgesehener Pilot des Kommandomoduls; hilft in Houston, die Abläufe zum Wiederhochfahren der Odyssey zu entwickeln',[1.2,.3,1.6]]
  ].forEach(([id,nm,rolle,d])=>{add(id,'mensch',nm,{Rolle:rolle},{pos:P(-4+d[0],8+d[1],4+d[2]),size:.55});kante(id,'houston','arbeitet')});
- kante('houston','cm','funk',R.filter(r=>!imLM(+r)&&r!=='9'));kante('houston','lm','funk',R.filter(r=>imLM(+r)&&r!=='9'));
+ kante('houston','cm','funk',R.filter(r=>!imLM(+r)&&r!=='9'&&r!=='15'));kante('houston','lm','funk',R.filter(r=>imLM(+r)&&r!=='9'));
  // Färbung: Energie nach der Explosion (Stationen 6 und 7)
  const fw={cm:.35,sm:0,tank1:0,tank2:0,bz1:0,bz2:0,bz3:0,lm:1,filterLM:.6,filterCM:.8};nodes.forEach(n=>{if(fw[n.id]!=null)n.werte={energie:fw[n.id]}});
  // Punktwolke: Explosion von Tank 2 (Schritt 4), gedämpft
  const z0=nodes.find(n=>n.id==='tank2').posRev['4'],pk=[];let s0=1313;const rn=()=>{s0=(Math.imul(s0,1664525)+1013904223)>>>0;return s0/4294967296};
  for(let i=0;i<700;i++){const u=rn()*2-1,ph=rn()*6.283,q=Math.sqrt(1-u*u),r=Math.pow(rn(),.6)*6.5;let x=q*Math.cos(ph),y=u,z=q*Math.sin(ph);z=Math.abs(z)*1.8+.2;const L=Math.hypot(x,y,z);pk.push(r2(z0[0]+x/L*r),r2(z0[1]+y/L*r),r2(z0[2]+z/L*r),r2(1-r/6.5))}
- const wolken=[{name:'Explosion von Tank 2',rev:'4',punkte:pk,min:0,max:1,farben:['#8a94a6','#ffb070','#fff3df'],groesse:.3,alpha:.5,zittern:.03,flackern:.2,ausdehnen:{zentrum:z0,von:.05,bis:1,dauer:2.5},text:'Gas und Trümmer aus Tank 2 und der abgesprengten Verkleidung (vereinfacht, gedämpft)'}];
+ // Version 87: glühendes Gas vor dem Hitzeschild und Schweif beim Wiedereintritt (Schritt 15)
+ const HS=P15.clone().addScaledVector(VW,.72),Q1=new T.Vector3().crossVectors(VW,UP).normalize(),Q2=new T.Vector3().crossVectors(VW,Q1).normalize(),pl=[];s0=1970;
+ for(let i=0;i<900;i++){const ph=rn()*6.283,ct=Math.cos(ph),st=Math.sin(ph);let p,w;
+  if(i<520){const r=Math.sqrt(rn())*1.05,vor=.32-.5*r*r+(rn()-.5)*.08;p=HS.clone().addScaledVector(VW,vor).addScaledVector(Q1,ct*r).addScaledVector(Q2,st*r);w=1-r*.55}
+  else{const t=Math.pow(rn(),.7)*5,r=(1.05+t*.25)*Math.sqrt(rn());p=HS.clone().addScaledVector(VW,-t-.2).addScaledVector(Q1,ct*r).addScaledVector(Q2,st*r);w=.75-t*.13}
+  pl.push(r2(p.x),r2(p.y),r2(p.z),r2(Math.max(0,w)))}
+ const wolken=[{name:'Explosion von Tank 2',rev:'4',punkte:pk,min:0,max:1,farben:['#8a94a6','#ffb070','#fff3df'],groesse:.3,alpha:.5,zittern:.03,flackern:.2,ausdehnen:{zentrum:z0,von:.05,bis:1,dauer:2.5},text:'Gas und Trümmer aus Tank 2 und der abgesprengten Verkleidung (vereinfacht, gedämpft)'},
+  {name:'Wiedereintritt: glühendes Gas',rev:'15',punkte:pl,min:0,max:1,farben:['#b3261e','#ff7a1a','#fff1d0'],groesse:.26,alpha:.75,zittern:.035,flackern:.45,text:'Luft vor dem Hitzeschild wird zusammengepresst und glüht (Plasma), dahinter ein Schweif (vereinfacht)'}];
  const S=[
   {titel:'Die Mannschaft',rev:['1'],ziel:['lovell','swigert','haise','mattingly'],namen:true,
    text:'Apollo 13 soll die dritte bemannte Mondlandung werden, Ziel ist das Hochland Fra Mauro. Kommandant ist Jim Lovell, Pilot der Mondfähre ist Fred Haise. Pilot des Kommandomoduls sollte Ken Mattingly sein. Doch Charlie Duke aus der Ersatzmannschaft steckt sich bei einem Kind mit Röteln an, und Mattingly ist als Einziger nicht immun. Wenige Tage vor dem Start ersetzt ihn sein Ersatzmann Jack Swigert. Mattingly erkrankt nie.',
@@ -2492,13 +2524,17 @@ function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Ma
    text:'Am Morgen des 17. April wird das Servicemodul abgetrennt. Als es vorbeitreibt, sehen und fotografieren die Astronauten den Schaden: Eine ganze Seitenwand fehlt. Dann wird Odyssey nach fast vier Tagen in der Kälte wieder hochgefahren; ihre Batterien wurden zuvor mit Strom aus der Aquarius nachgeladen. Gut eine Stunde vor dem Eintauchen in die Atmosphäre lösen sie auch die Aquarius. Aus Houston kommt: „Farewell, Aquarius, and we thank you.“',
    frage:'Warum behalten die Astronauten die Aquarius bis kurz vor dem Ende?',
    antwort:'Solange Odyssey ausgeschaltet ist, liefert die Aquarius Luft, Strom und Steuerung. Nur das Kommandomodul hat einen Hitzeschild, die Mondfähre würde in der Atmosphäre verglühen. Darum wird sie erst abgeworfen, wenn Odyssey wieder voll arbeitet.'},
-  {titel:'Funkstille, Wasserung, Untersuchung',rev:['15'],ziel:['cm','lovell','swigert','haise'],
-   text:'Beim Wiedereintritt umgibt glühendes Gas die Odyssey, der Funk bricht ab, wie bei jedem Apollo-Flug. Diesmal dauert die Stille etwa anderthalb Minuten länger als erwartet. Dann meldet sich Swigert. Am 17. April 1970 um 12:08 Uhr Houston-Zeit, 142 Stunden 55 Minuten nach dem Start, wassert Odyssey im Südpazifik bei Samoa; die Mannschaft kommt auf die USS Iwo Jima. Der Untersuchungsausschuss empfahl Änderungen, unter anderem einen dritten Sauerstofftank und eine zusätzliche Batterie im Servicemodul. Apollo 14 landete im Februar 1971 in Fra Mauro.',
+  {titel:'Wiedereintritt: Hitze und Funkstille',rev:['15'],ziel:['cm'],wolke:'Wiedereintritt: glühendes Gas',
+   text:'Am 17. April um 11:53 Uhr Houston-Zeit taucht Odyssey mit rund 11 Kilometern pro Sekunde, fast 40 000 km/h, in die Lufthülle ein, den Hitzeschild voraus. Die Luft davor wird so stark zusammengepresst, dass sie glüht; der Hitzeschild wird außen rund 2 700 °C heiß und verdampft Schicht um Schicht, so bleibt es innen kühl. Das glühende Gas verschluckt die Funkwellen: Funkstille, wie bei jedem Apollo-Flug. Diesmal dauert die Stille etwa anderthalb Minuten länger als erwartet. In Houston fragen sich alle, ob der Hitzeschild bei der Explosion beschädigt wurde. Dann meldet sich Swigert.',
+   frage:'Warum bricht beim Wiedereintritt der Funk ab?',
+   antwort:'Das glühende Gas um die Kapsel ist ein Plasma aus elektrisch geladenen Teilchen. Es schluckt die Funkwellen und wirft sie zurück. Erst wenn die Kapsel langsamer und das Gas kühler wird, kommen die Signale wieder durch. Warum es bei Apollo 13 länger dauerte, ist nicht sicher geklärt; vermutet wird eine etwas flachere Bahn durch die Lufthülle.'},
+  {titel:'Fallschirme, Wasserung, Untersuchung',rev:['16'],ziel:['cm','schirm1','schirm2','schirm3'],
+   text:'In rund 7 km Höhe öffnen sich zwei Bremsschirme, in gut 3 km Höhe die drei orange-weißen Hauptschirme mit je gut 25 m Durchmesser. Sie bremsen Odyssey auf etwa 35 km/h. Am 17. April 1970 um 12:08 Uhr Houston-Zeit, 142 Stunden 55 Minuten nach dem Start, wassert Odyssey im Südpazifik bei Samoa, nur rund 6 km vom Bergungsschiff USS Iwo Jima entfernt; dort ist es früher Morgen. Ein Hubschrauber bringt die Mannschaft an Bord. Der Untersuchungsausschuss empfahl Änderungen, unter anderem einen dritten Sauerstofftank und eine zusätzliche Batterie im Servicemodul. Apollo 14 landete im Februar 1971 in Fra Mauro.',
    frage:'Apollo 13 gilt als „erfolgreicher Fehlschlag“. Was ist damit gemeint?',
    antwort:'Das Ziel, die Mondlandung, wurde verfehlt. Aber Mannschaft und Bodenteams haben unter großem Druck improvisiert und alle drei Männer lebend zurückgebracht. Der Ausschuss fand die Ursache, und die folgenden Flüge wurden sicherer.'}];
  S.forEach(st=>{if(st.wolke===undefined)st.wolke='';if(st.faerbung===undefined)st.faerbung=''});
  const RT=['vor dem Start · 6.–11. April 1970','0:00 · 11. April, 13:13 Uhr','ca. 3:00 · 11. April','55:55 · 13. April, 21:08 Uhr','ca. 56 · 13. April','ca. 56–58 · 13. April','ca. 58 · 13./14. April','61:30 · 14. April','ca. 77 · 14. April, abends',
-  '79:28 · 14. April','ca. 80–100 · 15. April','ca. 105 · 15./16. April','ca. 138 · 17. April, morgens','ca. 141:30 · 17. April','142:55 · 17. April, 12:08 Uhr'];
+  '79:28 · 14. April','ca. 80–100 · 15. April','ca. 105 · 15./16. April','ca. 138 · 17. April, morgens','ca. 141:30 · 17. April','142:41 · 17. April, 11:53 Uhr','142:55 · 17. April, 12:08 Uhr'];
  return{titel:'Apollo 13, 11.–17. April 1970',layout:'fest',spacing:3,maxObjects:nodes.length,hintergrund:'sterne',nodes,edges,wolken,
   massstab:{knopf:'Maßstabsgetreu',achse:'x',ab:7,faktor:(422.1-7)/(DM-7),text:'Echter Abstand Erde–Mond: 60 Erdradien (384 400 km). Sonst halbiert. Erde und Mond im richtigen Größenverhältnis, Raumschiff und Bahn stark vergrößert.'},
   sonne:[.75,.32,.58],
@@ -2506,7 +2542,7 @@ function apollo13Daten(){const R=[...Array(15)].map((_,i)=>String(i+1)),r2=x=>Ma
    cm:{label:'Kommandomodul',color:'#d9dde3',size:1.65,shape:'apollo_cm'},sm:{label:'Servicemodul',color:'#b4bcc6',size:2.85,shape:'apollo_sm'},lm:{label:'Mondfähre',color:'#d8d3c6',size:3.52,shape:'apollo_lm'},
    tank:{label:'Sauerstofftank',color:'#5fb3e6',size:.5,shape:'pille'},bz:{label:'Brennstoffzelle',color:'#56c28a',size:.45,shape:'box'},rakete:{label:'Rakete',color:'#f2f2f2',size:2.2,shape:'bar'},
    astronaut:{label:'Astronaut',color:'#f08a4b',size:.55,shape:'bust'},filter:{label:'CO₂-Patronen (eckig)',color:'#c0c6d0',size:.45,shape:'box'},filter2:{label:'CO₂-Patronen (rund)',color:'#c0c6d0',size:.45,shape:'torus'},
-   adapter:{label:'Bastel-Adapter',color:'#e05d5d',size:.5,shape:'diamond'},mcc:{label:'Mission Control',color:'#9b6bd8',size:1.6,shape:'gebaeude'},mensch:{label:'Team in Houston',color:'#b79be6',size:.55,shape:'bust'}},
+   adapter:{label:'Bastel-Adapter',color:'#e05d5d',size:.5,shape:'diamond'},schirm:{label:'Fallschirm',color:'#f3efe6',size:4.2,shape:'fallschirm'},mcc:{label:'Mission Control',color:'#9b6bd8',size:1.6,shape:'gebaeude'},mensch:{label:'Team in Houston',color:'#b79be6',size:.55,shape:'bust'}},
   relTypes:{hin:{label:'Hinweg',color:'#6f8fd0',directed:true},mond:{label:'um den Mond',color:'#c9c4b6',directed:true},rueck:{label:'Rückweg',color:'#7fd18a',directed:true},versorgt:{label:'versorgt (Strom, Sauerstoff)',color:'#56c28a',directed:true},
    angedockt:{label:'angedockt',color:'#e0b84c'},anBord:{label:'an Bord',color:'#f08a4b'},teil:{label:'Teil von',color:'#8a94a6'},traegt:{label:'trägt',color:'#d0d0d0'},passt:{label:'passt über',color:'#e05d5d'},
    liegt:{label:'liegt auf',color:'#ffd166'},funk:{label:'Funkverbindung',color:'#9b6bd8'},arbeitet:{label:'arbeitet in',color:'#b79be6'}},
@@ -2679,7 +2715,7 @@ const DEMO_PV={titel:'Demo: Photovoltaik (fiktiv)',tempo:1.25,stationen:[
   {art:'zeitAlle'}]},
  {id:'schluss',titel:'Schluss',schritte:[
   {art:'layout',layout:'baum',ms:1},{art:'heim',dauer:4,dreh:.8,ms:6000,text:'<b>Photovoltaik im Datenraum</b>: Klasse, Anlage, Kennwerte, Nachweise und Zeit<br><span class="m">Dieselbe Darstellung wie für den Satelliten – nur andere Daten</span>'}]}]};
-function waehleRaum(v){USEITE.von=null;if(DM.on){DM.vorher=null;demoStop()}eigeneWahl();lauf=null;
+function waehleRaum(v){USEITE.von=null;if(DM.on){DM.vorher=false;demoStop()}eigeneWahl();lauf=null;
  if(v==='demo')laden(demoDaten());
  else if(v==='eauto')laden(elektroautoDaten());   // Version 55: Elektroauto wie in 3Deep, mit Zeitverlauf
  else if(v==='kauf')laden(kaufDaten());   // Version 56: kaufmännischer Datenraum wie in 3Deep
@@ -2725,7 +2761,7 @@ function msUmschalten(an){if(!MS.d)return;MS.an=an==null?!MS.an:!!an;msAnwenden(
 // Version 84: Drehung je Objekt (rot = [x,y,z] in Grad) und je Schritt (rotRev wie posRev); gleitet beim Schrittwechsel
 function revRot(o,r){const P=o.rotRev;if(!P||r==null||!RV.ids.length)return o.rot;if(P[r])return P[r];const i=RV.ids.indexOf(r);
  for(let j=i-1;j>=0;j--)if(P[RV.ids[j]])return P[RV.ids[j]];for(let j=i+1;j<RV.ids.length;j++)if(P[RV.ids[j]])return P[RV.ids[j]];return o.rot}
-const EU=new T.Euler();function rotSetzen(n){const r=revRot(n.o,RV.akt),D=Math.PI/180;if(Array.isArray(r)){n.qz=(n.qz||new T.Quaternion()).setFromEuler(EU.set((+r[0]||0)*D,(+r[1]||0)*D,(+r[2]||0)*D));if(!n.q)n.q=n.qz.clone()}else if(n.q)n.qz.identity()}
+const EU=new T.Euler();function rotSetzen(n){const r=revRot(n.o,RV.akt),D=Math.PI/180;if(Array.isArray(r)){n.qz=(n.qz||new T.Quaternion()).setFromEuler(EU.set((+r[0]||0)*D,(+r[1]||0)*D,(+r[2]||0)*D));if(!n.q||n.s<.9)n.q=(n.q||new T.Quaternion()).copy(n.qz)}else if(n.q)n.qz.identity()}   /* V87: neu eingeblendete Objekte (z. B. nach Datenstandwechsel) sofort in Lage, kein Nachdrehen */
 function revForm(n){const P=n.o.shapeRev;if(!P)return;const i=RV.ids.indexOf(RV.akt);let f=null;if(P[RV.akt])f=P[RV.akt];else{for(let j=i-1;j>=0&&!f;j--)f=P[RV.ids[j]]||null;for(let j=i+1;j<RV.ids.length&&!f;j++)f=P[RV.ids[j]]||null}
  f=f||(TY[n.ty]||{}).shape||n.form;if(f!==n.form){n.form=f;return true}}   /* Version 85: Form je Schritt (shapeRev wie posRev) */
 function rvAnwenden(){let fw=false;N.forEach(n=>{if(n.o.shapeRev&&revForm(n))fw=true;n.revAus=revAus(n.o.revs);if(layout==='fest'&&n.o.posRev){const p=revPos(n.o,RV.akt);if(Array.isArray(p))n.ziel.set(+p[0]*FEST_F,+p[1]*FEST_F,+p[2]*FEST_F)}if(n.o.rot||n.o.rotRev)rotSetzen(n)});if(fw&&gruppen.length){baueMeshes();faerben()}if(MS.an)msAnwenden();
@@ -2894,7 +2930,7 @@ const UFAECHER=[['Physik',[['kernfusion','Kernfusion in der Sonne','pp-Kette: Qu
  ['Geschichte',[['hastings','Schlacht von Hastings (1066)','Gelände, Truppen über 12 Stunden'],['koenige','Könige Frankreichs und Englands','Zeitachse 987 bis heute'],['koenigeschritte','Könige Schritt für Schritt','Zeilen klappen nacheinander auf']]],
  ['Raumfahrt',[]]];
 let USEITE={auto:null,von:null};
-function uSeiteZeigen(){if(DM.on){DM.vorher=null;demoStop()}if(U)uStop();const el=$('useite');
+function uSeiteZeigen(){if(DM.on){DM.vorher=false;demoStop()}if(U)uStop();const el=$('useite');
  el.innerHTML='<span class="x" id="usx" title="Schließen (Esc)">✕</span><h1>Unterricht</h1><div class="m">Thema wählen: Es lädt und startet mit Stationen (← → wechseln, A = Antwort, Esc = beenden). Moleküle: Schritte unter „Ablauf“, Punktwolke im Bedienfeld.</div>'+
   UFAECHER.map(([f,L])=>'<h2>'+esc(f)+'</h2>'+(L.length?'<div class="uk">'+L.map(t=>'<button data-t="'+t[0]+'"><b>'+esc(t[1])+'</b><span>'+esc(t[2])+'</span></button>').join('')+'</div>':'<div class="m">Apollo 13 (1970): vorerst im Demo-Modus unter „Datenraum“.</div>')).join('')+
   (location.protocol==='file:'?'<div class="m" style="margin-top:12px;color:#e0a040">Hinweis: Themen laden nur über einen Webserver (z. B. GitHub Pages), nicht per Doppelklick.</div>':'');
@@ -2934,7 +2970,7 @@ function uGehe(i){if(!U)return;const S=U.g.stationen;if(i>=S.length){uEnde();ret
 // Version 77 (Wunsch des Nutzers): Szene in einer Station (Feld szene = Schritte der Vorführung: flug, profil, kette, text, heim, rev, alle …); Knopf in der Station,
 // läuft mit der Vorführungsmaschine (DM.szene), ohne den Unterricht zu verlassen; ← →, Ziffern, Esc und Stationsknöpfe beenden sie.
 function szeneStart(){const st=U&&U.g.stationen[U.i];if(!st||!Array.isArray(st.szene)||DM.on)return;uTimer();schliesseProfil();waehle(-1);
- DM.on=true;DM.szene=true;DM.paused=false;DM.id++;DM.ctx={};DM.ablauf={tempo:1,stationen:[{titel:st.titel||'',schritte:st.szene}]};DM.sprung=null;DM.schnell=false;DM.station=0;DM.vorher=null;
+ DM.on=true;DM.szene=true;DM.paused=false;DM.id++;DM.ctx={};DM.ablauf={tempo:1,stationen:[{titel:st.titel||'',schritte:st.szene}]};DM.sprung=null;DM.schnell=false;DM.station=0;DM.vorher=false;
  document.body.classList.add('szene');const id=DM.id;
  (async()=>{try{for(const s of st.szene)await dmSchritt(s)}catch(x){if(x!=='stop')meldeFehler(x)}if(DM.szene&&DM.id===id)szeneStop()})()}
 function szeneStop(){if(!DM.szene)return;DM.szene=false;document.body.classList.remove('szene');demoStop();
@@ -2949,10 +2985,10 @@ function uBar(){if(!U)return;const S=U.g.stationen;
 /* Version 82 (Korrektur des Nutzers): Esc bzw. ■ fragt „Weiter“ oder „Beenden zum Titelbildschirm“ (Startbild der Sammlung bzw. Unterrichtsseite) statt confirm(); vorher half nur F5 */
 function uTitel(){return SCH?'sch':USEITE.von?'seite':''}
 function uBeenden(){if(!U)return;if(U.i>=U.g.stationen.length){uZumTitel();return}const el=$('ufrag'),t=uTitel();
- el.innerHTML='<h2>Unterricht beenden?</h2><div class="uw"><button id="ufw">Weiter</button><button id="ufb">'+(t?'Beenden zum Titelbildschirm':'Beenden')+'</button></div><div class="m">Esc = weiter · Eingabe = beenden</div>';
+ el.innerHTML='<h2>Unterricht beenden?</h2><div class="uw"><button id="ufw">Weiter</button><button id="ufb">'+(ARBEIT&&D!==ARBEIT.D?'Beenden, zurück zu den eigenen Daten':t?'Beenden zum Titelbildschirm':'Beenden')+'</button></div><div class="m">Esc = weiter · Eingabe = beenden</div>';
  el.style.display='block';$('ufw').onclick=uFragZu;$('ufb').onclick=()=>{uFragZu();uZumTitel()};$('ufb').focus()}
 function uFragZu(){$('ufrag').style.display='none'}
-function uZumTitel(){const t=uTitel();uStop();if(t==='sch')schuelerStart();else if(t==='seite')uSeiteZeigen()}
+function uZumTitel(){const t=uTitel();uStop();if(arbeitZurueck())return;if(t==='sch')schuelerStart();else if(t==='seite')uSeiteZeigen()}
 addEventListener('keydown',e=>{if($('ufrag').style.display!=='block')return;if(e.key==='Escape'){uFragZu()}else if(e.key==='Enter'){uFragZu();uZumTitel()}else return;e.preventDefault();e.stopImmediatePropagation()},true);
 function uTick(jetzt){if(!U||!U.kf)return;const k=U.kf,e=Math.min(1,(jetzt-k.t0)/k.dur),f=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2;K.ziel.lerpVectors(k.c0,k.c1,f);K.zZiel.copy(K.ziel);K.dist=k.d0+(k.d1-k.d0)*f;K.zDist=K.dist;dirty=true;if(e>=1)U.kf=null}
 addEventListener('keydown',e=>{const tg=e.target;if(!U||tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&!/range|checkbox|button|file/.test(tg.type))||e.ctrlKey||e.altKey||e.metaKey)return;let ok=true;
@@ -3172,7 +3208,10 @@ function adapterNachricht(m){
  if(!m.daten)return;
  if(AUF.sperre){const s=AUF.sperre,l=m.lauf;if(l!=null&&(l<=s.lauf||s.offen)){if(s.offen&&l>s.lauf){s.lauf=l;s.offen=false}AUF.hoch=Math.max(AUF.hoch||0,l);AUF.laedtNeu=false;return}AUF.sperre=null}
  AUF.laedtNeu=false;if(m.lauf!=null)AUF.hoch=Math.max(AUF.hoch||0,m.lauf);
- const gleich=m.lauf!=null&&m.lauf===lauf&&N.length>0;lauf=m.lauf;$('ds').value='';laden(m.daten,{behalten:gleich})}
+ const gleich=m.lauf!=null&&m.lauf===lauf&&N.length>0;lauf=m.lauf;$('ds').value='';laden(m.daten,{behalten:gleich});arbeitMerken()}
+// Version 87 (Wunsch des Nutzers): eigene Arbeitsdaten (Datei, CRM-ZIP, Widget) merken; nach Ende einer Vorführung oder „Beenden“ im Unterricht wieder zeigen (CRM: Firmen-Skyline)
+let ARBEIT=null;function arbeitMerken(){if(D)ARBEIT={D,ds:$('ds').value,lauf}}
+function arbeitZurueck(){const v=ARBEIT;if(!v||D===v.D)return false;DM.intern=true;try{$('ds').value=v.ds;laden(v.D);lauf=v.lauf}finally{DM.intern=false}return true}
 // ---------- Version 62 (Wunsch des Nutzers): Intro wie 3Deep (Darstellung 75–123), aber in echtem 3D (three.js, eigene Zeichenfläche) ----------
 // Gläserne Würfel über spiegelndem Boden, Türme links und rechts, Kamerafahrt 6 s, Schriftzug, Klick oder Esc überspringt, Überblendung 1,4 s in den Datenraum.
 // Szene, Farben und Kamerapfad aus 3Deep übernommen (dort Canvas 2D mit eigener Projektion): Flächen mit Farbverlauf und Helligkeit nach Lage,
@@ -3914,7 +3953,8 @@ function suSpringen(n){if(!n)return;if(n.dmAus&&!DM.on)kAus();
  if(n.skyAus||n.axAus){setzeLayout('netz');$('ly').value='netz'}if(n.fokAus){FOKUS=null;N.forEach(x=>x.fokAus=false);$('fokb').style.display='none';zeitAnwenden()}
  if(isFinite(n.t0)&&n.t0>tCur){spiel=false;$('zp').textContent='▶';tCur=Infinity;zeitAnwenden()}
  waehle(n.i);zeigeProfil(n.i);nutzerSteuert();K.zZiel.copy(n.ziel);K.flug=true;neu()}
-$('q').oninput=suche;$('q').onkeydown=e=>{if(e.key==='Enter'){const m=suche();if(m[0])suSpringen(m[0])}};
+$('q').oninput=suche;{const sa=$('suchan');try{if(localStorage.getItem('4d_suche')==='0')sa.checked=false}catch(_){}const z=()=>{$('such').style.display=sa.checked?'':'none'};z();sa.onchange=()=>{try{localStorage.setItem('4d_suche',sa.checked?'1':'0')}catch(_){}if(!sa.checked){$('q').value='';$('qres').innerHTML=''}z()}}   /* Version 87 */
+$('q').onkeydown=e=>{if(e.key==='Enter'){const m=suche();if(m[0])suSpringen(m[0])}};
 $('kpre').onchange=e=>{$('kin').value=e.target.value};$('kgo').onclick=kZeigen;$('kno').onclick=kAus;$('kin').onkeydown=e=>{if(e.key==='Enter')kZeigen()};
 $('at').onchange=()=>{$('ly').value='attr';setzeLayout('attr',true)};
 function dmAusblenden(M){N.forEach(n=>n.dmAus=!!M&&!M.has(n));zeitAnwenden()}
@@ -3994,7 +4034,7 @@ function meldeFehler(x){console.error(x);const l=$('leer');l.style.display='';l.
 function demoStop(){if(!DM.on)return;DM.sprung=null;DM.schnell=false;teleSetzen(45);document.body.classList.remove('dmpj');const proj=DM.ablauf===DEMO_PROJEKT;DM.zf=null;if(AUS)ausfallAus(true);if(MAS_K!=null)masKetteAus();if(proj)$('mas').style.display='none';DM.on=false;DM.paused=false;DM.sp=null;DM.id++;DM.fahrt=null;DM.dreh=0;DM.pfad=null;if(DM.zr){DM.zr=null;tCur=Infinity}
  N.forEach(n=>n.dmAus=false);if(N.length)zeitAnwenden();$('dfade').style.opacity=0;demoCap('');schliesseProfil();waehle(-1);
  $('dmb').textContent='▶ Demo abspielen';$('dmp').style.display='none';$('dmpj').style.display='';$('dmsat').style.display='';$('dmpv').style.display='';
- const v=DM.vorher;DM.vorher=null;if(v&&D!==v.D){DM.intern=true;try{$('ds').value=v.ds;laden(v.D);lauf=v.lauf;if(v.ly&&v.ly!==layout&&$('ly').querySelector('option[value="'+v.ly+'"]:not([hidden])')){$('ly').value=v.ly;setzeLayout(v.ly,true)}}finally{DM.intern=false}}}
+ const v=DM.vorher;DM.vorher=null;if(v&&D!==v.D){DM.intern=true;try{$('ds').value=v.ds;laden(v.D);lauf=v.lauf;if(v.ly&&v.ly!==layout&&$('ly').querySelector('option[value="'+v.ly+'"]:not([hidden])')){$('ly').value=v.ly;setzeLayout(v.ly,true)}}finally{DM.intern=false}}else if(v===null&&!U)arbeitZurueck()}
 $('dmb').onclick=()=>demoAbspielen(DEMO_EAUTO);$('dmpj').onclick=()=>demoAbspielen(DEMO_PROJEKT);$('dmsat').onclick=()=>demoAbspielen(DEMO_SAT);$('dmpv').onclick=()=>demoAbspielen(DEMO_PV);
 // Version 59 (Wunsch des Nutzers): Arbeitsmodus / Demo-Modus; vorerst Demo-Modus als Voreinstellung, Wahl im Browser gemerkt (4d_modus)
 // Arbeitsmodus: immer Farbschema „Himmel“ und Oberfläche „Satin“ (nicht gespeichert); zurück im Demo-Modus gelten wieder die gemerkten Werte
