@@ -1,4 +1,5 @@
-/* 3Deep-Widget, Adapter Version 54.
+/* 3Deep-Widget, Adapter Version 55.
+   Adapter 55 (Wunsch des Nutzers): Test-Griffe „⠿ 1 Objekt“ / „⠿ alle (n)“ aus Adapter 52 entfernt (stören in der Demo); die Vorlage aus dem letzten Drop wird weiter gemerkt.
    Adapter 54 (Wunsch des Nutzers, Test: Ziehen aus der 4Deep-Darstellung schaltet keinen Dashboard-Reiter um, aus der Leiste schon): 4Deep schickt seine Übergabeliste
    {quelle:'3deep', uebergabe:{items:[{objectId,objectType,displayName,displayType}]}}; der Adapter zeigt den Griff „⠿ Übergabeliste (n)“ in der Leiste und baut die
    Übergabe im Format von 3DSearch (Kopf und envId/serviceId/contextId aus dem letzten echten Drop, sonst aus dem Widget). Nur im 4Deep-Widget.
@@ -1955,7 +1956,8 @@
       if (vl.envId || vl.serviceId) S.dxQuelle = { kopf: kopf, vorlage: vl, zeit: new Date().toLocaleTimeString(), felder: Object.keys(i0) };
     } catch (x) { }
     function mit(n) { var k = JSON.parse(JSON.stringify(d)); if (k.data && k.data.items) k.data.items = items.slice(0, n); else k.items = items.slice(0, n); return JSON.stringify(k); }
-    h.innerHTML = ''; h.style.display = 'inline-flex';
+    h.innerHTML = ''; h.style.display = 'none'; if (!S.testGriffe) return;   // Adapter 55: Test-Griffe nur noch mit S.testGriffe
+    h.style.display = 'inline-flex';
     [[1, '⠿ 1 Objekt']].concat(items.length > 1 ? [[items.length, '⠿ alle (' + items.length + ')']] : []).forEach(function (v) {
       var el = document.createElement('span'), txt = mit(v[0]), name = items[0].displayName || items[0].objectId || '';
       el.textContent = v[1]; el.draggable = true;
@@ -2189,7 +2191,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 54, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 55, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
