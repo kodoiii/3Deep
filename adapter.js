@@ -1,4 +1,6 @@
-/* 3Deep-Widget, Adapter Version 50.
+/* 3Deep-Widget, Adapter Version 51.
+   Adapter 51 (Wunsch des Nutzers): mehrere Objekte auf einmal ablegen (Physical Products, Issues, Bookmarks gemischt), nur wenn der Lader eine Grenze setzt
+   (window.__3deepMehrfach, widget4d.html: 100); ohne Grenze wie bisher nur EIN Objekt. Bookmarks: Feld „Bookmark-Ebene“ (Root/Unterordner).
    Adapter 50 (Wunsch des Nutzers): Häkchen der Leiste (Dokumente … Revisionen) im Browser merken (je Tenant) und beim Öffnen wieder setzen; eigener Knopf „Häkchen auf Standard“ in der Diagnose (alle an außer Aufgaben und Revisionen).
    Adapter 49 (Wunsch des Nutzers): Markups (mkp_ctxt_to, Markup -> Kontext-Produkt): Häkchen „Markups“ und Drop eines Markups.
    Adapter 48 (Wunsch des Nutzers): Highlight Presentations (Experience Assets, Link RTEXPToAsset_to): Häkchen „Präsentationen“ und Drop einer Präsentation.
@@ -1327,7 +1329,9 @@
     }
 
     // 1. Bookmark-Ordner (samt Unterordnern, soweit sie als Inhalt geliefert werden)
-    var startProdukte = [], ordner = q ? [] : [{ id: bmId, titel: bmTitel, eltern: null }], oi = 0, andere = []; S.bmInfo = []; S.ecoFehl = 0;
+    var startProdukte = [], ordner = q ? (q.bookmarks || []).map(function (x) { return { id: x.id, titel: x.titel, eltern: null, wurzel: true, typ: x.typ || '' }; }) : [{ id: bmId, titel: bmTitel, eltern: null }], oi = 0, andere = [];
+    var maxOrdner = Math.max(200, ordner.length + 100);   // Adapter 51: mehrere abgelegte Bookmarks
+    function ordnerDa(id, eltern) { var da = ordner.filter(function (y) { return y.id === id; })[0]; if (da && da.wurzel && !da.eltern && da.id !== eltern) { da.eltern = eltern; edges.push({ from: 'bm:' + da.id, to: 'bm:' + eltern, type: 'inhalt' }); } return da; } S.bmInfo = []; S.ecoFehl = 0;
     // Seit Adapter 29: Inhalt (Items2) und Unterordner (getecosystem) eines Ordners gleichzeitig, und die nächsten wartenden Ordner (bis zu 8) schon mit;
     // ausgewertet wird weiter in der bisherigen Reihenfolge.
     var holOrdner = {}, ordnerStart = function (x) {
@@ -1335,7 +1339,7 @@
       holOrdner[x.id] = { inh: bookmarkInhalt(x.id).then(function (v) { return { ok: v }; }, function (e) { return { fehler: e }; }),
         eco: S.ecoFehl < 2 ? unterordnerEco(x).then(function (v) { return { ok: v }; }, function (e) { return { fehler: e }; }) : null };
     };
-    while (oi < ordner.length && ordner.length < 200) {
+    while (oi < ordner.length && ordner.length < maxOrdner) {
       ordner.slice(oi, oi + 8).forEach(ordnerStart);
       var o = ordner[oi++];
       status('Lese Bookmark „' + (o.titel || o.id) + '“ …');
@@ -1351,18 +1355,18 @@
         var ro = (it && it.referencedObject) || it || {}, id = ro.identifier || ro.id, typ = ro.type || it.type || '';
         if (!id) return;
         if (istProdukt(typ)) { startProdukte.push({ id: id, bm: o.id }); if (typ && !S.cadTyp[id]) S.cadTyp[id] = typ; }
-        else if (istOrdner(typ)) { if (!ordner.some(function (x) { return x.id === id; })) ordner.push({ id: id, titel: ro.title || it.title || '', eltern: o.id, typ: typ }); }
+        else if (istOrdner(typ)) { if (!ordnerDa(id, o.id)) ordner.push({ id: id, titel: ro.title || it.title || '', eltern: o.id, typ: typ }); }
         else andere.push({ id: id, typ: typ, bm: o.id, titel: ro.title || it.title || ro.name || it.name || '' });
       });
       var typen = {}, vorher = ordner.length, ausFeld = [];
       inh.items.forEach(function (it) { var ro = (it && it.referencedObject) || it || {}, t = ro.type || it.type || '?'; typen[t] = (typen[t] || 0) + 1; });
-      inh.extra.forEach(function (x) { if (!ordner.some(function (y) { return y.id === x.id; })) { ordner.push({ id: x.id, titel: x.titel, eltern: o.id, typ: x.typ }); ausFeld.push(x.feld); } });
+      inh.extra.forEach(function (x) { if (!ordnerDa(x.id, o.id)) { ordner.push({ id: x.id, titel: x.titel, eltern: o.id, typ: x.typ }); ausFeld.push(x.feld); } });
       var eco = '';
-      if (ecoP && ordner.length < 200) {
+      if (ecoP && ordner.length < maxOrdner) {
         var er0 = await ecoP; pruef();
         if (er0.ok) {
           var ue = er0.ok, neu = 0; S.ecoFehl = 0;
-          ue.kinder.forEach(function (x) { var da = ordner.filter(function (y) { return y.id === x.id; })[0];
+          ue.kinder.forEach(function (x) { var da = ordnerDa(x.id, o.id);
             if (!da) { ordner.push({ id: x.id, titel: x.titel, eltern: o.id, typ: x.typ }); neu++; } else if (x.label && ordner.indexOf(da) >= oi) da.titel = x.label; });
           eco = ', getecosystem: ' + ue.kinder.length + ' Unterordner' + (neu < ue.kinder.length ? ' (' + (ue.kinder.length - neu) + ' schon bekannt)' : '') + ', ' + ue.objekte + ' Objekte' + (ue.variante ? ' (nur mit ID)' : '');
         } else { S.ecoFehl++; eco = ', getecosystem fehlgeschlagen: ' + String(er0.fehler.message).slice(0, 160) + (S.ecoFehl >= 2 ? ' (für weitere Ordner übersprungen)' : ''); }
@@ -1371,7 +1375,8 @@
         (ausFeld.length ? ', ' + ausFeld.length + ' Unterordner außerhalb des Inhalts (Feld ' + ausFeld.filter(function (f, i) { return ausFeld.indexOf(f) === i; }).join(', ') + ')' : '') +
         eco + (o.eltern ? ', Unterordner' : '') + '; Felder des Bookmarks: ' + Object.keys(k).join(', '));
     }
-    if (ordner.length > 1 || S.bmInfo.length) S.bmInfo.unshift(ordner.length + ' Bookmark-Ordner gelesen (' + (ordner.length - 1) + ' Unterordner)' + (ordner.length >= 200 ? ', Grenze 200 erreicht' : ''));
+    if (ordner.length > 1 || S.bmInfo.length) S.bmInfo.unshift(ordner.length + ' Bookmark-Ordner gelesen (' + (ordner.length - 1) + ' Unterordner)' + (ordner.length >= maxOrdner ? ', Grenze ' + maxOrdner + ' erreicht' : ''));
+    if (q && q.bookmarks) { var ebene = {}; var otyp = {}; ordner.forEach(function (o) { ebene['bm:' + o.id] = /Vault/i.test(o.typ || '') || o.eltern ? 'Unterordner' : 'Root';   /* Typ Workspace = Root, Workspace Vault = Unterordner (gesichert, siehe oben) */ otyp['bm:' + o.id] = o.typ || ''; }); nodes.forEach(function (n) { if (ebene[n.id] && n.meta) { n.meta['Bookmark-Ebene'] = ebene[n.id]; if (otyp[n.id]) n.meta['Typ (3DEXPERIENCE)'] = otyp[n.id]; } }); }   // Adapter 51
 
     // 1b. Start bei Issues: Details lesen und die genannten Objekte als Ausgangspunkt nehmen
     var vorIssues = null;
@@ -1853,11 +1858,33 @@
     if (!d || typeof d !== 'object') return { fehler: 'Kein 3DEXPERIENCE-Objekt erkannt.' };
     var items = (d.data && d.data.items) || d.items || (d.objectId ? [d] : null);
     if (!Array.isArray(items) || !items.length) return { fehler: 'Kein Objekt in der Übergabe gefunden.' };
-    if (items.length > 1) return { fehler: 'Bitte nur EIN Objekt ablegen (' + items.length + ' erhalten). Es wurde nichts geladen.' };
+    if (items.length > 1) {
+      var gr = Math.floor(+window.__3deepMehrfach || 0);
+      if (gr < 2) return { fehler: 'Bitte nur EIN Objekt ablegen (' + items.length + ' erhalten). Es wurde nichts geladen.' };
+      return dropMehrere(items, gr);
+    }
     var it = items[0] || {}, id = it.objectId || it.physicalid || it.id, art = dropArt(it), titel = it.displayName || it.objectTitle || it.title || id;
     if (!id) return { fehler: 'Objekt ohne ID erhalten.' };
     if (!art) return { fehler: 'Objekttyp „' + (it.displayType || it.objectType || '?') + '“ wird nicht unterstützt. Möglich: Physical Product, Bookmark, Projekt, Issue, Person, Highlight Presentation, Markup.' };
     return { art: art, id: id, title: titel, typ: it.objectType || '', anzeige: it.displayType || '', ctx: it.contextId || '' };
+  }
+  // Adapter 51: mehrere Objekte (höchstens gr); Physical Products, Issues und Bookmarks werden gemeinsam geladen, andere Arten ausgelassen (Hinweis)
+  function dropMehrere(items, gr) {
+    var liste = [], aus = {}, ohneId = 0, schon = {}, zahl = { produkt: 0, issue: 0, bm: 0 }, hinweise = [];
+    items.forEach(function (it) {
+      it = it || {}; var id = it.objectId || it.physicalid || it.id, art = dropArt(it);
+      if (!id) { ohneId++; return; }
+      if (schon[id]) return; schon[id] = 1;
+      if (art !== 'produkt' && art !== 'issue' && art !== 'bm') { var a = it.displayType || it.objectType || art || '?'; aus[a] = (aus[a] || 0) + 1; return; }
+      liste.push({ art: art, id: id, title: it.displayName || it.objectTitle || it.title || id, typ: it.objectType || '' });
+    });
+    if (!liste.length) return { fehler: 'Unter den ' + items.length + ' Objekten ist keines, das gemeinsam geladen werden kann (Physical Product, Issue, Bookmark).' };
+    if (liste.length > gr) { hinweise.push('Grenze ' + gr + ' Objekte: ' + (liste.length - gr) + ' von ' + liste.length + ' nicht geladen.'); liste = liste.slice(0, gr); }
+    liste.forEach(function (x) { zahl[x.art]++; });
+    var al = Object.keys(aus); if (al.length) hinweise.push('Ausgelassen (nur einzeln möglich): ' + al.map(function (a) { return aus[a] + '× ' + a; }).join(', ') + '.');
+    if (ohneId) hinweise.push(ohneId + ' Objekte ohne ID ausgelassen.');
+    var teile = []; if (zahl.produkt) teile.push(zahl.produkt + (zahl.produkt === 1 ? ' Produkt' : ' Produkte')); if (zahl.issue) teile.push(zahl.issue + (zahl.issue === 1 ? ' Issue' : ' Issues')); if (zahl.bm) teile.push(zahl.bm + (zahl.bm === 1 ? ' Bookmark' : ' Bookmarks'));
+    return { art: 'mehrere', id: liste[0].id, title: liste[0].title + (liste.length > 1 ? ' + ' + (liste.length - 1) + ' weitere' : ''), typ: '', anzeige: teile.join(', '), ctx: '', liste: liste, hinweise: hinweise };
   }
   function dropWarnung(text) {
     status(text, true);
@@ -1871,10 +1898,11 @@
     if (S.letzterDrop && S.letzterDrop.t === txt && Date.now() - S.letzterDrop.z < 800) return;   // Plattformmodul und Browser melden denselben Drop
     S.letzterDrop = { t: txt, z: Date.now() };
     var e = dropLesen(roh);
-    S.dropInfo = ['Übergabe: ' + String(txt).slice(0, 1500), e.fehler ? 'Ergebnis: ' + e.fehler : 'Erkannt: ' + e.art + ' „' + e.title + '“ [' + e.id + '], Typ ' + (e.typ || '-') + ' / ' + (e.anzeige || '-')];
+    S.dropInfo = ['Übergabe: ' + String(txt).slice(0, 1500), e.fehler ? 'Ergebnis: ' + e.fehler : e.liste ? 'Erkannt: ' + e.liste.length + ' Objekte (' + e.anzeige + ')' + (e.hinweise.length ? '; ' + e.hinweise.join(' ') : '') : 'Erkannt: ' + e.art + ' „' + e.title + '“ [' + e.id + '], Typ ' + (e.typ || '-') + ' / ' + (e.anzeige || '-')];
     clearTimeout(S.dzUhr); dropRuhe(); diagnose();
     if (e.fehler) { dropWarnung(e.fehler); return; }
     if (e.art === 'produkt' && /dsxcad/i.test(e.typ)) S.cadTyp[e.id] = e.typ;
+    if (e.liste) e.liste.forEach(function (x) { if (x.art === 'produkt' && /dsxcad/i.test(x.typ)) S.cadTyp[x.id] = x.typ; });
     laden({ drop: e });
   }
   function dropEinrichten(z) {
@@ -1960,6 +1988,12 @@
       if (b.art === 'issue') erg = await leseBookmark(null, null, { issues: [b.id], struktur: false });
       else if (b.art === 'produkt') erg = await leseBookmark(null, null, { produkte: [b.id], struktur: true });
       else if (b.art === 'projekt') erg = await leseProjekt(b);
+      else if (b.art === 'mehrere') {   // Adapter 51
+        var ml = b.liste || [], nur = function (a) { return ml.filter(function (x) { return x.art === a; }); };
+        var mp = nur('produkt').map(function (x) { return x.id; }), mi2 = nur('issue').map(function (x) { return x.id; }), mb = nur('bm').map(function (x) { return { id: x.id, titel: x.title, typ: x.typ }; });
+        erg = await leseBookmark(null, null, { produkte: mp.length ? mp : null, issues: mi2.length ? mi2 : null, bookmarks: mb.length ? mb : null, struktur: true });
+        if (b.hinweise && b.hinweise.length) erg.hinweise = b.hinweise.concat(erg.hinweise);
+      }
       else if (b.art === 'person') erg = await leseBookmark(null, null, { person: { id: b.id, name: b.title }, struktur: false });
       else if (b.art === 'markup') {   // Adapter 49: Markup per Drop -> sein Kontext-Produkt samt Struktur (mkp_ctxt_to, gesichert)
         var mi = ecoInfo(), mz = await markupZiele(b.id, mi);
@@ -2006,6 +2040,7 @@
   function letztesSchluessel() { return '3deep_letztes_' + (S.live ? (S.tenant || '-') : 'test'); }
   function letztesMerken(b) {
     var m = { art: b.art || 'bm', id: b.id, title: b.title || b.name || '', typ: b.typ || '', anzeige: b.anzeige || '', ctx: b.ctx || '', t: Date.now() };
+    if (b.liste) { m.liste = b.liste; m.hinweise = []; }   // Adapter 51
     S.letztesGemerkt = m; try { localStorage.setItem(letztesSchluessel(), JSON.stringify(m)); } catch (e) { }
   }
   // Häkchen merken (Adapter 50, Wunsch des Nutzers): Stand der sieben Häkchen der Leiste im Browser (localStorage je Tenant, Testmodus 3deep_haekchen_test),
