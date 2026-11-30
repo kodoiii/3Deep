@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="89">
+<meta name="4deep-darstellung" content="90">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -122,7 +122,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  <div id="rvw" style="display:none"><label id="rvl">Ablauf</label><div id="rvkopf" style="display:none;margin:2px 0 4px"></div><div class="rvz"><button id="rvz">◀</button><input type="range" id="rvr" min="0" max="0" value="0"><button id="rvv">▶</button></div><div id="rvnam" class="m" style="display:none;justify-content:space-between;font-size:11px"></div><div id="rvt" class="m"></div><div id="rvx" style="display:none"><button id="rvp" title="Revisionen nacheinander zeigen (2,6 s je Revision)">▶ Abspielen</button><div class="cb"><input type="checkbox" id="rvn" checked><span>Änderungen zur nächsten Revision zeigen</span></div><div id="rvinfo" style="margin-top:4px"></div><div id="rvres" style="max-height:30vh;overflow:auto"></div><div class="m" id="rvleg" style="margin-top:4px"><span style="color:#2fbf4a">●</span> neu · <span style="color:#ff9a1a">●</span> Revision geändert · <span style="color:#e0282e">◌</span> entfallen (blass) · <span style="color:#d9b300">●</span> ändert sich in der nächsten Revision. Klick auf einen Eintrag = hinfliegen.</div></div></div>
  <div id="wkw" style="display:none"><label>Punktwolke</label><select id="wks"></select><div id="wkt" class="m"></div></div>
  <div id="fbw" style="display:none"><label>Färbung</label><select id="fbs"></select><div id="fbt" class="m"></div></div>
- <button id="finb" style="display:none" title="Finanzauswertung in 2D: Umsatz und Marge je Quartal, Kunden, Portfolio. Die 3D-Darstellung gibt es weiter unter Layout „Kennzahlen (Achsen)“.">Finanzauswertung …</button>
+ <button id="dmbm" style="display:none" title="Demo „Bookmarks aufräumen“ (ca. 1 min) mit den geladenen Bookmarks: nach Collaborative Space, Besitzer, anonymous, Root/Unterordner, leere Bookmarks. P = Pause, ← → = Kapitel, Esc = beenden">▶ Demo Bookmarks aufräumen</button><button id="finb" style="display:none" title="Finanzauswertung in 2D: Umsatz und Marge je Quartal, Kunden, Portfolio. Die 3D-Darstellung gibt es weiter unter Layout „Kennzahlen (Achsen)“.">Finanzauswertung …</button>
  <button id="chrb" style="display:none" title="Aktionen nach Datum mit Ergebnis, Zusammenfassung je Zeitraum">Chronik (Aktionen nach Zeit) …</button>
  <button id="lgbb" style="display:none" title="Lagebericht für die Geschäftsführung: je Firma Kennzahlen und die drei dringendsten Punkte der Handlungsliste; Klick auf die Firma = nur diese Firma zeigen, Klick auf einen Punkt = zum Beleg fliegen">Lagebericht (je Firma) …</button>
  <button id="fokb" style="display:none" title="Zurück zu allen Firmen (Layout Firmen-Skyline)">◀ Alle Firmen</button>
@@ -175,7 +175,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 89 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 90 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -536,7 +536,7 @@ function laden(daten,opt){
  else N.forEach(n=>{if(n.alt)return;const k=n.nb.find(m=>m.alt);if(k)n.pos.copy(k.pos).add(V.set(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4));else n.pos.set((rnd()-.5)*20,(rnd()-.5)*20,(rnd()-.5)*20)});
  baueMeshes();legende();suFuellen(!!opt.behalten);
  const hatPos=N.some(n=>n.fest);
- axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!PROJ;$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display='none';   /* Version 87 (Wunsch des CEO): Chronik nicht mehr anbieten, die Kundenreise reicht (Code bleibt) */if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
+ axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('dmbm').style.display=N.filter(n=>n.ty==='folder').length>=2?'':'none';$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!PROJ;$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display='none';   /* Version 87 (Wunsch des CEO): Chronik nicht mehr anbieten, die Kundenreise reicht (Code bleibt) */if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
  rvVorbereiten(daten);if(N.some(n=>n.o.shapeRev))baueMeshes();   /* Version 85: Form je Schritt gleich zum ersten Schritt */
  let ly=opt.behalten?layout:(daten.layout==='baum'||daten.layout==='kegel'||daten.layout==='klasse'?daten.layout:daten.layout==='achsen'&&AXP.length?'achsen':daten.layout==='plan'&&PROJ?'plan':daten.layout==='plan'||daten.zeitArt?'zeit':hatPos?'fest':'netz');
  if(!opt.behalten&&daten.skyline&&skyFirmen().length)ly='skyline';   // Version 36 (Wunsch des Nutzers): mit Firmen-Kennzahlen immer zuerst die Skyline
@@ -4042,6 +4042,25 @@ $('q').oninput=suche;{const sa=$('suchan');try{if(localStorage.getItem('4d_suche
 $('q').onkeydown=e=>{if(e.key==='Enter'){const m=suche();if(m[0])suSpringen(m[0])}};
 $('kpre').onchange=e=>{$('kin').value=e.target.value};$('kgo').onclick=kZeigen;$('kno').onclick=kAus;$('kin').onkeydown=e=>{if(e.key==='Enter')kZeigen()};
 $('at').onchange=()=>{$('ly').value='attr';setzeLayout('attr',true)};
+/* Version 90 (Wunsch des Nutzers): Demo „Bookmarks aufräumen“ (ca. 1 min) auf den gerade geladenen Daten (z. B. Bookmarks per Mehrfach-Drop im Widget, Adapter 51).
+   Allgemein: alle Knoten vom Typ „folder“; Felder Besitzer, Collaborative Space, Bookmark-Ebene, Objekte im Ordner aus meta. Keine eigenen Daten, kein Schritt „daten“. */
+const BMD={bm:()=>N.filter(n=>n.ty==='folder'),m:(n,k)=>String(((n.o&&n.o.meta)||{})[k]||''),anonym:n=>/anonym/i.test(BMD.m(n,'Besitzer')),leer:n=>BMD.m(n,'Objekte im Ordner')==='0',
+ werte:k=>{const z={};BMD.bm().forEach(n=>{const v=BMD.m(n,k)||'(leer)';z[v]=(z[v]||0)+1});return Object.entries(z).sort((a,b)=>b[1]-a[1])},
+ liste:(k,max)=>BMD.werte(k).slice(0,max||4).map(([v,c])=>esc(v)+' '+c).join(' · ')};
+const DEMO_BM={titel:'Demo: Bookmarks aufräumen',tempo:1,stationen:[
+ {id:'start',titel:'Bookmarks im Raum',schritte:[
+  {art:'attr',attr:'Collaborative Space',typen:['folder'],ms:9000,text:()=>'<b>Bookmarks aufräumen</b> · '+BMD.bm().length+' Bookmarks aus 3DSearch auf das Drop-Feld gezogen<br><span class="m">Gruppiert nach Collaborative Space: '+BMD.liste('Collaborative Space')+'</span>'}]},
+ {id:'besitzer',titel:'Nach Besitzer',schritte:[
+  {art:'attr',attr:'Besitzer',typen:['folder'],ms:11000,text:()=>'<b>Wem gehören sie?</b> '+BMD.werte('Besitzer').length+' Besitzer<br><span class="m">'+BMD.liste('Besitzer',5)+' · jeder prüft seinen Stapel</span>'}]},
+ {id:'anonym',titel:'Anonymous',schritte:[
+  {art:'bmFokus',wahl:BMD.anonym,ms:9000,text:'<b>{anzahl} Bookmarks von „anonymous“</b><br><span class="m">Noch gebraucht? Dann Owner zu sich ändern, sonst löschen (Bookmark Editor)</span>',keine:'<b>Kein Bookmark von „anonymous“</b><br><span class="m">Ehemalige Mitarbeiter erkennt man an ihren Namen in der Gruppierung nach Besitzer</span>'}]},
+ {id:'ebene',titel:'Root oder Unterordner',schritte:[
+  {art:'attr',attr:'Bookmark-Ebene',typen:['folder'],ms:8000,text:()=>'<b>Root-Bookmarks</b> zuerst prüfen<br><span class="m">'+BMD.liste('Bookmark-Ebene')+' · Unterordner hängen an ihrem Root</span>'}]},
+ {id:'leer',titel:'Leere Bookmarks',schritte:[
+  {art:'bmFokus',wahl:BMD.leer,ms:8000,text:'<b>{anzahl} leere Bookmarks</b> (0 Objekte im Ordner)<br><span class="m">Gute Kandidaten zum Löschen</span>',keine:'<b>Keine leeren Bookmarks</b><br><span class="m">Alle enthalten Objekte</span>'}]},
+ {id:'schluss',titel:'Nächste Schritte',schritte:[
+  {art:'attr',attr:'Besitzer',typen:['folder'],ms:10000,text:'<b>Vor Weihnachten aufräumen</b>: 1. eigene Root-Bookmarks prüfen und ggf. löschen · 2. von Ehemaligen / anonymous: Owner zu sich ändern, wenn noch gebraucht · 3. Rest löschen<br><span class="m">Rechtsklick auf einen Bookmark = Profilkarte mit Besitzer, Geändert und Inhalt</span>'}]}]};
+function bmDemoStart(){if(DM.on)return demoStop();if(BMD.bm().length<2){const l=$('leer');l.style.display='';l.textContent='Für die Demo „Bookmarks aufräumen“ zuerst mehrere Bookmarks laden (im Widget: in 3DSearch markieren und auf das Drop-Feld ziehen).';return}demoAbspielen(DEMO_BM)}
 function dmAusblenden(M){N.forEach(n=>n.dmAus=!!M&&!M.has(n));zeitAnwenden()}
 // bestes Objekt nach gewichteten, normierten Kennzahlen (nur im aktuellen Kennzahlen-Diagramm sichtbare Objekte)
 function dmBeste(w){const L=N.filter(n=>!n.axAus&&n.sZiel>0),ks=Object.keys(w),v=(n,k)=>numv((n.o.meta||{})[k]);
@@ -4093,6 +4112,8 @@ async function dmSchritt(s){const C=DM.ctx,ms=s.ms||0;if(/^(daten|achsen|heim|fl
   case'krit':{demoCap(dmText(s.text));dmFahrt(dmBlick(null,{gier:-.12,nick:.08}),3);const seg=E.filter(k=>k.kp).map(k=>[k.a,k.b]);DM.pfad=seg.length?seg:null;break}
   case'liste':{DM.pfad=null;dmMasAuf();const sm=$('mas').querySelector('.sum');if(sm)sm.style.outline='2px solid #ffd166';demoCap(dmText(s.text));if(ms)await dmW(ms);if(sm)sm.style.outline='';return}
   case'punkt':await dmPunkt(s,C);break;
+  case'bmFokus':{DM.pfad=null;schliesseProfil();waehle(-1);const L=N.filter(n=>n.ty==='folder'&&s.wahl(n));C.anzahl=L.length;if(!L.length){dmAusblenden(new Set(N.filter(n=>n.ty==='folder')));demoCap(dmText(s.keine));break}   /* Version 90 */
+   dmAusblenden(new Set(L));demoCap(dmText(s.text));dmFahrt(dmBlick(L,{weit:1.3,nah:L.length===1?14:undefined}),s.dauer||3);await dmW(3200);waehle(L[0].i);zeigeProfil(L[0].i);profLage();break}
   case'ausfall':{const n=N.find(x=>x.name===s.person);if(!n)throw new Error('Demo: Person nicht gefunden: '+s.person);dmMasAuf();DM.intern=true;try{masKetteAus();ausfallAn(n,s.wo||4)}finally{DM.intern=false}
    demoCap(dmText(s.text));dmFahrt(dmBlick([...AUS.d.keys()].map(i=>N[i]),{gier:-.1,nick:.08,weit:1.35}),3);const w=$('masaus');if(w)w.scrollIntoView({block:'nearest'});break}
   case'rang':{dmMasAuf();const g=$('masaus')&&$('masaus').querySelector('.rang');if(g){g.scrollIntoView({block:'nearest'});g.style.outline='2px solid #ffd166'}demoCap(dmText(s.text));if(ms)await dmW(ms);if(g)g.style.outline='';dmMasWeg();return}
@@ -4120,7 +4141,7 @@ function demoStop(){if(!DM.on)return;DM.sprung=null;DM.schnell=false;teleSetzen(
  N.forEach(n=>n.dmAus=false);if(N.length)zeitAnwenden();$('dfade').style.opacity=0;demoCap('');schliesseProfil();waehle(-1);
  $('dmb').textContent='▶ Demo abspielen';$('dmp').style.display='none';$('dmpj').style.display='';$('dmsat').style.display='';$('dmpv').style.display='';
  const v=DM.vorher;DM.vorher=null;if(v&&D!==v.D){DM.intern=true;try{$('ds').value=v.ds;laden(v.D);lauf=v.lauf;if(v.ly&&v.ly!==layout&&$('ly').querySelector('option[value="'+v.ly+'"]:not([hidden])')){$('ly').value=v.ly;setzeLayout(v.ly,true)}}finally{DM.intern=false}}else if(v===null&&!U)arbeitZurueck()}
-$('dmb').onclick=()=>demoAbspielen(DEMO_EAUTO);$('dmpj').onclick=()=>demoAbspielen(DEMO_PROJEKT);$('dmsat').onclick=()=>demoAbspielen(DEMO_SAT);$('dmpv').onclick=()=>demoAbspielen(DEMO_PV);
+$('dmb').onclick=()=>demoAbspielen(DEMO_EAUTO);$('dmbm').onclick=bmDemoStart;$('dmpj').onclick=()=>demoAbspielen(DEMO_PROJEKT);$('dmsat').onclick=()=>demoAbspielen(DEMO_SAT);$('dmpv').onclick=()=>demoAbspielen(DEMO_PV);
 // Version 59 (Wunsch des Nutzers): Arbeitsmodus / Demo-Modus; vorerst Demo-Modus als Voreinstellung, Wahl im Browser gemerkt (4d_modus)
 // Arbeitsmodus: immer Farbschema „Himmel“ und Oberfläche „Satin“ (nicht gespeichert); zurück im Demo-Modus gelten wieder die gemerkten Werte
 function modusSetzen(m,merken){m=m==='arbeit'?'arbeit':'demo';const vorher=document.body.dataset.modus;document.body.dataset.modus=m;
