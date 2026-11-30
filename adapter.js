@@ -1,4 +1,6 @@
-/* 3Deep-Widget, Adapter Version 51.
+/* 3Deep-Widget, Adapter Version 52.
+   Adapter 52 (Wunsch des Nutzers, Test a „Löschliste“): nach einem Drop Griffe „⠿ 1 Objekt“ / „⠿ alle (n)“ neben dem Drop-Feld, die die erhaltene 3DXContent-Übergabe
+   unverändert wieder herausziehen lassen (Test, ob andere Apps/Tabs sie annehmen); Ergebnis (dropEffect) in Status und Diagnose. Nur mit window.__3deepMehrfach (4Deep-Widget).
    Adapter 51 (Wunsch des Nutzers): mehrere Objekte auf einmal ablegen (Physical Products, Issues, Bookmarks gemischt), nur wenn der Lader eine Grenze setzt
    (window.__3deepMehrfach, widget4d.html: 100); ohne Grenze wie bisher nur EIN Objekt. Bookmarks: Feld „Bookmark-Ebene“ (Root/Unterordner).
    Adapter 50 (Wunsch des Nutzers): Häkchen der Leiste (Dokumente … Revisionen) im Browser merken (je Tenant) und beim Öffnen wieder setzen; eigener Knopf „Häkchen auf Standard“ in der Diagnose (alle an außer Aufgaben und Revisionen).
@@ -1902,8 +1904,33 @@
     clearTimeout(S.dzUhr); dropRuhe(); diagnose();
     if (e.fehler) { dropWarnung(e.fehler); return; }
     if (e.art === 'produkt' && /dsxcad/i.test(e.typ)) S.cadTyp[e.id] = e.typ;
+    ziehenAnbieten(roh);
     if (e.liste) e.liste.forEach(function (x) { if (x.art === 'produkt' && /dsxcad/i.test(x.typ)) S.cadTyp[x.id] = x.typ; });
     laden({ drop: e });
+  }
+  // Adapter 52: erhaltene Übergabe wieder herausziehen (Test, ob Collaborative Lifecycle, Bookmark Editor o. a. sie annehmen)
+  function ziehenAnbieten(roh) {
+    var h = q('.td-zh'); if (!h || !(+window.__3deepMehrfach > 1)) return;
+    var d = roh; if (typeof d === 'string') { try { d = JSON.parse(d); } catch (x) { return; } }
+    var items = d && ((d.data && d.data.items) || d.items); if (!Array.isArray(items) || !items.length) return;
+    function mit(n) { var k = JSON.parse(JSON.stringify(d)); if (k.data && k.data.items) k.data.items = items.slice(0, n); else k.items = items.slice(0, n); return JSON.stringify(k); }
+    h.innerHTML = ''; h.style.display = 'inline-flex';
+    [[1, '⠿ 1 Objekt']].concat(items.length > 1 ? [[items.length, '⠿ alle (' + items.length + ')']] : []).forEach(function (v) {
+      var el = document.createElement('span'), txt = mit(v[0]), name = items[0].displayName || items[0].objectId || '';
+      el.textContent = v[1]; el.draggable = true;
+      el.title = 'Test: ' + (v[0] === 1 ? '„' + name + '“' : v[0] + ' Objekte') + ' wieder herausziehen, z. B. in einen anderen Tab (Collaborative Lifecycle, Bookmark Editor). Es wird nichts geändert.';
+      el.style.cssText = 'border:1px solid #368ec4;border-radius:4px;padding:3px 8px;color:#368ec4;background:#f3f9fd;cursor:grab;white-space:nowrap;user-select:none';
+      el.addEventListener('dragstart', function (ev) {
+        try { ev.dataTransfer.setData('text/plain', txt); ev.dataTransfer.setData('text', txt); ev.dataTransfer.effectAllowed = 'copyMove'; } catch (x) { }
+        S.ziehInfo = ['Start: ' + v[1] + ', ' + txt.length + ' Zeichen, ' + new Date().toLocaleTimeString()];
+      });
+      el.addEventListener('dragend', function (ev) {
+        var w = ''; try { w = ev.dataTransfer.dropEffect; } catch (x) { }
+        S.ziehInfo = (S.ziehInfo || []).concat(['Ende: dropEffect = ' + (w || '?') + (w && w !== 'none' ? ' (Ziel hat angenommen)' : ' (Ziel hat nicht angenommen oder meldet nichts; im anderen Tab nachsehen)')]);
+        status('Herausziehen: ' + (w && w !== 'none' ? 'vom Ziel angenommen (' + w + ').' : 'vom Ziel nicht bestätigt (dropEffect ' + (w || '?') + '). Bitte im Ziel nachsehen.'), !(w && w !== 'none')); diagnose();
+      });
+      h.appendChild(el);
+    });
   }
   function dropEinrichten(z) {
     z.addEventListener('dragenter', function (ev) { ev.preventDefault(); z.style.background = '#e5f1f9'; });
@@ -2090,7 +2117,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 51, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 52, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
@@ -2121,6 +2148,7 @@
         '  letztes Laden: ' + S.issCacheZ.treffer + ' aus dem Zwischenspeicher, ' + S.issCacheZ.neu + ' neu gelesen. „Zwischenspeicher leeren“ oder „↻“ leert den Speicher.');
     }
     if (S.dropInfo) { z.push('', 'Letzter Drop:'); S.dropInfo.forEach(function (c) { z.push('  ' + c); }); }
+    if (S.ziehInfo) { z.push('', 'Herausziehen (Adapter 52):'); S.ziehInfo.forEach(function (c) { z.push('  ' + c); }); }
     if (S.personInfo) { var pp = S.personInfo; z.push('', 'Person: ' + (pp.voll || '-') + ', Benutzername ' + (pp.login || '-') + ' (aus ' + pp.quelle + (pp.fehler ? ', pno-Fehler: ' + pp.fehler : '') + ')' + (pp.issues ? ', ' + pp.issues : '')); }
     if (S.bmInfo && S.bmInfo.length) { z.push('', 'Bookmark-Ordner:'); S.bmInfo.forEach(function (c) { z.push('  ' + c); }); }
     if (S.zgInfo && S.zgInfo.length) { z.push('', 'Zeichnungen:'); S.zgInfo.forEach(function (c) { z.push('  ' + c); }); }
@@ -2179,7 +2207,7 @@
     root.innerHTML =
       '<div class="td-w" style="position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;background:#0b1220;color:#3d3d3d;font:13px/1.35 system-ui,Segoe UI,Arial,sans-serif">' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-bottom:1px solid #e2e4e3;accent-color:#368ec4">' +
-      '<div class="td-dz" title="Ein Objekt aus einer 3DEXPERIENCE-Suche hierher ziehen: Physical Product (Struktur abwärts), Bookmark, Projekt, Issue, Person, Highlight Presentation oder Markup" style="border:2px dashed #368ec4;border-radius:4px;padding:3px 10px;color:#368ec4;white-space:nowrap">⤓ Objekt hierher ziehen</div>' +
+      '<span class="td-zh" style="display:none;gap:4px"></span><div class="td-dz" title="Ein Objekt aus einer 3DEXPERIENCE-Suche hierher ziehen: Physical Product (Struktur abwärts), Bookmark, Projekt, Issue, Person, Highlight Presentation oder Markup" style="border:2px dashed #368ec4;border-radius:4px;padding:3px 10px;color:#368ec4;white-space:nowrap">⤓ Objekt hierher ziehen</div>' +
       '<input class="td-su" type="text" placeholder="Bookmark oder Projekt (Name, ID)" title="Bookmark oder Projekt nach Name oder ID suchen" style="' + feld + ';width:190px" />' +
       '<button class="td-sb" style="' + knopf + '">Suchen</button>' +
       '<select class="td-tr" style="' + feld + ';max-width:260px;display:none"></select>' +
