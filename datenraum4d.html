@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="92">
+<meta name="4deep-darstellung" content="93">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -181,7 +181,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 92 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 93 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -4082,12 +4082,16 @@ function uebProfilKnoepfe(n){const a=$('puebe'),b=$('pueb');if(a)a.onclick=e=>{e
  if(b)b.onclick=e=>{e.stopPropagation();const st=uebStapel(n);if(st)uebDazu(st.L,st.k+' = '+st.w);zeigeProfil(n.i)}}
 function uebInhalt(L){const u=(D&&D.uebergabe)||{},kopf=Object.assign({protocol:'3DXContent',version:'1.1.0'},u.kopf||{}),v=u.vorlage||{};
  return Object.assign({},kopf,{data:{items:L.map(n=>Object.assign({},v,{objectId:n.o.dx.objectId,objectType:n.o.dx.objectType,displayName:n.name,displayType:(TY[n.ty]||{}).label||n.o.dx.objectType}))}})}
-function uebMalen(){const el=$('ueb'),L=uebN();if(!L.length&&!N.some(n=>n.o.dx)){el.style.display='none';return}el.style.display='flex';
+// Version 93 (Test des Nutzers: aus der Darstellung gezogen schaltet das Dashboard keinen Reiter um, aus der Widget-Leiste schon): eingebettet meldet 4Deep die Liste
+// an das Widget ({quelle:'3deep',uebergabe:{items}}, Adapter 54), der Griff liegt dann in der Leiste; lokal bleibt der Griff hier.
+let UEB_GEMELDET='';function uebMelden(L){if(window.parent===window)return;const items=L.map(n=>({objectId:n.o.dx.objectId,objectType:n.o.dx.objectType,displayName:n.name,displayType:(TY[n.ty]||{}).label||n.o.dx.objectType}));
+ const t=JSON.stringify(items);if(t===UEB_GEMELDET)return;UEB_GEMELDET=t;try{parent.postMessage({quelle:'3deep',uebergabe:{items}},'*')}catch(_){}}
+function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);if(!L.length&&!N.some(n=>n.o.dx)){el.style.display='none';return}el.style.display='flex';
  const typen={};L.forEach(n=>{const t=(TY[n.ty]||{}).label||n.ty;typen[t]=(typen[t]||0)+1});const sv=uebSichtbar().filter(n=>!UEB.ids.includes(n.id)).length,ohne=N.filter(n=>!n.o.dx).length;
  const profAuf=$('prof').style.display==='block';if(UEB.zu||profAuf&&!UEB.auf){el.innerHTML='<h3>Übergabeliste ('+L.length+')'+(UEB.hinweis?' <span class="m" style="cursor:default">'+esc(UEB.hinweis)+'</span>':'')+' <span id="uebauf" title="aufklappen">▴</span></h3>';$('uebauf').onclick=()=>{UEB.zu=false;if($('prof').style.display==='block')UEB.auf=true;uebMalen()};return}
  el.innerHTML='<h3>Übergabeliste ('+L.length+') <span id="uebzu" title="einklappen">▾</span></h3><div class="m">'+(Object.entries(typen).map(([t,c])=>c+' '+esc(t)).join(' · ')||'leer')+(UEB.hinweis?' · '+esc(UEB.hinweis):'')+'</div>'+
   '<div class="ul">'+L.slice(0,300).map(n=>'<div data-i="'+n.i+'"><b>'+esc(n.name)+'</b><span class="m">'+esc((TY[n.ty]||{}).label||n.ty)+'</span><i data-w="'+n.i+'" title="aus der Liste">✕</i></div>').join('')+(L.length>300?'<div class="m">… und '+(L.length-300)+' weitere</div>':'')+'</div>'+
-  (L.length?'<span class="zh" id="uebzh" draggable="true" title="In eine andere 3DEXPERIENCE-App ziehen (auch in einen anderen Tab: über den Tab-Reiter ziehen, kurz warten). Es wird nichts geändert.">⠿ '+L.length+' Objekt'+(L.length>1?'e':'')+' ziehen</span>':'')+
+  (L.length&&window.parent!==window?'<div class="m" style="margin:4px 0;color:#bfe3ff">Zum Herausziehen: Griff „⠿ Übergabeliste ('+L.length+')“ oben in der Widget-Leiste</div>':'')+(L.length&&window.parent===window?'<span class="zh" id="uebzh" draggable="true" title="In eine andere 3DEXPERIENCE-App ziehen (auch in einen anderen Tab: über den Tab-Reiter ziehen, kurz warten). Es wird nichts geändert.">⠿ '+L.length+' Objekt'+(L.length>1?'e':'')+' ziehen</span>':'')+
   '<div class="kn">'+(sv?'<button id="uebsv" title="Alle gerade sichtbaren, übergebbaren Objekte (nach Filter, Linkchain, Zeitpunkt, Typenauswahl)">＋ alle sichtbaren ('+sv+')</button>':'')+(L.length?'<button id="uebid">IDs kopieren</button><button id="uebcsv">CSV</button><button id="uebleer">leeren</button>':'')+'</div>'+
   (ohne&&!L.length?'<div class="m" style="margin-top:4px">Objekte ohne Plattform-Kennung (Demo, CRM) sind nicht übergebbar.</div>':'');
  $('uebzu').onclick=()=>{UEB.zu=true;UEB.auf=false;uebMalen()};

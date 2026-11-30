@@ -1,4 +1,7 @@
-/* 3Deep-Widget, Adapter Version 53.
+/* 3Deep-Widget, Adapter Version 54.
+   Adapter 54 (Wunsch des Nutzers, Test: Ziehen aus der 4Deep-Darstellung schaltet keinen Dashboard-Reiter um, aus der Leiste schon): 4Deep schickt seine Übergabeliste
+   {quelle:'3deep', uebergabe:{items:[{objectId,objectType,displayName,displayType}]}}; der Adapter zeigt den Griff „⠿ Übergabeliste (n)“ in der Leiste und baut die
+   Übergabe im Format von 3DSearch (Kopf und envId/serviceId/contextId aus dem letzten echten Drop, sonst aus dem Widget). Nur im 4Deep-Widget.
    Adapter 53 (Wunsch des Nutzers, Schritt b „Übergabeliste“): im 4Deep-Widget (window.__3deepMehrfach) bekommt jedes übergebbare Objekt (Baugruppe, Teil, Zeichnung, Dokument,
    Bookmark, anderes Objekt aus dem Bookmark) das Feld dx {objectId, objectType}; oben daten.uebergabe {kopf, vorlage} für 3DXContent (Vorlage aus dem letzten echten Drop,
    sonst Tenant/3DSpace/Security Context). Die Darstellung baut daraus die Übergabe zum Herausziehen. Diagnose „Übergabe (Adapter 53)“.
@@ -1870,6 +1873,7 @@
   window.addEventListener('message', function (e) {
     var m = e.data; if (!m || m.quelle !== '3deep' || !S.frame || e.source !== S.frame.contentWindow) return;
     if (m.download) { download(m.download, m.name); return; }
+    if (m.uebergabe) { uebergabeGriff(m.uebergabe); return; }   // Adapter 54
     if (m.bereit) { S.bereit = true; if (S.wartend) sende(S.wartend); }  // Adapter 31: keine Steuerungsvorgabe mehr, die Darstellung bleibt bei CATIA (Wunsch des Nutzers)
   });
 
@@ -1968,6 +1972,37 @@
       });
       h.appendChild(el);
     });
+  }
+  // Adapter 54: Griff für die Übergabeliste aus 4Deep in der Leiste (dort erkennt das Dashboard das Ziehen und schaltet Reiter um)
+  function uebergabeInhalt(liste) {
+    var v = S.dxQuelle || null, kopf = {}, vl = (v && v.vorlage) || { envId: S.tenant || '', serviceId: '3DSpace', contextId: S.ctx || '' };
+    Object.keys((v && v.kopf) || { protocol: '3DXContent', version: '2.1' }).forEach(function (k) { kopf[k] = ((v && v.kopf) || { protocol: '3DXContent', version: '2.1' })[k]; });
+    kopf.protocol = '3DXContent';
+    var mitI3dx = !v || !v.felder || v.felder.indexOf('i3dx') >= 0;
+    kopf.data = { items: liste.map(function (x) {
+      var it = { envId: vl.envId, serviceId: vl.serviceId, contextId: vl.contextId, objectId: String(x.objectId), objectType: String(x.objectType || ''), displayName: String(x.displayName || x.objectId) };
+      if (mitI3dx) it.i3dx = ''; it.displayType = String(x.displayType || x.objectType || ''); return it; }) };
+    return JSON.stringify(kopf);
+  }
+  function uebergabeGriff(u) {
+    var h = q('.td-ul'); if (!h || !(+window.__3deepMehrfach > 1)) return;
+    var liste = (u && Array.isArray(u.items) ? u.items : []).filter(function (x) { return x && x.objectId; });
+    S.uebListe = liste; h.innerHTML = '';
+    if (!liste.length) { h.style.display = 'none'; return; }
+    var el = document.createElement('span'); el.textContent = '⠿ Übergabeliste (' + liste.length + ')'; el.draggable = true;
+    el.title = liste.length + ' Objekte aus der 4Deep-Übergabeliste in eine andere App ziehen (anderer Reiter: über den Reiter ziehen und kurz warten). Es wird nichts geändert.';
+    el.style.cssText = 'border:1px solid #368ec4;border-radius:4px;padding:3px 8px;color:#fff;background:#368ec4;cursor:grab;white-space:nowrap;user-select:none;font-weight:600';
+    el.addEventListener('dragstart', function (ev) {
+      var txt = uebergabeInhalt(S.uebListe || []);
+      try { ev.dataTransfer.setData('text/plain', txt); ev.dataTransfer.setData('text', txt); ev.dataTransfer.effectAllowed = 'copyMove'; } catch (x) { }
+      S.ziehInfo = ['Start: Übergabeliste (' + (S.uebListe || []).length + '), ' + txt.length + ' Zeichen, Vorlage ' + (S.dxQuelle ? 'aus dem letzten Drop' : 'aus dem Widget') + ', ' + new Date().toLocaleTimeString()];
+    });
+    el.addEventListener('dragend', function (ev) {
+      var w = ''; try { w = ev.dataTransfer.dropEffect; } catch (x) { }
+      S.ziehInfo = (S.ziehInfo || []).concat(['Ende: dropEffect = ' + (w || '?')]);
+      status('Übergabeliste: ' + (w && w !== 'none' ? 'vom Ziel angenommen (' + w + ').' : 'vom Ziel nicht bestätigt. Bitte im Ziel nachsehen.'), !(w && w !== 'none')); diagnose();
+    });
+    h.appendChild(el); h.style.display = 'inline-flex';
   }
   function dropEinrichten(z) {
     z.addEventListener('dragenter', function (ev) { ev.preventDefault(); z.style.background = '#e5f1f9'; });
@@ -2154,7 +2189,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 53, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 54, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
@@ -2245,7 +2280,7 @@
     root.innerHTML =
       '<div class="td-w" style="position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;background:#0b1220;color:#3d3d3d;font:13px/1.35 system-ui,Segoe UI,Arial,sans-serif">' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-bottom:1px solid #e2e4e3;accent-color:#368ec4">' +
-      '<span class="td-zh" style="display:none;gap:4px"></span><div class="td-dz" title="Ein Objekt aus einer 3DEXPERIENCE-Suche hierher ziehen: Physical Product (Struktur abwärts), Bookmark, Projekt, Issue, Person, Highlight Presentation oder Markup" style="border:2px dashed #368ec4;border-radius:4px;padding:3px 10px;color:#368ec4;white-space:nowrap">⤓ Objekt hierher ziehen</div>' +
+      '<span class="td-zh" style="display:none;gap:4px"></span><span class="td-ul" style="display:none"></span><div class="td-dz" title="Ein Objekt aus einer 3DEXPERIENCE-Suche hierher ziehen: Physical Product (Struktur abwärts), Bookmark, Projekt, Issue, Person, Highlight Presentation oder Markup" style="border:2px dashed #368ec4;border-radius:4px;padding:3px 10px;color:#368ec4;white-space:nowrap">⤓ Objekt hierher ziehen</div>' +
       '<input class="td-su" type="text" placeholder="Bookmark oder Projekt (Name, ID)" title="Bookmark oder Projekt nach Name oder ID suchen" style="' + feld + ';width:190px" />' +
       '<button class="td-sb" style="' + knopf + '">Suchen</button>' +
       '<select class="td-tr" style="' + feld + ';max-width:260px;display:none"></select>' +
