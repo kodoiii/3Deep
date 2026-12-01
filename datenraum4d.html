@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="93">
+<meta name="4deep-darstellung" content="94">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -69,6 +69,9 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #ueb{position:fixed;right:10px;bottom:44px;width:300px;max-height:46%;display:none;flex-direction:column;z-index:21;background:rgba(18,24,38,.82);border:1px solid rgba(255,255,255,.28);border-radius:12px;color:#fff;font-size:12px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #ueb h3{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center}#ueb h3 span{cursor:pointer;opacity:.7}#ueb .m{color:rgba(255,255,255,.65)}
 #ueb .ul{overflow:auto;flex:1;min-height:30px;margin:4px 0;border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15)}#ueb .ul div{display:flex;gap:6px;padding:2px 0;cursor:pointer}#ueb .ul div:hover{background:rgba(255,255,255,.08)}#ueb .ul b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ueb .ul i{font-style:normal;opacity:.6;cursor:pointer}
+#ueb button.an{background:#2f6fd6;border-color:#7cc4ff}#ueb .ul div.gk{color:#bfe3ff;font-weight:600;border-bottom:1px solid rgba(255,255,255,.1)}#ueb .ul div.gk b{font-weight:600}
+#uebr{position:fixed;z-index:22;border:1.5px dashed #7cc4ff;background:rgba(61,155,255,.12);pointer-events:none;display:none}body.sammeln #cv{cursor:copy}
+.uep{margin-left:6px;padding:0 6px;border:1px solid #7cc4ff;border-radius:6px;color:#bfe3ff;cursor:pointer;font-weight:600;flex:none}.uep:hover{background:rgba(124,196,255,.2)}
 #ueb .zh{display:block;text-align:center;padding:7px;margin:4px 0;border:1.5px dashed #7cc4ff;border-radius:8px;color:#bfe3ff;background:rgba(124,196,255,.12);cursor:grab;user-select:none;font-weight:600}
 #ueb .kn{display:flex;flex-wrap:wrap;gap:4px}#ueb button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;padding:2px 7px;font-size:11.5px;cursor:pointer}#ueb button:hover{background:rgba(255,255,255,.18)}
 /* Version 89 (Wunsch des Nutzers): Zeitleiste dezent und halbtransparent wie das Suchfeld, Legende oben in der Fenstermitte (gleiche Achse wie Suchfeld und Ladekugel) */
@@ -181,7 +184,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 93 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 94 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1245,6 +1248,7 @@ function tastenNeu(e){const m=e.buttons|0,alt=maske;maske=m;tasten[0]=!!(m&1);ta
  if(neu){if(!alt){bewegtMaus=0;zug={x:e.clientX,y:e.clientY}}if((neu&2)&&(m&4))zoomModus='bereit'}   // Mitte halten + Rechtsklick = Zoommodus (CATIA)
  if(los){
   if((los&2)&&zoomModus==='bereit'){zoomModus=bewegtMaus<4?true:false}
+  if(bewegtMaus<4&&(los&1)&&!(m&6)&&!(alt&6)&&UEB.sm&&!DM.on){const i=treffer(e);if(i>=0&&N[i].o.dx){uebUmschalten(N[i]);return}}
   if(bewegtMaus<4&&(los&1)&&!(m&6)&&!(alt&6)){const i=treffer(e),sk=skyKlick(e,i),k=i<0&&!sk?trefferK(e):null;waehle(i);if(i!==prof.i)schliesseProfil();if(k)zeigeProfilE(k,e.clientX,e.clientY)}   // Klick links = Auswahl mit Detailfeld
   if(bewegtMaus<4&&(los&2)&&!(alt&4)){const i=treffer(e);if(i>=0){waehle(i);zeigeProfil(i)}else{const k=trefferK(e);if(k)zeigeProfilE(k,e.clientX,e.clientY);else schliesseProfil()}}   // Rechtsklick = Profilkarte am Objekt (wie 3Deep)
   if(los&4)zoomModus=false;
@@ -1252,10 +1256,11 @@ function tastenNeu(e){const m=e.buttons|0,alt=maske;maske=m;tasten[0]=!!(m&1);ta
 }
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});   // kein Autoscroll bei Mittelklick
-cv.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const a=document.activeElement;if(a&&a!==document.body)a.blur();tastenNeu(e)});
+cv.addEventListener('pointerdown',e=>{if(e.button===0&&e.shiftKey&&UEB.sm&&!DM.on){UEB.rect={x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};uebRechteckZeigen()}if(e.button===1)e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const a=document.activeElement;if(a&&a!==document.body)a.blur();tastenNeu(e)});
 cv.addEventListener('pointermove',e=>{
  if(e.buttons!==maske)tastenNeu(e);   // weitere Taste gedrückt/losgelassen oder pointerup verloren
  if(!zug){hover(e);return}
+ if(UEB.rect){UEB.rect.x1=e.clientX;UEB.rect.y1=e.clientY;uebRechteckZeigen();bewegtMaus+=4;return}
  const dx=e.clientX-zug.x,dy=e.clientY-zug.y;zug={x:e.clientX,y:e.clientY};bewegtMaus+=Math.abs(dx)+Math.abs(dy);
  if(tasten[1]&&zoomModus===true)zoomen(Math.exp(dy*.01));
  else if(tasten[1]&&tasten[2])drehen(dx,dy);
@@ -1264,9 +1269,9 @@ cv.addEventListener('pointermove',e=>{
  else if(tasten[0]&&e.ctrlKey)schieben(dx,dy);
  else if(tasten[0])drehen(dx,dy);
 });
-cv.addEventListener('pointerup',e=>tastenNeu(e));
+cv.addEventListener('pointerup',e=>{const R=UEB.rect;if(R){UEB.rect=null;uebRechteckZeigen();if(Math.abs(R.x1-R.x0)+Math.abs(R.y1-R.y0)>6){const L=uebRechteck(R.x0,R.y0,R.x1,R.y1);uebDazu(L,'Rechteck');bewegtMaus=99}}tastenNeu(e)});
 cv.addEventListener('pointerleave',()=>{if(!zug){$('tip').style.display='none';if(hov>=0){hov=-1;faerben();neu()}}});
-cv.addEventListener('pointercancel',tastenLoesen);cv.addEventListener('lostpointercapture',e=>{if(!e.buttons)tastenLoesen()});addEventListener('blur',tastenLoesen);
+cv.addEventListener('pointercancel',()=>{UEB.rect=null;uebRechteckZeigen();tastenLoesen()});cv.addEventListener('lostpointercapture',e=>{if(!e.buttons)tastenLoesen()});addEventListener('blur',tastenLoesen);
 cv.addEventListener('dblclick',e=>{const n=treffer(e);if(layout==='skyline'&&SKY){clearTimeout(SKY_KL);const sk=n<0?skyKoerper(e):null,f=n>=0&&SKY.F.includes(N[n])?N[n]:sk&&!sk.typ?sk.f:null;if(f){SKY_AUF={f:null,offen:new Set()};skyFlug(f);return}if(n<0&&!sk&&SKY_AUF.f){SKY_AUF={f:null,offen:new Set()};setzeLayout('skyline',false);heim();neu();return}}nutzerSteuert();if(n<0){heim();return}K.zZiel.copy(N[n].pos);K.zDist=Math.max(12,N[n].r*14);K.flug=true;neu()});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomen(Math.exp(e.deltaY*.0012))},{passive:false});
 const ray=new T.Raycaster(),mausV=new T.Vector2();
@@ -1378,7 +1383,7 @@ function massnahmenZeigen(){const L=(D&&D.massnahmen||[]).filter(m=>m&&(m.text||
  el.innerHTML='<span class="x" id="masx">✕</span><h2>Handlungsliste'+(FOKUS?' · '+esc(firmenName(FOKUS)):'')+'</h2><select id="masr"><option value="alle">alle Rollen</option>'+rollen.map(r=>'<option'+(r===MAS_R?' selected':'')+'>'+esc(r)+'</option>').join('')+'</select>'+(qn.length>1?' <select id="masq"><option value="alle">alle Quellen</option>'+qn.map(q=>'<option'+(q===MAS_Q?' selected':'')+'>'+esc(q)+'</option>').join('')+'</select>':'')+(D.massnahmenStand?'<div class="m" style="color:var(--mu)">'+esc(D.massnahmenStand)+'</div>':'')+
   '<div class="sum">'+[1,2,3].map(p=>'<span class="p p'+p+'">P'+p+'</span> '+PN[p]+' '+np[p-1]).join(' · ')+'<br><span style="color:var(--mu)">'+esc(D.massnahmenHinweis||'Regelbasiert aus den Daten; vor dem Handeln fachlich prüfen.')+'</span></div>'+
   S.map((m,k)=>{const ids=(m.ids||[]).filter(id=>byId[id]);return'<div class="ev" data-k="'+k+'"><span class="p p'+m.prio+'" title="Priorität '+PN[m.prio]+'">P'+m.prio+'</span><span>'+(m.quelle==='KI'?'<span class="ki" title="vom KI-Agenten – vor dem Handeln prüfen">KI</span> ':'')+(masFirma(m)?'<b class="fi">'+esc(masFirma(m))+'</b> · ':'')+(m.signal?'<b>'+esc(m.signal)+'</b> · ':'')+esc(m.text||'')+'</span>'+(m.beleg?'<span class="e">Beleg: '+esc(m.beleg)+'</span>':'')+(m.fehlt&&m.fehlt.length?'<span class="e nok">nicht gefunden: '+esc(m.fehlt.join(', '))+'</span>':'')+
-   '<span class="w">'+[m.rolle,m.t,ids.length?ids.length+' Objekt'+(ids.length>1?'e':'')+(ids.length>1?' (Klick: nächstes)':''):''].filter(Boolean).map(esc).join(' · ')+'</span></div>'}).join('')+(S.length?'':'<div class="m">keine Maßnahmen</div>')+'<div id="masaus">'+(L.some(m=>m.quelle==='Projekt')?ausHtml():'')+'</div>';
+   uebPlus(m)+'<span class="w">'+[m.rolle,m.t,ids.length?ids.length+' Objekt'+(ids.length>1?'e':'')+(ids.length>1?' (Klick: nächstes)':''):''].filter(Boolean).map(esc).join(' · ')+'</span></div>'}).join('')+(S.length?'':'<div class="m">keine Maßnahmen</div>')+'<div id="masaus">'+(L.some(m=>m.quelle==='Projekt')?ausHtml():'')+'</div>';
  el.style.display='block';$('masx').onclick=()=>{el.style.display='none';masKetteAus()};$('masr').onchange=ev=>{MAS_R=ev.target.value;massnahmenZeigen()};if($('masq'))$('masq').onchange=ev=>{MAS_Q=ev.target.value;massnahmenZeigen()};
  el.querySelectorAll('.ev[data-k]').forEach(d=>d.onclick=()=>masSpringen(S[+d.dataset.k]));$('masaus').onclick=e=>{ausKlick(e)}}
 // Version 59: Projektpunkt mit Kette (wie 3Deep): Lichtpunkte laufen entlang der Kette, Flug auf die ganze Kette, Objekt gewählt; noch ein Klick hebt auf
@@ -1575,7 +1580,7 @@ function lageberichtZeigen(nur){const c=D.skyline,F=nur?[nur]:skyFirmen(),M=masL
  const R=F.map(f=>{const mf=M.filter(m=>m._f===firmenName(f)).sort((a,b)=>a.prio-b.prio||String(b.t||'').localeCompare(String(a.t||'')));return{f,mf,p1:mf.filter(m=>m.prio===1).length,p2:mf.filter(m=>m.prio===2).length}}).sort((a,b)=>b.p1-a.p1||b.p2-a.p2||(kzv(b.f,c.hoehe)||0)-(kzv(a.f,c.hoehe)||0));
  const S=[];let h='<span class="x" id="masx">✕</span><h2>Lagebericht'+(nur?' · '+esc(firmenName(nur)):'')+'</h2><div class="sum"><b>'+F.length+' Firmen</b> · '+esc(c.titelHoehe||c.hoehe)+' gesamt '+eur(sum)+'<br><span class="p p1">P1</span> '+p1+' · <span class="p p2">P2</span> '+p2+' · Reihenfolge: dringendste Firma zuerst<br><span style="color:var(--mu)">'+esc(D.massnahmenHinweis||'Regelbasiert aus den Daten; vor dem Handeln fachlich prüfen.')+'</span></div>';
  R.forEach((r,k)=>{const f=r.f,me=f.o.meta||{},g=kzv(f,c.pfeil);h+='<div class="lf" data-f="'+f.i+'" title="Klick: nur diese Firma zeigen"><b>'+esc(firmenName(f))+'</b><span class="k">'+esc(c.titelHoehe||c.hoehe)+' '+eur(kzv(f,c.hoehe))+' · '+esc(c.farbe)+' '+esc(me[c.farbe]||'–')+(isFinite(g)?' · Wachstum '+(g>=0?'+':'')+Math.round(g)+' %':'')+' · '+(r.p1||r.p2?[r.p1?r.p1+' × P1':'',r.p2?r.p2+' × P2':''].filter(Boolean).join(', '):'keine dringenden Signale')+'</span></div>';
-  r.mf.slice(0,3).forEach(m=>{S.push(m);h+='<div class="ev" data-k="'+(S.length-1)+'"><span class="p p'+m.prio+'" title="Priorität '+PN[m.prio]+'">P'+m.prio+'</span><span>'+(m.signal?'<b>'+esc(m.signal)+'</b> · ':'')+esc(m.text||'')+'</span><span class="w">'+[m.rolle,m.t].filter(Boolean).map(esc).join(' · ')+(r.mf.length>3&&m===r.mf[2]?' · '+(r.mf.length-3)+' weitere in der Handlungsliste':'')+'</span></div>'})});
+  r.mf.slice(0,3).forEach(m=>{S.push(m);h+='<div class="ev" data-k="'+(S.length-1)+'"><span class="p p'+m.prio+'" title="Priorität '+PN[m.prio]+'">P'+m.prio+'</span><span>'+(m.signal?'<b>'+esc(m.signal)+'</b> · ':'')+esc(m.text||'')+'</span>'+uebPlus(m)+'<span class="w">'+[m.rolle,m.t].filter(Boolean).map(esc).join(' · ')+(r.mf.length>3&&m===r.mf[2]?' · '+(r.mf.length-3)+' weitere in der Handlungsliste':'')+'</span></div>'})});
  if(!F.length)h+='<div class="m">keine Firmen mit Kennzahlen</div>';
  el.innerHTML=h;el.style.display='block';$('masx').onclick=()=>{el.style.display='none'};
  el.querySelectorAll('.lf').forEach(d=>d.onclick=()=>fokusFirma(N[+d.dataset.f]));el.querySelectorAll('.ev').forEach(d=>d.onclick=()=>masSpringen(S[+d.dataset.k]))}
@@ -4034,7 +4039,8 @@ function kZeigen(){if(DM.on)return;const inf=$('kinfo'),n=sel>=0?N[sel]:null;if(
  if(!R.pfade.length||R.pfade.every(p=>p.length<2)){KUI=null;DM.pfad=null;$('kres').innerHTML='Kein Pfad gefunden. Linktypen, Richtung (&gt; / &lt;) und Zeitpunkt prüfen.';neu();return}
  KUI=R;dmAusblenden(R.nodes);DM.pfad=R.segs;
  const zz=new Map();R.pfade.forEach(p=>{const z=p[p.length-1];zz.set(z,(zz.get(z)||0)+1)});const Z=[...zz.keys()].sort((a,b)=>String(a.ty).localeCompare(String(b.ty))||String(a.name).localeCompare(String(b.name),'de'));
- $('kres').innerHTML='<b style="color:var(--tx)">'+R.pfade.length+' Pfade · '+Z.length+' Zielobjekte'+(R.gekuerzt?' (gekürzt)':'')+'</b><div style="margin-top:3px">Zielobjekte (Klick = anfliegen):</div>'+Z.slice(0,60).map(z=>'<div class="it" data-i="'+z.i+'" style="color:var(--tx)">'+esc(z.name||z.id)+' <span class="m">'+esc((TY[z.ty]||{}).label||z.ty)+' · '+zz.get(z)+'</span></div>').join('')+(Z.length>60?'<div>… weitere nicht gelistet</div>':'');
+ $('kres').innerHTML='<b style="color:var(--tx)">'+R.pfade.length+' Pfade · '+Z.length+' Zielobjekte'+(R.gekuerzt?' (gekürzt)':'')+'</b><div style="margin-top:3px">Zielobjekte (Klick = anfliegen):</div>'+Z.slice(0,60).map(z=>'<div class="it" data-i="'+z.i+'" style="color:var(--tx)">'+esc(z.name||z.id)+' <span class="m">'+esc((TY[z.ty]||{}).label||z.ty)+' · '+zz.get(z)+'</span></div>').join('')+(Z.length>60?'<div>… weitere nicht gelistet</div>':'')+uebKetteKnoepfe(Z,R);
+ const kz=$('kuez'),ka=$('kuea');if(kz)kz.onclick=()=>uebDazu(Z,'Linkchain-Ziele');if(ka)ka.onclick=()=>uebDazu([...R.nodes],'Linkchain');
  $('kres').querySelectorAll('.it').forEach(e2=>e2.onclick=()=>{const j=+e2.dataset.i;sel=j;faerben();zeigeProfil(j);nutzerSteuert();K.zZiel.copy(N[j].pos);K.flug=true;neu()});
  nutzerSteuert();const z=heimZiel([...R.nodes]);if(z){K.zZiel.copy(z.c);K.zDist=z.d*1.2;K.flug=true}neu()}
 function suche(){const q=$('q').value.trim().toLowerCase(),r=$('qres');if(!q){r.innerHTML='';return[]}
@@ -4070,15 +4076,19 @@ const DEMO_BM={titel:'Demo: Bookmarks aufräumen',tempo:1,stationen:[
 function bmDemoStart(){if(DM.on)return demoStop();if(BMD.bm().length<2){const l=$('leer');l.style.display='';l.textContent='Für die Demo „Bookmarks aufräumen“ zuerst mehrere Bookmarks laden (im Widget: in 3DSearch markieren und auf das Drop-Feld ziehen).';return}demoAbspielen(DEMO_BM)}
 // Version 91 (Wunsch des Nutzers): Übergabeliste. Objekte mit Feld dx {objectId, objectType} (Adapter 53 oder JSON) sammeln und als 3DXContent herausziehen
 // (Format wie die Übergabe aus 3DSearch: Kopf + data.items mit envId/serviceId/contextId aus daten.uebergabe.vorlage). Liste über Layoutwechsel und Nachladen hinweg (nach ID).
-const UEB={ids:[],zu:false};
+const UEB={ids:[],zu:false,sm:false,tzu:new Set(),hl:-1,rect:null};
 function uebN(){const m=new Map(N.map(n=>[n.id,n]));return UEB.ids.map(id=>m.get(id)).filter(Boolean)}
 function uebDazu(L,woher){let neu=0;L.forEach(n=>{if(n&&n.o.dx&&!UEB.ids.includes(n.id)){UEB.ids.push(n.id);neu++}});UEB.zu=false;UEB.hinweis=neu?'+ '+neu+(woher?' ('+woher+')':''):'schon in der Liste';uebMalen();return neu}
 function uebWeg(n){UEB.ids=UEB.ids.filter(x=>x!==n.id);uebMalen()}
 function uebSichtbar(){return N.filter(n=>n.o.dx&&sichtbar(n)&&n.sZiel>0&&!n.dmAus)}
 function uebStapel(n){if(layout!=='attr')return null;const k=$('at').value;if(!k)return null;const w=attrWert(n,k);return{k,w,L:N.filter(x=>x.o.dx&&attrWert(x,k)===w)}}
-function uebProfil(n){if(!n.o.dx)return'';const drin=UEB.ids.includes(n.id),st=uebStapel(n);
- return'<div style="margin:4px 0 6px;display:flex;gap:6px;flex-wrap:wrap"><button id="puebe">'+(drin?'− aus Übergabeliste':'＋ Übergabeliste')+'</button>'+(st&&st.L.length>1?'<button id="pueb" title="Alle Objekte mit '+esc(st.k)+' = '+esc(st.w)+'">＋ ganzer Stapel „'+esc(st.w.slice(0,24))+'“ ('+st.L.length+')</button>':'')+'</div>'}
-function uebProfilKnoepfe(n){const a=$('puebe'),b=$('pueb');if(a)a.onclick=e=>{e.stopPropagation();if(UEB.ids.includes(n.id))uebWeg(n);else uebDazu([n],'');zeigeProfil(n.i)};
+function uebProfil(n){if(!n.o.dx)return'';const drin=UEB.ids.includes(n.id),st=uebStapel(n),rf=uebRevFam(n),vg=uebVergleich(n);
+ return'<div style="margin:4px 0 6px;display:flex;gap:6px;flex-wrap:wrap"><button id="puebe">'+(drin?'− aus Übergabeliste':'＋ Übergabeliste')+'</button>'+(st&&st.L.length>1?'<button id="pueb" title="Alle Objekte mit '+esc(st.k)+' = '+esc(st.w)+'">＋ ganzer Stapel „'+esc(st.w.slice(0,24))+'“ ('+st.L.length+')</button>':'')+
+  (vg?'<button id="puebv" title="Beide Revisionen in die Übergabeliste, z. B. für Compare">Zum Vergleich: diese + '+(vg[0]===n?'nächste':'vorige')+' Revision</button>':'')+'</div>'+
+  (rf.length>1?'<div class="m" style="margin:-2px 0 6px">Revisionen dieser Familie (Häkchen = in der Übergabeliste):<div id="puebr" style="display:flex;flex-wrap:wrap;gap:2px 10px;margin-top:2px">'+rf.map(m=>'<label style="display:inline-flex;gap:3px;align-items:center;cursor:pointer'+(m===n?';font-weight:600':'')+'"><input type="checkbox" data-r="'+m.i+'"'+(UEB.ids.includes(m.id)?' checked':'')+'>'+esc(m.rev||'#'+(m.kette.i+1))+'</label>').join('')+'</div></div>':'')}
+function uebProfilKnoepfe(n){const a=$('puebe'),b=$('pueb'),v=$('puebv'),r=$('puebr');
+ if(v)v.onclick=e=>{e.stopPropagation();const vg=uebVergleich(n);if(vg)uebDazu(vg,'Vergleich');zeigeProfil(n.i)};
+ if(r)r.querySelectorAll('input[data-r]').forEach(c=>c.onclick=e=>{e.stopPropagation();const m=N[+c.dataset.r];if(c.checked)uebDazu([m],'Revision');else uebWeg(m)});if(a)a.onclick=e=>{e.stopPropagation();if(UEB.ids.includes(n.id))uebWeg(n);else uebDazu([n],'');zeigeProfil(n.i)};
  if(b)b.onclick=e=>{e.stopPropagation();const st=uebStapel(n);if(st)uebDazu(st.L,st.k+' = '+st.w);zeigeProfil(n.i)}}
 function uebInhalt(L){const u=(D&&D.uebergabe)||{},kopf=Object.assign({protocol:'3DXContent',version:'1.1.0'},u.kopf||{}),v=u.vorlage||{};
  return Object.assign({},kopf,{data:{items:L.map(n=>Object.assign({},v,{objectId:n.o.dx.objectId,objectType:n.o.dx.objectType,displayName:n.name,displayType:(TY[n.ty]||{}).label||n.o.dx.objectType}))}})}
@@ -4086,23 +4096,70 @@ function uebInhalt(L){const u=(D&&D.uebergabe)||{},kopf=Object.assign({protocol:
 // an das Widget ({quelle:'3deep',uebergabe:{items}}, Adapter 54), der Griff liegt dann in der Leiste; lokal bleibt der Griff hier.
 let UEB_GEMELDET='';function uebMelden(L){if(window.parent===window)return;const items=L.map(n=>({objectId:n.o.dx.objectId,objectType:n.o.dx.objectType,displayName:n.name,displayType:(TY[n.ty]||{}).label||n.o.dx.objectType}));
  const t=JSON.stringify(items);if(t===UEB_GEMELDET)return;UEB_GEMELDET=t;try{parent.postMessage({quelle:'3deep',uebergabe:{items}},'*')}catch(_){}}
-function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);if(!L.length&&!N.some(n=>n.o.dx)){el.style.display='none';return}el.style.display='flex';
- const typen={};L.forEach(n=>{const t=(TY[n.ty]||{}).label||n.ty;typen[t]=(typen[t]||0)+1});const sv=uebSichtbar().filter(n=>!UEB.ids.includes(n.id)).length,ohne=N.filter(n=>!n.o.dx).length;
- const profAuf=$('prof').style.display==='block';if(UEB.zu||profAuf&&!UEB.auf){el.innerHTML='<h3>Übergabeliste ('+L.length+')'+(UEB.hinweis?' <span class="m" style="cursor:default">'+esc(UEB.hinweis)+'</span>':'')+' <span id="uebauf" title="aufklappen">▴</span></h3>';$('uebauf').onclick=()=>{UEB.zu=false;if($('prof').style.display==='block')UEB.auf=true;uebMalen()};return}
+function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();if(!L.length&&!N.some(n=>n.o.dx)){el.style.display='none';UEB.sm=false;document.body.classList.remove('sammeln');return}el.style.display='flex';
+ const typen={};L.forEach(n=>{const t=uebTyp(n);typen[t]=(typen[t]||0)+1});const sv=uebSichtbar().filter(n=>!UEB.ids.includes(n.id)).length,ohne=N.filter(n=>!n.o.dx).length;
+ const smK='<button id="uebsm" class="'+(UEB.sm?'an':'')+'" title="Sammelmodus (Taste S): Klick auf ein Objekt = in die Liste / heraus, Umschalt+Ziehen = Rechteck, alles darin dazu. Taste U = ausgewähltes Objekt dazu.">🧺 Sammeln'+(UEB.sm?' an':'')+'</button>';
+ const profAuf=$('prof').style.display==='block';if(UEB.zu||profAuf&&!UEB.auf){el.innerHTML='<h3>Übergabeliste ('+L.length+')'+(UEB.hinweis?' <span class="m" style="cursor:default">'+esc(UEB.hinweis)+'</span>':'')+(UEB.sm?' <span id="uebsm2" title="Sammelmodus aus (S)" style="color:#7cc4ff;opacity:1">🧺</span>':'')+' <span id="uebauf" title="aufklappen">▴</span></h3>';$('uebauf').onclick=()=>{UEB.zu=false;if($('prof').style.display==='block')UEB.auf=true;uebMalen()};const s2=$('uebsm2');if(s2)s2.onclick=()=>uebSammeln(false);return}
+ const gr=new Map();L.forEach(n=>{const t=uebTyp(n);if(!gr.has(t))gr.set(t,[]);gr.get(t).push(n)});let ul='',z=0;
+ gr.forEach((A,t)=>{const zu=UEB.tzu.has(t);if(gr.size>1||zu)ul+='<div class="gk" data-t="'+esc(t)+'" title="Klick = ein-/ausklappen"><b>'+(zu?'▸ ':'▾ ')+esc(t)+' ('+A.length+')</b><i data-wt="'+esc(t)+'" title="alle '+esc(t)+' aus der Liste">✕</i></div>';
+  if(!zu)A.forEach(n=>{if(z++<300)ul+='<div data-i="'+n.i+'"><b>'+esc(n.name)+'</b><span class="m">'+esc(n.rev?'Rev. '+n.rev:gr.size>1?'':t)+'</span><i data-w="'+n.i+'" title="aus der Liste">✕</i></div>'})});
+ const rh=uebRevHinweise(L),nurBg=L.some(uebBg)&&L.some(n=>!uebBg(n));
  el.innerHTML='<h3>Übergabeliste ('+L.length+') <span id="uebzu" title="einklappen">▾</span></h3><div class="m">'+(Object.entries(typen).map(([t,c])=>c+' '+esc(t)).join(' · ')||'leer')+(UEB.hinweis?' · '+esc(UEB.hinweis):'')+'</div>'+
-  '<div class="ul">'+L.slice(0,300).map(n=>'<div data-i="'+n.i+'"><b>'+esc(n.name)+'</b><span class="m">'+esc((TY[n.ty]||{}).label||n.ty)+'</span><i data-w="'+n.i+'" title="aus der Liste">✕</i></div>').join('')+(L.length>300?'<div class="m">… und '+(L.length-300)+' weitere</div>':'')+'</div>'+
+  (UEB.sm?'<div class="m" style="color:#bfe3ff">Sammelmodus: Klick auf ein Objekt = dazu / heraus · Umschalt+Ziehen = Rechteck · S = aus</div>':'')+
+  rh.map(t=>'<div class="m rvh" style="color:#9fe0b0">⇄ '+esc(t)+'</div>').join('')+
+  '<div class="ul">'+ul+(z>300?'<div class="m">… und '+(z-300)+' weitere</div>':'')+'</div>'+
   (L.length&&window.parent!==window?'<div class="m" style="margin:4px 0;color:#bfe3ff">Zum Herausziehen: Griff „⠿ Übergabeliste ('+L.length+')“ oben in der Widget-Leiste</div>':'')+(L.length&&window.parent===window?'<span class="zh" id="uebzh" draggable="true" title="In eine andere 3DEXPERIENCE-App ziehen (auch in einen anderen Tab: über den Tab-Reiter ziehen, kurz warten). Es wird nichts geändert.">⠿ '+L.length+' Objekt'+(L.length>1?'e':'')+' ziehen</span>':'')+
-  '<div class="kn">'+(sv?'<button id="uebsv" title="Alle gerade sichtbaren, übergebbaren Objekte (nach Filter, Linkchain, Zeitpunkt, Typenauswahl)">＋ alle sichtbaren ('+sv+')</button>':'')+(L.length?'<button id="uebid">IDs kopieren</button><button id="uebcsv">CSV</button><button id="uebleer">leeren</button>':'')+'</div>'+
+  '<div class="kn">'+smK+(sv?'<button id="uebsv" title="Alle gerade sichtbaren, übergebbaren Objekte (nach Filter, Linkchain, Zeitpunkt, Typenauswahl)">＋ alle sichtbaren ('+sv+')</button>':'')+(nurBg?'<button id="uebbg" title="Alle Objekte außer Baugruppen aus der Liste nehmen">nur Baugruppen behalten</button>':'')+(L.length?'<button id="uebid">IDs kopieren</button><button id="uebcsv">CSV</button><button id="uebleer">leeren</button>':'')+'</div>'+
   (ohne&&!L.length?'<div class="m" style="margin-top:4px">Objekte ohne Plattform-Kennung (Demo, CRM) sind nicht übergebbar.</div>':'');
- $('uebzu').onclick=()=>{UEB.zu=true;UEB.auf=false;uebMalen()};
- el.querySelectorAll('.ul div[data-i]').forEach(d=>d.onclick=e=>{const w=e.target.dataset.w;if(w!=null){uebWeg(N[+w]);return}suSpringen(N[+d.dataset.i])});
+ $('uebzu').onclick=()=>{UEB.zu=true;UEB.auf=false;uebMalen()};$('uebsm').onclick=()=>uebSammeln(!UEB.sm);
+ el.querySelectorAll('.ul div.gk').forEach(d=>d.onclick=e=>{const w=e.target.dataset.wt,t=d.dataset.t;if(w!=null){UEB.ids=UEB.ids.filter(id=>{const n=byId[id];return!n||uebTyp(n)!==w});UEB.hinweis='';uebMalen();return}if(UEB.tzu.has(t))UEB.tzu.delete(t);else UEB.tzu.add(t);uebMalen()});
+ el.querySelectorAll('.ul div[data-i]').forEach(d=>{d.onclick=e=>{const w=e.target.dataset.w;if(w!=null){uebHl(-1);uebWeg(N[+w]);return}suSpringen(N[+d.dataset.i])};d.onmouseenter=()=>uebHl(+d.dataset.i);d.onmouseleave=()=>uebHl(-1)});
  const sv2=$('uebsv');if(sv2)sv2.onclick=()=>uebDazu(uebSichtbar(),'sichtbar');
+ const bg=$('uebbg');if(bg)bg.onclick=()=>{const v=UEB.ids.length;UEB.ids=UEB.ids.filter(id=>{const n=byId[id];return n&&uebBg(n)});UEB.hinweis='− '+(v-UEB.ids.length)+' (nur Baugruppen)';uebMalen()};
  const lr=$('uebleer');if(lr)lr.onclick=()=>{UEB.ids=[];UEB.hinweis='';uebMalen()};
  const id=$('uebid');if(id)id.onclick=()=>{const t=uebN().map(n=>n.o.dx.objectId).join('\n');try{navigator.clipboard.writeText(t);UEB.hinweis='IDs kopiert'}catch(_){UEB.hinweis='Kopieren nicht erlaubt'}uebMalen()};
  const cv=$('uebcsv');if(cv)cv.onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const z=[['Name','Typ','objectType','objectId','Reifegrad','Besitzer','Revision'].map(q).join(';')].concat(uebN().map(n=>{const m=n.o.meta||{};return[n.name,(TY[n.ty]||{}).label||n.ty,n.o.dx.objectType,n.o.dx.objectId,m.Reifegrad,m.Besitzer,m.Revision].map(q).join(';')}));
   const bl=new Blob(['﻿'+z.join('\r\n')],{type:'text/csv'}),a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='uebergabeliste.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
  const zh=$('uebzh');if(zh){zh.ondragstart=e=>{const txt=JSON.stringify(uebInhalt(uebN()));try{e.dataTransfer.setData('text/plain',txt);e.dataTransfer.setData('text',txt);e.dataTransfer.effectAllowed='copyMove'}catch(_){}UEB.zieh=txt.length};
   zh.ondragend=e=>{let w='';try{w=e.dataTransfer.dropEffect}catch(_){}UEB.hinweis=w&&w!=='none'?'vom Ziel angenommen':'Ziel hat nicht bestätigt – im Ziel nachsehen';uebMalen()}}}
+// Version 94 (Wunsch des Nutzers, Plan 30.11.): intuitiv sammeln – Sammelmodus (Taste S, Klick = dazu/heraus, Umschalt+Ziehen = Rechteck), Taste U = ausgewähltes Objekt dazu,
+// blaue Ringe an gesammelten Objekten, Listenzeile unter der Maus lässt das Objekt aufleuchten, Revisionen einer Familie in der Profilkarte, „bereit für Compare“,
+// Gruppen nach Typ ein-/ausklappbar, „nur Baugruppen behalten“, „＋“ in Linkchain-Ergebnis, Handlungsliste und Lagebericht.
+function uebKetteKnoepfe(Z,R){const z=Z.filter(n=>n.o.dx).length,a=[...R.nodes].filter(n=>n.o.dx).length;if(!a)return'';return'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+(z?'<button id="kuez">＋ Zielobjekte zur Übergabeliste ('+z+')</button>':'')+'<button id="kuea">＋ alle auf den Pfaden ('+a+')</button></div>'}
+function uebTyp(n){return(TY[n.ty]||{}).label||n.ty}
+function uebBg(n){const t=n.ty+' '+uebTyp(n);return n.ty==='asm'||istBaugruppe(n)&&!/\bpart\b|teil/i.test(t)}
+function uebRevFam(n){return n.kette&&n.kette.L.length>1?n.kette.L.filter(m=>m.o.dx):[]}
+function uebVergleich(n){const F=uebRevFam(n),i=F.indexOf(n);if(i<0||F.length<2)return null;return i>0?[F[i-1],n]:[n,F[1]]}
+function uebRevHinweise(L){const m=new Map();L.forEach(n=>{const k=n.kette&&n.kette.L.length>1?n.kette.L:null;if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(n)});
+ return[...m.values()].filter(a=>a.length>=2).map(a=>{const k=a[0].kette.L,nm=k[k.length-1].name||k[k.length-1].id;return a.length+' Revisionen von „'+nm+'“ ('+a.map(n=>n.rev||'#'+(n.kette.i+1)).join(', ')+')'+(a.length===2?' – bereit für Compare':'')})}
+function uebSammeln(an){UEB.sm=!!an&&N.some(n=>n.o.dx);document.body.classList.toggle('sammeln',UEB.sm);UEB.hinweis=UEB.sm?'Sammelmodus an':'';uebMalen()}
+function uebUmschalten(n){if(!n||!n.o.dx)return;if(UEB.ids.includes(n.id)){uebWeg(n);UEB.hinweis='− 1';uebMalen()}else uebDazu([n],'')}
+function uebHl(i){UEB.hl=i;if(hov!==i){hov=i;faerben()}uebRingBauen();neu()}
+// Rechteck (Umschalt+Ziehen im Sammelmodus): alle sichtbaren, übergebbaren Objekte, deren Mitte im Rechteck liegt
+function uebRechteck(x0,y0,x1,y1){const r=cv.getBoundingClientRect(),a=Math.min(x0,x1),b=Math.max(x0,x1),c=Math.min(y0,y1),d=Math.max(y0,y1),L=[];cam.updateMatrixWorld();
+ uebSichtbar().forEach(n=>{V.copy(n.pos).project(cam);if(V.z>1)return;const x=r.left+(V.x+1)/2*r.width,y=r.top+(1-V.y)/2*r.height;if(x>=a&&x<=b&&y>=c&&y<=d)L.push(n)});return L}
+function uebRechteckZeigen(){const R=UEB.rect;let el=$('uebr');if(!R){if(el)el.style.display='none';return}if(!el){el=document.createElement('div');el.id='uebr';document.body.appendChild(el)}
+ Object.assign(el.style,{display:'block',left:Math.min(R.x0,R.x1)+'px',top:Math.min(R.y0,R.y1)+'px',width:Math.abs(R.x1-R.x0)+'px',height:Math.abs(R.y1-R.y0)+'px'})}
+// blaue Ringe (wie die Marker, eigene Punktwolke); hervorgehobene Listenzeile: größer, weiß, pulsierend
+const uebRing=(()=>{const g=new T.BufferGeometry(),mat=new T.ShaderMaterial({transparent:true,depthWrite:false,depthTest:false,uniforms:{sk:{value:1},zt:{value:0}},
+ vertexShader:'attribute float gr;attribute float puls;attribute vec3 farbe;varying vec3 vF;varying float vP;uniform float sk;uniform float zt;void main(){vec4 mv=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mv;vF=farbe;vP=puls;gl_PointSize=gr>0.?max(gr*sk/-mv.z,16.)*(1.+puls*.22*sin(zt*7.)):0.;}',
+ fragmentShader:'varying vec3 vF;varying float vP;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float ring=smoothstep(.8,.86,d)*smoothstep(1.,.94,d);gl_FragColor=vec4(vF,ring*.95+vP*(1.-d)*.25);}'});
+ const p=new T.Points(g,mat);p.frustumCulled=false;p.renderOrder=7;p.visible=false;scene.add(p);return{p,g,mat,L:[],n:0}})();
+const UEB_BLAU=new T.Color(0x3d9bff),UEB_HELL=new T.Color(0xffffff);
+function uebRingBauen(){const M=uebRing,L=uebN();if(UEB.hl>=0&&N[UEB.hl]&&!L.includes(N[UEB.hl]))L.push(N[UEB.hl]);M.L=L;const n=L.length;
+ if(M.n<n||!M.g.attributes.position){M.g.dispose();M.g=new T.BufferGeometry();const c=Math.max(16,n*2);['position',3,'gr',1,'puls',1,'farbe',3].forEach((x,i,arr)=>{if(i%2===0)M.g.setAttribute(x,new T.BufferAttribute(new Float32Array(c*arr[i+1]),arr[i+1]).setUsage(T.DynamicDrawUsage))});M.p.geometry=M.g;M.n=c}
+ const F=M.g.attributes.farbe.array,U=M.g.attributes.puls.array;L.forEach((m,i)=>{const h=m.i===UEB.hl,c=h?UEB_HELL:UEB_BLAU;F[3*i]=c.r;F[3*i+1]=c.g;F[3*i+2]=c.b;U[i]=h?1:0});
+ M.g.setDrawRange(0,n);M.g.attributes.farbe.needsUpdate=M.g.attributes.puls.needsUpdate=true;M.p.visible=n>0;dirty=true}
+function uebRingSetzen(jetzt){const M=uebRing;if(!M.p.visible)return;const P=M.g.attributes.position.array,G=M.g.attributes.gr.array;
+ M.L.forEach((m,i)=>{P[3*i]=m.pos.x;P[3*i+1]=m.pos.y;P[3*i+2]=m.pos.z;G[i]=m.s>.05?m.r*m.s*(m.i===UEB.hl?3.6:2.7):0});
+ M.g.attributes.position.needsUpdate=M.g.attributes.gr.needsUpdate=true;M.mat.uniforms.sk.value=renderer.domElement.height*(ST.on&&ST.tb?.5:1)/(2*Math.tan(cam.fov*Math.PI/360));M.mat.uniforms.zt.value=jetzt/1000;
+ if(UEB.hl>=0&&jetzt-(M.pt||0)>66){M.pt=jetzt;dirty=true}}
+addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||(tg.tagName==='INPUT'&&!/range|checkbox|button|file/.test(tg.type))||tg.isContentEditable)return;
+ if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||DM.on||U||!N.some(n=>n.o.dx))return;
+ if(e.code==='KeyS'){e.preventDefault();uebSammeln(!UEB.sm)}else if(e.code==='KeyU'&&sel>=0&&N[sel]){e.preventDefault();if(N[sel].o.dx)uebDazu([N[sel]],'Taste U');else{UEB.hinweis='nicht übergebbar (ohne Plattform-Kennung)';uebMalen()}}});
+// „＋“ in Zeilen der Handlungsliste und des Lageberichts: betroffene, übergebbare Objekte dazu
+function uebPlus(m){const L=(m.ids||[]).map(id=>byId[id]).filter(n=>n&&n.o.dx);return L.length?'<span class="uep" data-u="'+esc(L.map(n=>n.id).join('\u0001'))+'" title="'+L.length+' betroffene Objekt'+(L.length>1?'e':'')+' zur Übergabeliste">＋</span>':''}
+document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('.uep');if(!u)return;e.stopPropagation();e.preventDefault();uebDazu(u.dataset.u.split('\u0001').map(id=>byId[id]),'Handlungsliste')},true);
 // Version 92 (Wunsch des Nutzers): Widget-Daten – Layout und Kamera je Datenraum (Name vom Adapter) und Layout im Browser merken (localStorage),
 // beim nächsten Start bzw. Layoutwechsel wiederherstellen: „mit genau der Ansicht starten, mit der ich 4Deep verlassen hatte“. Nur Daten vom Adapter, nicht Demos/Dateien.
 function blickSchluessel(){return'4d_blick_'+layout+'|'+(WIDGET.name||'').slice(0,80)}
@@ -4218,7 +4275,7 @@ function schleife(jetzt){requestAnimationFrame(schleife);const dt=Math.min(.1,(j
  if(spiel){tCur+=(tMax-tMin)/(+$('ztempo').value||20)*dt*tempoFaktor();if(tCur>=tMax){tCur=tMax;spiel=false;$('zp').textContent='▶'}zeitAnwenden()}
  if(heimSpaeter&&(!sim||jetzt-heimT>700)){heimT=jetzt;if(!sim)heimSpaeter=false;heim()}   // Kamera während des Layouts mitführen, bis der Nutzer selbst steuert
  if(messung&&!messung.erg){K.gier=messung.gier+(jetzt-messung.start)/5000*Math.PI*2;messung.frames++;dirty=true;if(jetzt-messung.start>=5000){messung.erg=Math.round(messung.frames/5)+' fps im Mittel ('+N.length.toLocaleString('de-DE')+' Objekte, Schatten '+($('schatten').checked&&N.length<=12000?'an':'aus')+')';K.gier=messung.gier}}
- smTick(dt,jetzt);uTick(jetzt);demoTick(dt);const b=bewegen(dt);if(K.flug)dirty=true;leuchten();markerSetzen(jetzt);if(wkTick(jetzt/1000))dirty=true;haloTick();if(figTick(jetzt/1000,dt))dirty=true;if(strahlTick(jetzt/1000))dirty=true;
+ smTick(dt,jetzt);uTick(jetzt);demoTick(dt);const b=bewegen(dt);if(K.flug)dirty=true;leuchten();markerSetzen(jetzt);uebRingSetzen(jetzt);if(wkTick(jetzt/1000))dirty=true;haloTick();if(figTick(jetzt/1000,dt))dirty=true;if(strahlTick(jetzt/1000))dirty=true;
  if(ST.on&&ST.msgT&&jetzt>ST.msgT){ST.msgT=0;NM.neu=true}
  const gemalt=b||dirty;if(gemalt&&!kontextWeg&&!(INTRO.on&&!INTRO.aus)){kameraSetzen();zeichnen();fz++;dirty=false}
  namenZeichnen(jetzt,dt,gemalt);if(gemalt&&prof.i>=0)profLage();
