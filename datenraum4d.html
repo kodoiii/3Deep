@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="103">
+<meta name="4deep-darstellung" content="104">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -210,7 +210,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 103 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 104 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -2606,8 +2606,8 @@ function apollo13Daten(art){const R=[...Array(16)].map((_,i)=>String(i+1)),r2=x=
  /* Version 87 (Wunsch des Nutzers): Mannschaft klein und im Inneren (Kabine von Odyssey bzw. Aquarius), nur vor dem Start (Schritt 1) außen; Namen mit N */
  crew.forEach(([id,nm,m],k)=>{add(id,'astronaut',nm,Object.assign({Mission:'Apollo 13'},m),Object.assign(lage(i=>{if(i===1)return[(k-1)*.75,.6+(k===1?.2:0),1.3];if(imLM(i)){const b=lmD(i);return[b[0]+(k-1)*.28,b[1]-.66,b[2]-.17]}return[(k-1)*.28,-.15,0]}),{size:.3,color:['#f08a4b','#38c6d9','#e86bb0'][k]}));
   kante(id,'cm','anBord',R.filter(r=>!imLM(+r)));kante(id,'lm','anBord',R.filter(r=>imLM(+r)))});
- add('filterCM','filter','CO₂-Patronen der Odyssey (eckig)',{Inhalt:'Lithiumhydroxid, bindet Kohlendioxid aus der Atemluft',Problem:'eckig, passen nicht in die runde Halterung der Aquarius'},lage(i=>i>=10&&i<=12?[-1.3,0,0]:[0,.1,0]));   /* Version 87: im Inneren, außen (schematisch) nur in den Schritten 10–12 (Kohlendioxid) */
- add('filterLM','filter2','CO₂-Patronen der Aquarius (rund)',{Inhalt:'Lithiumhydroxid',Problem:'für zwei Personen und zwei Tage berechnet, mit drei Personen bald verbraucht'},lage(i=>{const b=lmD(i);return i>=10&&i<=12?[b[0]+1.3,b[1],b[2]]:[b[0],b[1]-.6,b[2]-.1]},3,14));
+ add('filterCM','filter','Lithiumhydroxid-Patronen der Odyssey (eckig)',{Inhalt:'Lithiumhydroxid, bindet Kohlendioxid aus der Atemluft','Auch genannt':'CO₂-Filter; NASA: LiOH canisters',Problem:'eckig, passen nicht in die runde Halterung der Aquarius'},lage(i=>i>=10&&i<=12?[-1.3,0,0]:[0,.1,0]));   /* Version 87: im Inneren, außen (schematisch) nur in den Schritten 10–12 (Kohlendioxid) */
+ add('filterLM','filter2','Lithiumhydroxid-Patronen der Aquarius (rund)',{Inhalt:'Lithiumhydroxid','Auch genannt':'CO₂-Filter; NASA: LiOH canisters',Problem:'für zwei Personen und zwei Tage berechnet, mit drei Personen bald verbraucht'},lage(i=>{const b=lmD(i);return i>=10&&i<=12?[b[0]+1.3,b[1],b[2]]:[b[0],b[1]-.6,b[2]-.1]},3,14));
  add('adapter','adapter','Adapter „Briefkasten“',{Bauteile:'Plastiktüten, Pappe, Schläuche der Raumanzüge, Klebeband',Entwurf:'Ingenieure in Houston, per Funk Schritt für Schritt durchgegeben',Wirkung:'die eckigen Patronen der Odyssey reinigen die Luft in der Aquarius'},lage(i=>{const b=lmD(i);return[b[0]+1.3,b[1]-.9,b[2]+.7]},11,12));
  kante('sm','cm','versorgt',rv(1,5));kante('lm','cm','versorgt',rv(7,14));kante('cm','lm','angedockt',rv(3,14));kante('saturn','cm','traegt',rv(1,2));
  kante('tank1','sm','teil',rv(1,6));kante('tank2','sm','teil',rv(1,5));[1,2,3].forEach(k=>kante('bz'+k,'sm','teil',rv(1,5)));
@@ -2775,7 +2775,7 @@ function apollo13Daten(art){const R=[...Array(16)].map((_,i)=>String(i+1)),r2=x=
   types:{erde:{label:'Erde',color:'#3d7fd9',size:14,textur:'erde',drehung:-40},mond:{label:'Mond',color:'#b9b6ad',size:4,textur:'mond',drehung:180},ort:{label:'Ort auf dem Mond',color:'#ffd166',size:.7,shape:'torus'},bahn:{label:'Flugbahn (verkürzt)',color:'#7f8fb0',size:.55,namen:false},
    cm:{label:'Kommandomodul',color:'#d9dde3',size:1.65,shape:'apollo_cm'},sm:{label:'Servicemodul',color:'#b4bcc6',size:2.85,shape:'apollo_sm'},lm:{label:'Mondfähre',color:'#d8d3c6',size:3.52,shape:'apollo_lm'},
    tank:{label:'Sauerstofftank',color:'#5fb3e6',size:.5,shape:'pille'},bz:{label:'Brennstoffzelle',color:'#56c28a',size:.45,shape:'box'},rakete:{label:'Rakete',color:'#f2f2f2',size:9.86,shape:'apollo_saturn5'},stufe:{label:'Dritte Stufe',color:'#f2f2f2',size:2.2,shape:'apollo_sivb'},erdort:{label:'Ort auf der Erde',color:'#ffd166',size:.55},
-   astronaut:{label:'Astronaut',color:'#f08a4b',size:.55,shape:'bust'},filter:{label:'CO₂-Patronen (eckig)',color:'#c0c6d0',size:.45,shape:'box'},filter2:{label:'CO₂-Patronen (rund)',color:'#c0c6d0',size:.45,shape:'torus'},
+   astronaut:{label:'Astronaut',color:'#f08a4b',size:.55,shape:'bust'},filter:{label:'Lithiumhydroxid-Patronen (eckig)',color:'#c0c6d0',size:.45,shape:'box'},filter2:{label:'Lithiumhydroxid-Patronen (rund)',color:'#c0c6d0',size:.45,shape:'torus'},
    adapter:{label:'Bastel-Adapter',color:'#e05d5d',size:.5,shape:'diamond'},schirm:{label:'Fallschirm',color:'#f3efe6',size:4.2,shape:'fallschirm'},mcc:{label:'Mission Control',color:'#9b6bd8',size:1.6,shape:'gebaeude'},mensch:{label:'Team in Houston',color:'#b79be6',size:.55,shape:'bust'}},
   relTypes:{hin:{label:'Hinweg',color:'#6f8fd0',directed:true},mond:{label:'um den Mond',color:'#c9c4b6',directed:true},rueck:{label:'Rückweg',color:'#7fd18a',directed:true},versorgt:{label:'versorgt (Strom, Sauerstoff)',color:'#56c28a',directed:true},
    angedockt:{label:'angedockt',color:'#e0b84c'},anBord:{label:'an Bord',color:'#f08a4b'},teil:{label:'Teil von',color:'#8a94a6'},traegt:{label:'trägt',color:'#d0d0d0'},passt:{label:'passt über',color:'#e05d5d'},
