@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="99">
+<meta name="4deep-darstellung" content="100">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -13,7 +13,9 @@
 :root{--bg:#0b1220;--pn:rgba(15,23,40,.92);--tx:#e6edf7;--mu:#93a3bd;--ak:#ff9f1c;--rand:#243049}
 body[data-schema^=alien]{--pn:rgba(20,24,30,.9);--rand:#4a3526}
 *{box-sizing:border-box}
-#cv{background:var(--himmel,linear-gradient(#8fb2e0,#c4d8f1 45%,#d6e4f5 50%,#a9c1e4))}
+#cv{background:var(--himmel,linear-gradient(#8fb2e0,#c4d8f1 45%,#d6e4f5 50%,#a9c1e4));touch-action:none}
+#tleiste{position:fixed;right:8px;top:50%;transform:translateY(-50%);z-index:70;display:flex;flex-direction:column;gap:8px}#tleiste button{width:50px;height:50px;border-radius:12px;border:1px solid #3b5a8a;background:rgba(27,42,68,.78);color:#e6eefc;font:600 17px system-ui,sans-serif;touch-action:manipulation}
+body.tablet .pn button,body.tablet .pn select,body.tablet .pn input{min-height:34px}body.tablet #mbknoepfe button,body.tablet #mbknoepfe select{min-height:40px;padding:6px 12px}body.tablet #mbliste label{padding:6px 0}
 html,body{margin:0;height:100%;background:#c4d8f1;color:var(--tx);font:13px system-ui,Segoe UI,sans-serif;overflow:hidden}
 #cv,#nm{position:fixed;inset:0;display:block;width:100%;height:100%}#nm{pointer-events:none}#cv,#nm{transition:opacity .5s ease}#kugel{position:fixed;z-index:5;pointer-events:none;opacity:0;transition:opacity .5s ease}
 .pn{position:fixed;background:var(--pn);border:1px solid var(--rand);border-radius:10px;padding:10px 12px;backdrop-filter:blur(6px)}
@@ -185,7 +187,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 99 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 100 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1297,6 +1299,35 @@ function tastenNeu(e){const m=e.buttons|0,alt=maske;maske=m;tasten[0]=!!(m&1);ta
   if(los&4)zoomModus=false;
   if(!m)zug=null}
 }
+// ---------- Touch-Gesten (Version 100, iPad Schritt I2) ----------
+// Für Datenraum und Modellbühne gemeinsam: 1 Finger drehen, 2 Finger verschieben, Spreizen zoomen, Tippen = Klick, Doppeltippen = Doppelklick,
+// langes Drücken = Rechtsklick. Nur für Touch-Zeiger (pointerType 'touch'); Maus und Stift bleiben bei der bisherigen Bedienung.
+function touchGesten(el,f){const G={p:new Map(),weg:0,t0:0,lang:null,letzt:null,mz:null,ab:0,tz:0};
+ const zwei=neu=>{const [a,b]=[...G.p.values()],mx=(a.x+b.x)/2,my=(a.y+b.y)/2,ab=Math.hypot(a.x-b.x,a.y-b.y)||1;if(!neu&&G.mz){f.schieben(mx-G.mz.x,my-G.mz.y);f.zoomen(G.ab/ab)}G.mz={x:mx,y:my};G.ab=ab};
+ el.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;e.stopImmediatePropagation();e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}
+  G.p.set(e.pointerId,{x:e.clientX,y:e.clientY});clearTimeout(G.lang);if(f.start)f.start();
+  if(G.p.size===1){G.t0=performance.now();G.weg=0;const x=e.clientX,y=e.clientY;if(f.lang)G.lang=setTimeout(()=>{if(G.p.size===1&&G.weg<10){G.weg=99;f.lang({clientX:x,clientY:y})}},550)}
+  else if(G.p.size===2){G.weg=99;zwei(true)}},true);
+ el.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')return;e.stopImmediatePropagation();const q=G.p.get(e.pointerId);if(!q)return;
+  const dx=e.clientX-q.x,dy=e.clientY-q.y;q.x=e.clientX;q.y=e.clientY;
+  if(G.p.size===1){G.weg+=Math.abs(dx)+Math.abs(dy);if(G.weg>=10){clearTimeout(G.lang);f.drehen(dx,dy)}}else if(G.p.size===2)zwei(false)},true);
+ const ende=e=>{if(e.pointerType!=='touch')return;e.stopImmediatePropagation();if(!G.p.has(e.pointerId))return;G.p.delete(e.pointerId);G.tz=performance.now();
+  if(G.p.size===2)zwei(true);else G.mz=null;if(G.p.size)return;clearTimeout(G.lang);
+  if(e.type!=='pointerup'||G.weg>=10||performance.now()-G.t0>500)return;const ev={clientX:e.clientX,clientY:e.clientY},L=G.letzt,jetzt=performance.now();
+  if(L&&jetzt-L.t<350&&Math.hypot(L.x-ev.clientX,L.y-ev.clientY)<30){G.letzt=null;f.doppel(ev)}else{G.letzt={t:jetzt,x:ev.clientX,y:ev.clientY};f.tippen(ev)}};
+ el.addEventListener('pointerup',ende,true);el.addEventListener('pointercancel',ende,true);
+ el.addEventListener('dblclick',e=>{if(e.isTrusted&&performance.now()-G.tz<800)e.stopImmediatePropagation()},true);   /* vom Browser erzeugten Doppelklick nach Doppeltippen nicht doppelt auswerten */
+ el.style.touchAction='none'}
+// Bildschirmknöpfe statt Tasten (nur Stufe Tablet): Zurück, Weiter, Antwort, Sammeln, Esc – lösen dieselben Tastenereignisse aus
+function taste(key,code){document.dispatchEvent(new KeyboardEvent('keydown',{key,code:code||'',bubbles:true,cancelable:true}));document.dispatchEvent(new KeyboardEvent('keyup',{key,code:code||'',bubbles:true}))}
+function tLeiste(){if($('tleiste'))return;const d=document.createElement('div');d.id='tleiste';
+ for(const [t,k,c,ti] of [['◀','ArrowLeft','ArrowLeft','Zurück (Pfeil links)'],['▶','ArrowRight','ArrowRight','Weiter (Pfeil rechts)'],['A','a','KeyA','Antwort (Taste A)'],['S','s','KeyS','Sammeln (Taste S)'],['Esc','Escape','Escape','Beenden / Schließen (Esc)']]){
+  const b=document.createElement('button');b.textContent=t;b.title=ti;b.onpointerdown=e=>e.preventDefault();b.onclick=e=>{e.stopPropagation();taste(k,c)};d.appendChild(b)}
+ document.body.appendChild(d)}
+if(TABLET){document.body.classList.add('tablet');tLeiste();addEventListener('gesturestart',e=>e.preventDefault())}   /* Safari: Seitenzoom per Spreizen aus */
+touchGesten(cv,{drehen,schieben,zoomen,start:()=>{if(DM.on)demoEingriff()},
+ tippen:e=>{tastenNeu({...e,buttons:1});tastenNeu({...e,buttons:0})},lang:e=>{tastenNeu({...e,buttons:2});tastenNeu({...e,buttons:0})},
+ doppel:e=>cv.dispatchEvent(new MouseEvent('dblclick',{clientX:e.clientX,clientY:e.clientY,bubbles:true}))});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});   // kein Autoscroll bei Mittelklick
 cv.addEventListener('pointerdown',e=>{if(e.button===0&&e.shiftKey&&UEB.sm&&!DM.on){UEB.rect={x0:e.clientX,y0:e.clientY,x1:e.clientX,y1:e.clientY};uebRechteckZeigen()}if(e.button===1)e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const a=document.activeElement;if(a&&a!==document.body)a.blur();tastenNeu(e)});
@@ -4453,6 +4484,9 @@ function mbHtml(){if($('mb'))return;const d=document.createElement('div');d.id='
  $('mbkul').onchange=e=>mbKulisse(e.target.value);
  $('mbsmc').onclick=()=>{const b=$('smc');if(b)b.click()};$('mbsms').oninput=e=>{SM.sens=+e.target.value;if($('sms'))$('sms').value=e.target.value};
  const c=$('mbc');let drag=null;
+ touchGesten(c,{start:()=>{MB.auto=false;$('mbdreh').classList.remove('an')},drehen:(dx,dy)=>{MB.az-=dx*.006;MB.el=Math.max(-1.55,Math.min(1.55,MB.el+dy*.006))},
+  schieben:(dx,dy)=>{const f=MB.dist*.0015,r=new THREE.Vector3().setFromMatrixColumn(MB.kam.matrix,0),u=new THREE.Vector3().setFromMatrixColumn(MB.kam.matrix,1);MB.ziel.addScaledVector(r,-dx*f).addScaledVector(u,dy*f)},
+  zoomen:k=>{MB.dist=Math.max(MB.r*.15,Math.min(MB.r*30,MB.dist*k))},tippen:mbPick,doppel:mbSchnittKlick});
  c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,b:e.button,w:0};MB.auto=false;$('mbdreh').classList.remove('an');c.setPointerCapture(e.pointerId)});
  c.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;drag.w+=Math.abs(dx)+Math.abs(dy);
   if(drag.b===0&&!e.shiftKey){MB.az-=dx*.006;MB.el=Math.max(-1.55,Math.min(1.55,MB.el+dy*.006))}
