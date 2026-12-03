@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="98">
+<meta name="4deep-darstellung" content="99">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -185,7 +185,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 98 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 99 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -208,12 +208,21 @@ const VERSION='1';
 if(!window.THREE){$('leer').textContent='three.min.js fehlt (muss neben datenraum4d.html liegen).';throw new Error('three.min.js fehlt')}
 const T=THREE;
 
+// ---------- Leistungsstufe (Version 99) ----------
+// 'tablet' auf Touch-Geräten ohne Maus (iPad, Android-Tablet): Pixelverhältnis 1, ohne Kantenglättung, Schatten und Leuchtschein, weniger Sterne, Modelltexturen höchstens 1024.
+// URL ?stufe=tablet bzw. ?stufe=voll erzwingt (gespeichert in 4d_stufe), ?stufe=auto löscht die Vorgabe.
+const STUFE=(()=>{let w=null;try{const u=new URLSearchParams(location.search).get('stufe');if(u==='auto')localStorage.removeItem('4d_stufe');else if(u==='tablet'||u==='voll')localStorage.setItem('4d_stufe',u);w=localStorage.getItem('4d_stufe')}catch(_){}
+ if(w==='tablet'||w==='voll')return w;const ipad=/iPad/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ const mm=q=>!!(window.matchMedia&&matchMedia(q).matches);return ipad||(mm('(pointer:coarse)')&&!mm('(any-pointer:fine)'))?'tablet':'voll'})();
+const TABLET=STUFE==='tablet',PR_MAX=TABLET?1:2;if(TABLET&&$('ver'))$('ver').textContent+=' · Leistungsstufe Tablet';
+function sternKat(K){if(!K||!TABLET)return K;if(K.tablet)return K.tablet;const d=[];for(let i=0;i<K.n;i++)if(K.d[i*4+2]<=450)d.push(K.d[i*4],K.d[i*4+1],K.d[i*4+2],K.d[i*4+3]);K.tablet={n:d.length/4,d};return K.tablet}   /* Tablet: Sterne bis 4,5 mag */
+function bildKlein(b,max){const w=b.naturalWidth||b.width,h=b.naturalHeight||b.height;if(Math.max(w,h)<=max)return b;const f=max/Math.max(w,h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*f));c.height=Math.max(1,Math.round(h*f));c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c}
 // ---------- Grundgerüst ----------
 const cv=$('cv');
-let renderer;try{renderer=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'})}catch(x){throw new Error('WebGL nicht verfügbar ('+(x&&x.message||x)+')')}
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+let renderer;try{renderer=new T.WebGLRenderer({canvas:cv,antialias:!TABLET,powerPreference:'high-performance'})}catch(x){throw new Error('WebGL nicht verfügbar ('+(x&&x.message||x)+')')}
+renderer.setPixelRatio(Math.min(devicePixelRatio,PR_MAX));
 renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+renderer.shadowMap.enabled=!TABLET;renderer.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene();let HIMMEL=null;
 // hellblauer Himmel wie in datenraum3d.html (Verlauf oben → Horizont → unten), als Rundum-Bild, damit der Horizont beim Neigen mitgeht
 const HIMMEL_C=document.createElement('canvas');HIMMEL_C.width=4;HIMMEL_C.height=512;
@@ -900,7 +909,7 @@ function setzeLayout(ly,kamera){
   const g=b.getSize(V).length()||1,f=Math.max(1,Math.sqrt(N.length)*L/g);FEST_F=f;N.forEach(n=>n.ziel.multiplyScalar(f));
   if(D&&D.layout==='fest')N.forEach(n=>{const sz=+n.o.size||+(TY[n.ty]||{}).size||1;n.r=Math.max(.05,sz/2*f)});if(WK.teile.length)wkBauen()}
  $('zt').style.display=hatZeit&&ly!=='skyline'&&ly!=='reise'?'flex':'none';$('atw').style.display=ly==='attr'?'':'none';
- {const pr=ly==='skyline'?Math.min(3,(devicePixelRatio||1)*2):Math.min(devicePixelRatio,2);if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr)}   // Version 51: Skyline (erster Eindruck) mit doppelter Auflösung gerendert = glattere Kanten   // Version 50: Zeitleiste in der Skyline ausgeblendet (Unruhe)
+ {const pr=TABLET?1:ly==='skyline'?Math.min(3,(devicePixelRatio||1)*2):Math.min(devicePixelRatio,2);if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr)}   // Version 51: Skyline (erster Eindruck) mit doppelter Auflösung gerendert = glattere Kanten   // Version 50: Zeitleiste in der Skyline ausgeblendet (Unruhe)
  if(kamera&&ly==='fest'&&D&&D.ansicht&&isFinite(+D.ansicht.gier)&&isFinite(+D.ansicht.nick)){K.gier=+D.ansicht.gier;K.nick=+D.ansicht.nick}   // Version 95: Blickrichtung aus den Daten (ansicht:{gier,nick})
  bodenSetzen();beschriften();heuteSetzen();axZeigen();if(N.length)zeitAnwenden();if(kamera)heimSpaeter=true;neu();
 }
@@ -1961,7 +1970,31 @@ async function zipLesen(buf){
   const name=dec.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+el+cl;if(name.endsWith('/'))continue;
   const st=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);aus.push({name,meth,daten:u8.subarray(st,st+cs)})}
  return aus}
+/* Version 99: eigenes Inflate (DEFLATE roh, RFC 1951) für Browser ohne DecompressionStream('deflate-raw') (Safari bis 16.3, z. B. iPad mini 4 mit iPadOS 15) */
+function inflateRaw(src){let pos=0,bit=0,cap=Math.max(1024,src.length*4),out=new Uint8Array(cap),n=0;
+ const bits=k=>{let v=0;for(let i=0;i<k;i++){if(pos>=src.length)throw new Error('ZIP: Daten zu kurz');v|=((src[pos]>>bit)&1)<<i;if(++bit===8){bit=0;pos++}}return v};
+ const platz=k=>{if(n+k<=cap)return;while(n+k>cap)cap*=2;const o=new Uint8Array(cap);o.set(out.subarray(0,n));out=o};
+ const baum=len=>{const z=new Uint16Array(16),o=new Uint16Array(16),sym=new Uint16Array(len.length);for(const l of len)z[l]++;z[0]=0;for(let i=1;i<16;i++)o[i]=o[i-1]+z[i-1];for(let i=0;i<len.length;i++)if(len[i])sym[o[len[i]]++]=i;return{z,sym}};
+ const lies=t=>{let code=0,first=0,idx=0;for(let l=1;l<16;l++){code|=bits(1);const c=t.z[l];if(code-first<c)return t.sym[idx+code-first];idx+=c;first+=c;first<<=1;code<<=1}throw new Error('ZIP: Huffman-Code ungültig')};
+ const LB=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258],LE=[0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0],
+  DB=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577],DE=[0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13];
+ let fest=null;let letzt=0;
+ do{letzt=bits(1);const typ=bits(2);
+  if(typ===0){if(bit){bit=0;pos++}const len=src[pos]|src[pos+1]<<8;pos+=4;platz(len);out.set(src.subarray(pos,pos+len),n);n+=len;pos+=len;continue}
+  let lt,dt;
+  if(typ===1){if(!fest){const l=new Uint8Array(288);l.fill(8,0,144);l.fill(9,144,256);l.fill(7,256,280);l.fill(8,280,288);fest=[baum(l),baum(new Uint8Array(30).fill(5))]}[lt,dt]=fest}
+  else if(typ===2){const hl=bits(5)+257,hd=bits(5)+1,hc=bits(4)+4,ord=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15],cl=new Uint8Array(19);
+   for(let i=0;i<hc;i++)cl[ord[i]]=bits(3);const ct=baum(cl),L=new Uint8Array(hl+hd);
+   for(let i=0;i<hl+hd;){const s=lies(ct);if(s<16)L[i++]=s;else if(s===16){const v=L[i-1],r=3+bits(2);L.fill(v,i,i+r);i+=r}else if(s===17){i+=3+bits(3)}else{i+=11+bits(7)}}
+   lt=baum(L.subarray(0,hl));dt=baum(L.subarray(hl))}
+  else throw new Error('ZIP: Blocktyp ungültig');
+  for(;;){const s=lies(lt);if(s<256){platz(1);out[n++]=s;continue}if(s===256)break;
+   const li=s-257,len=LB[li]+bits(LE[li]),ds=lies(dt),d=DB[ds]+bits(DE[ds]);platz(len);for(let i=0;i<len;i++,n++)out[n]=out[n-d]}
+ }while(!letzt);
+ return out.slice(0,n)}
+let ZIP_DS=null;function zipDS(){if(ZIP_DS===null){try{new DecompressionStream('deflate-raw');ZIP_DS=true}catch(_){ZIP_DS=false}}return ZIP_DS}
 async function zipEntpacken(e){if(e.meth===0)return e.daten;if(e.meth!==8)throw new Error('Packverfahren '+e.meth+' nicht unterstützt');
+ if(!zipDS())return inflateRaw(e.daten);
  return new Uint8Array(await new Response(new Blob([e.daten]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
 let CRM_ROH=null;   // Version 21: Rohdaten des zuletzt geladenen CRM-Exports (für „Batches einzeln“), nur im Speicher
 async function leseZip(f){
@@ -3090,7 +3123,7 @@ function kFarbe(K,mag){const t=K/100;let r=t<=66?255:329.7*Math.pow(t-60,-.1332)
  /* Version 96: helle Sterne bis 3,0 mag mit annähernd visueller Farbe (Beteigeuze/Aldebaran orange, Rigel/Vega blauweiß), schwächere wie bisher blass */
  if(mag!==undefined&&mag<=3&&STERNFARBE>0){const k=Math.min(1,(mag<=1.5?1:1-(mag-1.5)/1.5*.4)*STERNFARBE);return c.map(v=>{const s=Math.pow(v/m,1+1.2*Math.max(1,STERNFARBE));return(.45+.55*v/m)*(1-k)+(.06+.94*s)*k})}
  return c.map(v=>.45+.55*v/m)}
-function sternPunkteBauen(K){const n=K?K.n:1600,P=new Float32Array(n*3),M=new Float32Array(n),C=new Float32Array(n*3),sAlt=s;s=1987;
+function sternPunkteBauen(K){K=sternKat(K);const n=K?K.n:1600,P=new Float32Array(n*3),M=new Float32Array(n),C=new Float32Array(n*3),sAlt=s;s=1987;
  for(let i=0;i<n;i++){let w,mag,te;if(K){const q=K.d;w=aeqZuWelt(q[i*4]/100,q[i*4+1]/100);mag=q[i*4+2]/100;te=q[i*4+3]*10}
   else{const u=rnd()*2-1,f=rnd()*6.283,r=Math.sqrt(1-u*u);w=[r*Math.cos(f),u,r*Math.sin(f)];mag=5-Math.log10(1+rnd()*999)*2.1;te=3500+rnd()*rnd()*12000}   /* Ersatz ohne Katalog */
   P.set(w,i*3);M[i]=mag;C.set(kFarbe(te,K?mag:undefined),i*3)}s=sAlt;
@@ -3442,8 +3475,8 @@ const hsI=(i,j)=>{const x=Math.sin(i*12.9898+j*78.233)*43758.5453;return x-Math.
 function introStart(neu){if(!neu&&(!introAn()||navigator.webdriver))return;if(INTRO.on)return;
  const wrap=document.createElement('div'),cvI=document.createElement('canvas');wrap.id='intro';wrap.appendChild(cvI);
  wrap.insertAdjacentHTML('beforeend','<div class="it"><b>3Deep</b><span>Datenräume in 3D</span></div>');document.body.appendChild(wrap);
- let R;try{R=new T.WebGLRenderer({canvas:cvI,antialias:true,powerPreference:'high-performance'})}catch(_){wrap.remove();return}
- INTRO.on=true;INTRO.aus=false;INTRO.bilder=0;R.setPixelRatio(Math.min(devicePixelRatio||1,2));   // lineare Ausgabe: Farben wie angegeben (wie Canvas 2D in 3Deep)
+ let R;try{R=new T.WebGLRenderer({canvas:cvI,antialias:!TABLET,powerPreference:'high-performance'})}catch(_){wrap.remove();return}
+ INTRO.on=true;INTRO.aus=false;INTRO.bilder=0;R.setPixelRatio(Math.min(devicePixelRatio||1,PR_MAX));   // lineare Ausgabe: Farben wie angegeben (wie Canvas 2D in 3Deep)
  const S=new T.Scene(),CAM=new T.PerspectiveCamera(70,1,.3,1200),WEG=[];
  const rs=()=>{R.setSize(innerWidth,innerHeight,false);CAM.aspect=innerWidth/innerHeight;CAM.updateProjectionMatrix()};rs();addEventListener('resize',rs);
  // Himmel und Bodengrund als Rundum-Bild (Horizont in der Mitte), Verlauf wie 3Deep
@@ -4398,7 +4431,7 @@ function mbHtml(){if($('mb'))return;const d=document.createElement('div');d.id='
  '<details id="mbsm"><summary>SpaceMouse (3Dconnexion)</summary><button id="mbsmc">SpaceMouse verbinden</button><div id="mbsmst" class="m">nicht verbunden</div>'+
  '<label class="m">Empfindlichkeit<input type="range" id="mbsms" min="0.2" max="3" step="0.1" value="1" style="width:100%"></label><div class="m">Gleiches Gerät und gleiche Einstellungen (Achsen, Tasten) wie im 4Deep-Bedienfeld. Chrome/Edge (WebHID).</div></details></div>'+
  '<div id="mbknoepfe"><button data-mba="schraeg">Schräg</button><button data-mba="seite">Seite</button><button data-mba="oben">Oben</button><button data-mba="vorn">Vorn</button><button data-mba="unten">Unten</button>'+
- '<button id="mbmess" title="Leistungstest: 8 s Drehung, Bilder pro Sekunde (vorübergehend)">Leistung</button><button id="mbwarp" title="Auftritt: Sprung aus dem Warp (Szenen-extras auftritt)">Warp</button><button id="mbdreh">Drehen</button><select id="mbkul" title="Kulisse"><option value="sterne">Sterne</option><option value="erde">Erde</option><option value="studio">Studio</option></select>'+
+ '<button id="mb3d" title="3D-Fernseher: Bild für beide Augen nebeneinander (Side-by-Side, halbe Breite); am Fernseher 3D-Format „Side-by-Side“ wählen. Esc beendet.">3D-TV</button><button id="mbmess" title="Leistungstest: 8 s Drehung, Bilder pro Sekunde (vorübergehend)">Leistung</button><button id="mbwarp" title="Auftritt: Sprung aus dem Warp (Szenen-extras auftritt)">Warp</button><button id="mbdreh">Drehen</button><select id="mbkul" title="Kulisse"><option value="sterne">Sterne</option><option value="erde">Erde</option><option value="studio">Studio</option></select>'+
  '<button id="mbfx" title="Leuchten, Glut, Blinken">Effekte</button><button id="mbzu" title="Schließen (Esc)">✕</button></div><div id="mbinfo"></div>';
  document.body.appendChild(d);const st=document.createElement('style');st.textContent=
  '#mb{position:fixed;inset:0;z-index:60;background:#000;display:none;font:13px system-ui,sans-serif;color:#d8e2ef}#mbc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}'+
@@ -4407,12 +4440,14 @@ function mbHtml(){if($('mb'))return;const d=document.createElement('div');d.id='
  '#mbbaum b{cursor:pointer;color:#fff;display:block;margin-bottom:4px}#mbliste label{display:block;white-space:nowrap;cursor:pointer;padding:1px 0}#mbliste label.sel{color:#ffd27a}#mbliste .g{margin-top:6px;font-weight:600;color:#9fc3ff}'+
  '#mbknoepfe{position:absolute;right:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:70%}'+
  '#mbknoepfe button,#mbknoepfe select{background:#1b2a44;color:#e6eefc;border:1px solid #3b5a8a;border-radius:6px;padding:5px 9px;cursor:pointer;font:inherit}#mbknoepfe button.an{background:#2f5aa0}'+
+ '#mb.tv #mbbaum,#mb.tv #mbinfo{display:none}#mb.tv #mbknoepfe{opacity:.25}#mb.tv #mbknoepfe:hover{opacity:1}'+
  '#mbinfo{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);opacity:.8;text-align:center;pointer-events:none;max-width:90%}';
  document.head.appendChild(st);
  $('mbtitel').onclick=()=>{$('mbliste').hidden=!$('mbliste').hidden};$('mbzu').onclick=mbZu;
  document.querySelectorAll('[data-mba]').forEach(b=>b.onclick=()=>mbAnsicht(b.dataset.mba));
  $('mbwarp').onclick=()=>mbWarpStart();
  $('mbmess').onclick=()=>mbMessStart();
+ $('mb3d').onclick=()=>mb3dTv(!MB.stereo);
  $('mbdreh').onclick=()=>{MB.auto=!MB.auto;$('mbdreh').classList.toggle('an',MB.auto)};
  $('mbfx').onclick=()=>{MB.fx=!MB.fx;$('mbfx').classList.toggle('an',MB.fx);mbFxSichtbar()};
  $('mbkul').onchange=e=>mbKulisse(e.target.value);
@@ -4426,7 +4461,7 @@ function mbHtml(){if($('mb'))return;const d=document.createElement('div');d.id='
  c.addEventListener('dblclick',e=>{e.preventDefault();mbSchnittKlick(e)});
  c.addEventListener('contextmenu',e=>e.preventDefault());
  c.addEventListener('wheel',e=>{e.preventDefault();MB.dist=Math.max(MB.r*.15,Math.min(MB.r*30,MB.dist*Math.exp(e.deltaY*.001)))},{passive:false});
- addEventListener('keydown',e=>{if(MB.an&&e.key==='Escape'&&MB.schnitt){mbSchnittZu();e.preventDefault();e.stopImmediatePropagation();return}if(MB.an&&e.key==='Escape'){mbZu();e.preventDefault();e.stopImmediatePropagation()}},true);
+ addEventListener('keydown',e=>{if(MB.an&&e.key==='Escape'&&MB.stereo){mb3dTv(false);e.preventDefault();e.stopImmediatePropagation();return}if(MB.an&&e.key==='Escape'&&MB.schnitt){mbSchnittZu();e.preventDefault();e.stopImmediatePropagation();return}if(MB.an&&e.key==='Escape'){mbZu();e.preventDefault();e.stopImmediatePropagation()}},true);
  addEventListener('resize',()=>{if(MB.an)mbGroesse()});
 }
 // ---------------- glTF-Lader ----------------
@@ -4444,7 +4479,7 @@ async function mbGltfLesen(buf,name){
   return{arr:out,n,norm:!!a.normalized}};
  const an=Math.min(8,MB.ren.capabilities.getMaxAnisotropy()),texCache={};
  const bildLaden=i=>{const im=json.images[i];let url;if(im.bufferView!==undefined){const v=bvDaten(im.bufferView);url=URL.createObjectURL(new Blob([new Uint8Array(v.buf,v.off,v.len)],{type:im.mimeType||'image/png'}))}else url=im.uri;
-  return new Promise((ok,nein)=>{const b=new Image();b.onload=()=>ok(b);b.onerror=()=>nein(new Error('Bild '+i+' nicht lesbar'));b.src=url})};
+  return new Promise((ok,nein)=>{const b=new Image();b.onload=()=>ok(TABLET?bildKlein(b,1024):b);b.onerror=()=>nein(new Error('Bild '+i+' nicht lesbar'));b.src=url})};
  const bilder=await Promise.all((json.images||[]).map((_,i)=>bildLaden(i)));
  const tex=(ref,srgb)=>{if(!ref)return null;const k=ref.index+(srgb?'s':'l');if(texCache[k])return texCache[k];const td=json.textures[ref.index],s=(json.samplers||[])[td.sampler]||{};
   const t=new THREE.Texture(bilder[td.source]);t.flipY=false;t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.anisotropy=an;
@@ -4477,13 +4512,13 @@ async function mbGltfLesen(buf,name){
  return wurzel}
 // ---------------- Bühne ----------------
 function mbInit(){if(MB.ren)return;mbHtml();const c=$('mbc');
- MB.ren=new THREE.WebGLRenderer({canvas:c,antialias:true,powerPreference:'high-performance'});MB.ren.setPixelRatio(Math.min(devicePixelRatio,2));
+ MB.ren=new THREE.WebGLRenderer({canvas:c,antialias:!TABLET,powerPreference:'high-performance'});MB.ren.setPixelRatio(Math.min(devicePixelRatio,PR_MAX));
  MB.ren.outputEncoding=THREE.sRGBEncoding;MB.ren.toneMapping=THREE.ACESFilmicToneMapping;MB.ren.toneMappingExposure=1;
- MB.ren.shadowMap.enabled=true;MB.ren.shadowMap.type=THREE.PCFSoftShadowMap;
+ MB.ren.shadowMap.enabled=!TABLET;MB.ren.shadowMap.type=THREE.PCFSoftShadowMap;
  MB.szene=new THREE.Scene();MB.kam=new THREE.PerspectiveCamera(35,1,.1,1e6);MB.ziel=new THREE.Vector3();
  MB.sonne=new THREE.DirectionalLight(0xfff3e2,1.25);MB.sonne.castShadow=true;MB.sonne.shadow.mapSize.set(4096,4096);MB.szene.add(MB.sonne,MB.sonne.target);
  MB.fuell=new THREE.DirectionalLight(0x7f9fdd,.28);MB.szene.add(MB.fuell);MB.hemi=new THREE.HemisphereLight(0x8fa3c8,0x1a1610,.25);MB.szene.add(MB.hemi);
- MB.bloom=MB.ren.capabilities.isWebGL2;if(MB.bloom)mbBloomInit()}
+ MB.bloom=MB.ren.capabilities.isWebGL2&&!TABLET;if(MB.bloom)mbBloomInit()}
 function mbGroesse(){const w=innerWidth,h=innerHeight;MB.ren.setSize(w,h,false);MB.kam.aspect=w/h;MB.kam.setViewOffset(w,h,w>800&&!$('mbliste').hidden?-110:0,0,w,h);MB.kam.updateProjectionMatrix();
  if(MB.rt){const pr=MB.ren.getPixelRatio();MB.rt.setSize(w*pr,h*pr);MB.bl.forEach((b,i)=>{const f=2<<i;b.a.setSize(w*pr/f,h*pr/f);b.b.setSize(w*pr/f,h*pr/f)})}}
 async function mbLaden(f){mbInit();$('mb').style.display='block';MB.an=true;$('mbinfo').textContent='Lade '+f.name+' …';
@@ -4651,7 +4686,7 @@ function mbKulisse(k){MB.kulisse=k;if(MB.kulObj){MB.szene.remove(MB.kulObj);MB.k
  mbUmgebung(k)}
 function mbSterne(g){/* echte Sterne: Yale Bright Star Catalogue aus sterne4d.js (wie Apollo 13), Richtung wie im 4Deep-Raum (aeqZuWelt) */
  MB.warte.add('sterne');const W0=MB.warte;
- const bau=K=>{W0.delete('sterne');if(MB.kulObj!==g)return;const n=K.n,P=new Float32Array(n*3),M=new Float32Array(n),C=new Float32Array(n*3),q=K.d;
+ const bau=K=>{K=sternKat(K);W0.delete('sterne');if(MB.kulObj!==g)return;const n=K.n,P=new Float32Array(n*3),M=new Float32Array(n),C=new Float32Array(n*3),q=K.d;
   for(let i=0;i<n;i++){P.set(aeqZuWelt(q[i*4]/100,q[i*4+1]/100),i*3);M[i]=q[i*4+2]/100;C.set(kFarbe(q[i*4+3]*10,M[i]),i*3)}
   const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(P,3));sg.setAttribute('mag',new THREE.BufferAttribute(M,1));sg.setAttribute('farbe',new THREE.BufferAttribute(C,3));
   const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,depthTest:true,blending:THREE.AdditiveBlending,uniforms:{pr:{value:MB.ren.getPixelRatio()}},
@@ -4709,7 +4744,7 @@ function mbBloomInit(){const typ=THREE.HalfFloatType;MB.rt=new THREE.WebGLRender
   fragmentShader:'uniform sampler2D q,b0,b1,b2,b3,b4;uniform float st,bel;varying vec2 vU;vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}'+
    'void main(){vec3 c=texture2D(q,vU).rgb;float lc=max(c.r,max(c.g,c.b));if(!(lc<1e4)||lc!=lc)c=vec3(0.);c=min(max(c,vec3(0.)),vec3(60.));vec3 b=texture2D(b0,vU).rgb*.5+texture2D(b1,vU).rgb*.7+texture2D(b2,vU).rgb*.8+texture2D(b3,vU).rgb*.9+texture2D(b4,vU).rgb;c=(c+b*st*.35)*bel;c=aces(c);'+
    'c=mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));gl_FragColor=vec4(c,1.);}'})}
-function mbRender(){const r=MB.ren;
+function mbRender(){const r=MB.ren;if(MB.stereo){mbStereoRender();return}
  if(!MB.bloom||!MB.fx){r.setRenderTarget(null);r.toneMapping=THREE.ACESFilmicToneMapping;r.render(MB.szene,MB.kam);return}
  r.toneMapping=THREE.NoToneMapping;r.setRenderTarget(MB.rt);r.render(MB.szene,MB.kam);
  const q=(m,ziel)=>{MB.quad.material=m;r.setRenderTarget(ziel);r.render(MB.qs,MB.qk)};
@@ -4729,7 +4764,17 @@ function mbMessTick(jetzt){const M=MB.mess;if(!M)return;if(M.t0===null){M.t0=M.l
  const avg=1000*n/sum,min=1000/d[n-1],p1=1000*schl.length/schl.reduce((a,b)=>a+b,0),r=MB.ren.getDrawingBufferSize(new THREE.Vector2());
  MB.messErg={avg,min,p1,n,w:r.x,h:r.y};
  $('mbinfo').textContent='Leistung: Ø '+avg.toFixed(1)+' fps · Minimum '+min.toFixed(1)+' fps · schlechteste 1 %: '+p1.toFixed(1)+' fps · '+n+' Bilder · '+r.x+'×'+r.y+' Bildpunkte'}
-function mbZu(){MB.mess=null;mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none'}
+// ---------------- 3D-TV (Version 99): Stereo Side-by-Side, halbe Breite je Auge (Fernseher streckt auf volle Breite) ----------------
+function mb3dTv(an){MB.stereo=!!an;$('mb3d').classList.toggle('an',MB.stereo);$('mb').classList.toggle('tv',MB.stereo);
+ try{if(MB.stereo&&!document.fullscreenElement&&$('mb').requestFullscreen)$('mb').requestFullscreen().catch(()=>{});else if(!MB.stereo&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(_){}
+ if(!MB.stereo){MB.ren.setScissorTest(false);mbGroesse()}}
+function mbStereoRender(){const r=MB.ren,k=MB.kam,S=MB.st||(MB.st=new THREE.StereoCamera()),w=innerWidth,h=innerHeight;
+ k.focus=MB.dist;S.eyeSep=MB.dist/35;S.aspect=1;k.updateMatrixWorld();S.update(k);   /* Abstand der Augen nach Entfernung: Modellmitte liegt in der Bildebene */
+ r.setRenderTarget(null);r.toneMapping=THREE.ACESFilmicToneMapping;r.setScissorTest(false);r.setViewport(0,0,w,h);r.clear();r.setScissorTest(true);
+ r.setScissor(0,0,w/2,h);r.setViewport(0,0,w/2,h);r.render(MB.szene,S.cameraL);
+ r.setScissor(w/2,0,w/2,h);r.setViewport(w/2,0,w/2,h);r.render(MB.szene,S.cameraR);
+ r.setScissorTest(false);r.setViewport(0,0,w,h)}
+function mbZu(){if(MB.stereo)mb3dTv(false);MB.mess=null;mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none'}
 window.__4deep_mb=MB;
 </script>
 </body>
