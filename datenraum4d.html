@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="101">
+<meta name="4deep-darstellung" content="102">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -107,6 +108,23 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #intro .it b{display:block;font:600 clamp(40px,7vw,78px)/1 system-ui,sans-serif;letter-spacing:.05em}#intro .it span{display:block;margin-top:10px;font:300 clamp(13px,1.6vw,20px) system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase}
 @keyframes itin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #dfade{position:fixed;inset:0;background:#0d1424;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:9}
+/* Version 102: Tablet – kleiner Bildschirm */
+#pnk{position:fixed;left:8px;top:8px;z-index:71;width:44px;height:44px;border-radius:10px;border:1px solid #3b5a8a;background:rgba(27,42,68,.78);color:#e6eefc;font:600 20px system-ui,sans-serif;touch-action:manipulation}
+body.tablet #pn{top:58px;max-height:calc(100% - 120px);z-index:14}
+body.tablet.pnzu #pn{display:none!important}
+body.tablet #utxt,body.tablet #dcap{width:min(80vw,calc(100% - 140px));min-width:0;top:8px}
+body.tablet #utxt{cursor:pointer}
+body.tablet #utxt.klein p,body.tablet #utxt.klein button{display:none}
+body.tablet #utxt.klein h2{margin-bottom:0}
+body.tablet #utxt .uk{text-decoration:underline dotted;text-underline-offset:3px}
+body.tablet #ust{display:none!important}
+body.tablet.unterricht #such{display:none!important}
+body.tablet #ufr{bottom:34px;width:min(80vw,calc(100% - 140px));background:rgba(12,20,34,.45);backdrop-filter:none;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.85)}
+body.tablet #ufr button{background:rgba(22,33,58,.85);text-shadow:none}
+#uliste{position:fixed;left:50%;transform:translateX(-50%);z-index:15;display:none;width:min(420px,90vw);max-height:55vh;overflow:auto;padding:6px}
+#uliste button{display:block;width:100%;text-align:left;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:9px 10px;margin:3px 0;font:inherit;font-size:14px}
+#uliste button.an{border-color:var(--ak)}#uliste b{color:var(--ak);display:inline-block;min-width:22px}
+#tleiste button{width:46px;height:46px;opacity:.8}
 #tblase{position:fixed;z-index:90;max-width:min(440px,90vw);background:rgba(10,18,32,.94);border:1px solid #3b5a8a;color:#e6eefc;padding:8px 11px;border-radius:9px;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap;display:none;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea):not(select){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #tip{position:fixed;pointer-events:none;background:rgba(0,0,0,.75);padding:3px 7px;border-radius:5px;font-size:12px;display:none;white-space:nowrap}
@@ -191,7 +209,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 101 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 102 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1336,7 +1354,7 @@ const perTouch=()=>ZEIGER==='touch';
 function tBlase(text,r,ms){let b=$('tblase');if(!b){b=document.createElement('div');b.id='tblase';document.body.appendChild(b)}clearTimeout(tBlase.t);
  if(!text){b.style.display='none';return}b.textContent=text;b.style.display='block';const w=b.offsetWidth,h=b.offsetHeight,x=Math.max(6,Math.min(innerWidth-w-6,(r.left+r.right)/2-w/2));
  let y=r.top-h-10;if(y<6)y=Math.min(innerHeight-h-6,r.bottom+10);b.style.left=x+'px';b.style.top=y+'px';tBlase.t=setTimeout(()=>tBlase(''),ms||Math.min(12000,3000+text.length*45))}
-if(TABLET){const LP={t:null,x:0,y:0,sperre:0};if($('hint'))$('hint').innerHTML='Ein Finger ziehen = Drehen · Zwei Finger = Verschieben, Spreizen = Zoomen<br>Tippen = Auswahl und Name · Doppeltippen = hinfliegen · Lang drücken = Profilkarte<br>Lang drücken auf einen Knopf = Erklärung · Knöpfe rechts: ◀ ▶ Station/Kapitel, A Antwort, S Sammeln, Esc Beenden';
+if(TABLET){const LP={t:null,x:0,y:0,sperre:0};if($('hint'))$('hint').innerHTML='Ein Finger ziehen = Drehen · Zwei Finger = Verschieben, Spreizen = Zoomen<br>Tippen = Auswahl und Name · Doppeltippen = hinfliegen · Lang drücken = Profilkarte<br>Lang drücken auf einen Knopf = Erklärung · Knöpfe rechts (je nach Lage): ⛶ Vollbild, ◀ ▶ Station/Kapitel, ⏯ Pause, A Antwort, S Sammeln, Esc Beenden · ☰ links oben = Bedienfeld';
  document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if($('tblase')&&$('tblase').style.display==='block')tBlase('');clearTimeout(LP.t);const el=e.target.closest&&e.target.closest('[title]');if(!el||el.tagName==='CANVAS'||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||!el.title)return;LP.x=e.clientX;LP.y=e.clientY;
   LP.t=setTimeout(()=>{LP.t=null;LP.sperre=performance.now();tBlase(el.title,el.getBoundingClientRect())},550)},true);
  document.addEventListener('pointermove',e=>{if(LP.t&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP.t=null}},true);
@@ -1344,6 +1362,23 @@ if(TABLET){const LP={t:null,x:0,y:0,sperre:0};if($('hint'))$('hint').innerHTML='
   const st=e.target.closest&&e.target.closest('#ust button[data-u]');if(st&&/^\d+$/.test(st.dataset.u)&&st.title){const t=st.title,r=st.getBoundingClientRect();setTimeout(()=>tBlase(t,r),0)}},true);
  document.addEventListener('click',e=>{if(performance.now()-LP.sperre<1000){LP.sperre=0;e.stopPropagation();e.preventDefault()}},true);   /* nach langem Drücken keinen Klick auslösen */
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[title]'))e.preventDefault()},true)}
+// Version 102 (Rückmeldung vom iPad): kleiner Bildschirm besser nutzen – Bedienfeld einklappbar (☰), bei Unterricht/Demo eingeklappt; Stationsliste statt Leiste; Knöpfe rechts je nach Lage; Vollbild
+function tPanel(zu){document.body.classList.toggle('pnzu',zu);const k=$('pnk');if(k)k.classList.toggle('an',!zu)}
+function tVollbild(){const d=document,an=d.fullscreenElement||d.webkitFullscreenElement;try{if(an)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(_){}}
+function uListe(){let L=$('uliste');if(L&&L.style.display==='block'){L.style.display='none';return}if(!U)return;if(!L){L=document.createElement('div');L.id='uliste';L.className='pn';document.body.appendChild(L)}
+ const S=U.g.stationen;L.innerHTML=S.map((st,i)=>'<button data-i="'+i+'" class="'+(i===U.i?'an':'')+'"'+(st.notiz?' title="'+esc((st.titel||'')+'\n\nSprechtext: '+st.notiz)+'"':'')+'><b>'+(i+1)+'</b> '+esc(st.titel||'')+'</button>').join('');
+ L.querySelectorAll('button').forEach(b=>b.onclick=()=>{L.style.display='none';uGehe(+b.dataset.i)});const r=$('utxt').getBoundingClientRect();L.style.top=(r.bottom+6)+'px';L.style.display='block';
+ const a=L.querySelector('.an');if(a)a.scrollIntoView({block:'nearest'})}
+if(TABLET){const k=document.createElement('button');k.id='pnk';k.textContent='☰';k.title='Bedienfeld ein-/ausblenden';k.onclick=()=>tPanel(!document.body.classList.contains('pnzu'));document.body.appendChild(k);tPanel(false);
+ const tl=$('tleiste'),pk=document.createElement('button');pk.textContent='⏯';pk.title='Demo: Pause / Weiter (Taste P)';pk.onpointerdown=e=>e.preventDefault();pk.onclick=e=>{e.stopPropagation();taste('p','KeyP')};tl.insertBefore(pk,tl.children[2]);
+ const d=document;if(d.fullscreenEnabled||d.webkitFullscreenEnabled){const v=document.createElement('button');v.textContent='⛶';v.title='Vollbild ein/aus (ohne Leisten von Safari)';v.onpointerdown=e=>e.preventDefault();v.onclick=e=>{e.stopPropagation();tVollbild()};tl.insertBefore(v,tl.firstChild)}
+ $('utxt').addEventListener('click',e=>{if(e.target.closest('button'))return;if(e.target.closest('.uk')){uListe();return}$('utxt').classList.toggle('klein');const L=$('uliste');if(L)L.style.display='none'});
+ document.addEventListener('pointerdown',e=>{const L=$('uliste');if(L&&L.style.display==='block'&&!e.target.closest('#uliste,#utxt'))L.style.display='none'},true);
+ let lauf=false;const knopf=t=>[...tl.children].find(b=>b.textContent===t);
+ setInterval(()=>{const jetzt=!!(U||DM.on);if(jetzt!==lauf){lauf=jetzt;tPanel(jetzt);if(!jetzt&&$('uliste'))$('uliste').style.display='none'}
+  const st=U&&U.g.stationen[U.i],zeig=(t,an)=>{const b=knopf(t);if(b)b.style.display=an?'':'none'};
+  zeig('◀',jetzt&&!MB.an);zeig('▶',jetzt&&!MB.an);zeig('⏯',DM.on&&!MB.an);zeig('A',!!(st&&st.antwort&&$('uaw')&&$('uaw').style.display!=='none'&&$('ufr').style.display!=='none'));zeig('S',!U&&!DM.on&&!MB.an&&N.length>0);
+  $('pnk').style.display=document.body.classList.contains('aufmacher')||MB.an?'none':''},250)}
 // Tooltip #tip im Datenraum: beim Tippen kurz zeigen (oberhalb des Fingers), dann Markierung zurücknehmen
 function tipKurz(e){hoverZeit=0;hover(e);const tip=$('tip');clearTimeout(tipKurz.t);if(tip.style.display!=='block')return;tip.style.top=Math.max(4,e.clientY-48)+'px';tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,e.clientX-tip.offsetWidth/2))+'px';
  tipKurz.t=setTimeout(()=>{tip.style.display='none';if(hov>=0&&!(UEB&&UEB.hl>=0)){hov=-1;faerben();neu()}},2500)}
@@ -3236,7 +3271,7 @@ i=Math.max(0,i);uTimer();U.i=i;const st=S[i]||{};
  namenUmschalten(st.namen?true:U.namen);
  U.tm.push(setTimeout(()=>{if(U)uKamera(st)},400));
  if(st.profil&&byId[st.profil])U.tm.push(setTimeout(()=>{if(!U)return;const n=byId[st.profil];waehle(n.i);zeigeProfil(n.i)},1800));
- $('utxt').innerHTML='<div class="uk">Station '+(i+1)+' von '+S.length+'</div><h2>'+esc(st.titel||'')+'</h2>'+(st.text?'<p>'+esc(st.text)+'</p>':'')+(Array.isArray(st.szene)?'<button id="uszene">▶ Szene abspielen</button>':'');if($('uszene'))$('uszene').onclick=()=>{$('uszene').blur();szeneStart()};
+ $('utxt').innerHTML='<div class="uk"'+(TABLET?' title="'+esc((st.titel||'')+(st.notiz?'\n\nSprechtext: '+st.notiz:'')+'\n\nTippen = Stationsliste')+'"':'')+'>Station '+(i+1)+' von '+S.length+'</div><h2>'+esc(st.titel||'')+'</h2>'+(st.text?'<p>'+esc(st.text)+'</p>':'')+(Array.isArray(st.szene)?'<button id="uszene">▶ Szene abspielen</button>':'');if($('uszene'))$('uszene').onclick=()=>{$('uszene').blur();szeneStart()};
  const fr=$('ufr');if(st.frage){fr.style.display='block';fr.innerHTML='<div class="uk">Frage</div><p>'+esc(st.frage)+'</p>'+(st.antwort?'<button id="uaw">Antwort zeigen (A)</button><p id="uan" style="display:none"></p>':'');
   if(st.antwort){$('uaw').onclick=()=>uAntwort()}}else fr.style.display='none';
  if(i===0&&!key)einblendenStart();   // Version 95: Saturn V und Mission Control wachsen zu Beginn ein
@@ -3259,7 +3294,7 @@ function uEnde(){uTimer();U.i=U.g.stationen.length;$('ufr').style.display='none'
  $('unoch').onclick=()=>uGehe(0);$('uselbst').onclick=()=>uStop();if($('uthema'))$('uthema').onclick=()=>{uStop();schuelerStart()};if($('utitel'))$('utitel').onclick=uZumTitel;uBar()}
 function uBar(){if(!U)return;const S=U.g.stationen;
  $('ust').innerHTML='<button data-u="z" title="Vorige Station (←)">◀</button>'+S.map((st,i)=>'<button data-u="'+i+'" class="'+(i===U.i?'an':'')+(st.optional?' opt':'')+'" title="'+esc((st.titel||'')+(st.notiz?'\n\nSprechtext: '+st.notiz:''))+'">'+(i+1)+'</button>').join('')+'<button data-u="v" title="Nächste Station (→)">▶</button><button data-u="x" title="Beenden (Esc)">■</button>';
- $('ust').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;if(u==='z')uGehe(Math.max(0,U.i-1));else if(u==='v')uGehe(U.i+1);else if(u==='x')uBeenden();else uGehe(+u)});const bar=$('ust');bar.classList.toggle('eng',S.length>14);$('ufr').style.bottom=Math.max(58,bar.offsetHeight+18)+'px'}   // Version 76: viele Stationen: engere Knöpfe, Fragekasten über der Leiste
+ $('ust').querySelectorAll('button').forEach(b=>b.onclick=()=>{const u=b.dataset.u;if(u==='z')uGehe(Math.max(0,U.i-1));else if(u==='v')uGehe(U.i+1);else if(u==='x')uBeenden();else uGehe(+u)});const bar=$('ust');bar.classList.toggle('eng',S.length>14);$('ufr').style.bottom=TABLET?'':Math.max(58,bar.offsetHeight+18)+'px'}   // Version 76: viele Stationen: engere Knöpfe, Fragekasten über der Leiste
 /* Version 82 (Korrektur des Nutzers): Esc bzw. ■ fragt „Weiter“ oder „Beenden zum Titelbildschirm“ (Startbild der Sammlung bzw. Unterrichtsseite) statt confirm(); vorher half nur F5 */
 function uTitel(){return SCH?'sch':USEITE.von?'seite':''}
 function uBeenden(){if(!U)return;if(U.i>=U.g.stationen.length){uZumTitel();return}const el=$('ufrag'),t=uTitel();
