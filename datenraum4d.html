@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="100">
+<meta name="4deep-darstellung" content="101">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -57,7 +57,9 @@ html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #
 #ufr button,#utxt button,#ustart button{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit;margin:4px 6px 0 0}#ufr button:hover,#utxt button:hover,#ustart button:hover{border-color:var(--ak)}
 #ust{left:50%;bottom:10px;transform:translateX(-50%);display:none;z-index:12;gap:4px;padding:6px;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 20px)}
 #ust button{min-width:30px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:4px 7px;cursor:pointer;font:inherit}#ust button.an{background:var(--ak);color:#111;border-color:var(--ak)}#ust button.opt{opacity:.55}body.szene #utxt,body.szene #ufr{display:none!important}body.szene #such{display:none!important}
-body.aufmacher #pn,body.aufmacher #such,body.aufmacher #prof,body.aufmacher #ufr,body.aufmacher #uhin,body.aufmacher #st,body.aufmacher #ver,body.aufmacher #hint{display:none!important}body.aufmacher #ust{opacity:.35;transition:opacity .3s}body.aufmacher #ust:hover{opacity:1}   /* Version 95: Aufmacher ohne Bedienfeld */#ust.eng{gap:3px;padding:5px}#ust.eng button{min-width:24px;padding:3px 5px;font-size:12px}
+body.aufmacher #pn,body.aufmacher #such,body.aufmacher #prof,body.aufmacher #ufr,body.aufmacher #uhin,body.aufmacher #st,body.aufmacher #ver,body.aufmacher #hint{display:none!important}body.aufmacher #ust{opacity:.35;transition:opacity .3s}body.aufmacher #ust:hover{opacity:1}
+body.tablet.aufmacher #ust{opacity:.6}
+@media (max-width:900px){body.tablet #such{left:272px;right:70px;transform:none;width:auto;min-width:0}body.tablet #leer{left:262px;right:62px;text-align:center;padding:0 12px}}   /* Version 95: Aufmacher ohne Bedienfeld */#ust.eng{gap:3px;padding:5px}#ust.eng button{min-width:24px;padding:3px 5px;font-size:12px}
 #uhin{position:fixed;left:12px;bottom:12px;color:var(--mu);font-size:11px;display:none;z-index:11;text-shadow:0 1px 2px #000}
 #ufrag{left:50%;top:42%;transform:translate(-50%,-50%);display:none;z-index:33;padding:16px 22px;text-align:center;min-width:300px}#ufrag h2{font-size:17px;margin:0 0 6px}#ufrag button{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:8px 14px;cursor:pointer;font:inherit;margin:6px 4px 0}#ufrag button:hover,#ufrag button:focus{border-color:var(--ak)}#ufrag .m{color:var(--mu);font-size:11px;margin-top:8px}
 #useite{left:50%;top:50%;transform:translate(-50%,-50%);display:none;z-index:31;padding:18px 22px;width:min(920px,calc(100% - 40px));max-height:calc(100% - 60px);overflow:auto}#useite h1{font-size:20px;margin:0 0 2px}#useite .m{color:var(--mu);font-size:11px}#useite h2{font-size:13px;color:var(--ak);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.06em}#useite .uk{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}#useite .uk button{text-align:left;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:8px;padding:9px 11px;cursor:pointer;font:inherit}#useite .uk button:hover{border-color:var(--ak)}#useite .uk b{display:block;font-size:13px;margin-bottom:2px}#useite .uk span{color:var(--mu);font-size:11px}#useite .x{position:absolute;right:12px;top:8px;cursor:pointer;font-size:16px;color:var(--mu)}
@@ -105,6 +107,8 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #intro .it b{display:block;font:600 clamp(40px,7vw,78px)/1 system-ui,sans-serif;letter-spacing:.05em}#intro .it span{display:block;margin-top:10px;font:300 clamp(13px,1.6vw,20px) system-ui,sans-serif;letter-spacing:.35em;text-transform:uppercase}
 @keyframes itin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #dfade{position:fixed;inset:0;background:#0d1424;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:9}
+#tblase{position:fixed;z-index:90;max-width:min(440px,90vw);background:rgba(10,18,32,.94);border:1px solid #3b5a8a;color:#e6eefc;padding:8px 11px;border-radius:9px;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap;display:none;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
+body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea):not(select){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #tip{position:fixed;pointer-events:none;background:rgba(0,0,0,.75);padding:3px 7px;border-radius:5px;font-size:12px;display:none;white-space:nowrap}
 #st{position:fixed;right:10px;bottom:10px;color:var(--tx);background:var(--pn);border-radius:6px;padding:3px 8px;font-size:11px;text-align:right}
 #hint{color:var(--mu);font-size:10.5px;line-height:1.4;margin-top:8px;border-top:1px solid var(--rand);padding-top:6px}
@@ -114,7 +118,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 </head>
 <body>
 <canvas id="cv"></canvas><canvas id="nm"></canvas><canvas id="kugel" width="1" height="1"></canvas>
-<div id="leer"><span class="nurdemo">Datenraum wählen oder </span>JSON-Datei oder CRM-ZIP hierher ziehen …</div>
+<div id="leer"><span class="nurdemo">Datenraum wählen oder&nbsp;</span>JSON-Datei oder CRM-ZIP hierher ziehen …</div>
 <div class="pn" id="pn">
  <h1>3Deep</h1><div class="u">Datenraum in Raum und Zeit</div>
  <div id="modw" title="Arbeitsmodus: nur eigene Daten (Datei laden, Widget). Demo-Modus: zusätzlich Beispiel-Datenräume und Vorführungen. Wird im Browser gemerkt."><button id="moda">Arbeitsmodus</button><button id="modd">Demo-Modus</button></div>
@@ -187,7 +191,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 100 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 101 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1325,8 +1329,26 @@ function tLeiste(){if($('tleiste'))return;const d=document.createElement('div');
   const b=document.createElement('button');b.textContent=t;b.title=ti;b.onpointerdown=e=>e.preventDefault();b.onclick=e=>{e.stopPropagation();taste(k,c)};d.appendChild(b)}
  document.body.appendChild(d)}
 if(TABLET){document.body.classList.add('tablet');tLeiste();addEventListener('gesturestart',e=>e.preventDefault())}   /* Safari: Seitenzoom per Spreizen aus */
+// Version 101 (iPad Schritt I3): Hover-Funktionen per Antippen. ZEIGER = Art des letzten Zeigers ('touch' oder 'maus'); Mausereignisse, die der Browser nach dem Tippen nachahmt, lösen kein Hover aus.
+let ZEIGER='maus';document.addEventListener('pointerdown',e=>{ZEIGER=e.pointerType==='touch'?'touch':'maus'},true);
+const perTouch=()=>ZEIGER==='touch';
+// Sprechblase für Hinweistexte (title): langes Drücken auf ein Element mit Hinweis, Tippen auf eine Stationsnummer; schließt beim nächsten Tippen oder nach einigen Sekunden
+function tBlase(text,r,ms){let b=$('tblase');if(!b){b=document.createElement('div');b.id='tblase';document.body.appendChild(b)}clearTimeout(tBlase.t);
+ if(!text){b.style.display='none';return}b.textContent=text;b.style.display='block';const w=b.offsetWidth,h=b.offsetHeight,x=Math.max(6,Math.min(innerWidth-w-6,(r.left+r.right)/2-w/2));
+ let y=r.top-h-10;if(y<6)y=Math.min(innerHeight-h-6,r.bottom+10);b.style.left=x+'px';b.style.top=y+'px';tBlase.t=setTimeout(()=>tBlase(''),ms||Math.min(12000,3000+text.length*45))}
+if(TABLET){const LP={t:null,x:0,y:0,sperre:0};if($('hint'))$('hint').innerHTML='Ein Finger ziehen = Drehen · Zwei Finger = Verschieben, Spreizen = Zoomen<br>Tippen = Auswahl und Name · Doppeltippen = hinfliegen · Lang drücken = Profilkarte<br>Lang drücken auf einen Knopf = Erklärung · Knöpfe rechts: ◀ ▶ Station/Kapitel, A Antwort, S Sammeln, Esc Beenden';
+ document.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;if($('tblase')&&$('tblase').style.display==='block')tBlase('');clearTimeout(LP.t);const el=e.target.closest&&e.target.closest('[title]');if(!el||el.tagName==='CANVAS'||/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||!el.title)return;LP.x=e.clientX;LP.y=e.clientY;
+  LP.t=setTimeout(()=>{LP.t=null;LP.sperre=performance.now();tBlase(el.title,el.getBoundingClientRect())},550)},true);
+ document.addEventListener('pointermove',e=>{if(LP.t&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP.t=null}},true);
+ document.addEventListener('pointerup',e=>{clearTimeout(LP.t);LP.t=null;if(e.pointerType!=='touch'||performance.now()-LP.sperre<1000)return;
+  const st=e.target.closest&&e.target.closest('#ust button[data-u]');if(st&&/^\d+$/.test(st.dataset.u)&&st.title){const t=st.title,r=st.getBoundingClientRect();setTimeout(()=>tBlase(t,r),0)}},true);
+ document.addEventListener('click',e=>{if(performance.now()-LP.sperre<1000){LP.sperre=0;e.stopPropagation();e.preventDefault()}},true);   /* nach langem Drücken keinen Klick auslösen */
+ document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[title]'))e.preventDefault()},true)}
+// Tooltip #tip im Datenraum: beim Tippen kurz zeigen (oberhalb des Fingers), dann Markierung zurücknehmen
+function tipKurz(e){hoverZeit=0;hover(e);const tip=$('tip');clearTimeout(tipKurz.t);if(tip.style.display!=='block')return;tip.style.top=Math.max(4,e.clientY-48)+'px';tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,e.clientX-tip.offsetWidth/2))+'px';
+ tipKurz.t=setTimeout(()=>{tip.style.display='none';if(hov>=0&&!(UEB&&UEB.hl>=0)){hov=-1;faerben();neu()}},2500)}
 touchGesten(cv,{drehen,schieben,zoomen,start:()=>{if(DM.on)demoEingriff()},
- tippen:e=>{tastenNeu({...e,buttons:1});tastenNeu({...e,buttons:0})},lang:e=>{tastenNeu({...e,buttons:2});tastenNeu({...e,buttons:0})},
+ tippen:e=>{tastenNeu({...e,buttons:1});tastenNeu({...e,buttons:0});tipKurz(e)},lang:e=>{tastenNeu({...e,buttons:2});tastenNeu({...e,buttons:0})},
  doppel:e=>cv.dispatchEvent(new MouseEvent('dblclick',{clientX:e.clientX,clientY:e.clientY,bubbles:true}))});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault()});   // kein Autoscroll bei Mittelklick
@@ -3195,7 +3217,7 @@ function uKnopf(){const w=uDaten(),g=w&&w.gespraech,an=!!(g&&Array.isArray(g.sta
 function uStart(i){const g=D&&D.gespraech;if(!g||!Array.isArray(g.stationen)||!g.stationen.length)return;$('ustart').style.display='none';
  U={wurzel:D,key:null,i:-1,g,tm:[],kf:null,namen:NM.an};document.body.classList.add('unterricht');document.body.classList.toggle('aufmacher',!!g.aufmacher);schliesseProfil();$('utxt').style.display='block';$('ust').style.display='flex';$('uhin').textContent=g.hinweis||'';$('uhin').style.display=g.hinweis?'block':'none';uGehe(i||0);uKnopf()}
 function uTimer(){if(U){U.tm.forEach(clearTimeout);U.tm=[];U.kf=null}}
-function uStop(still){if(!U)return;szeneStop();uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht','aufmacher');
+function uStop(still){if(!U)return;if(typeof tBlase==='function')tBlase('');szeneStop();uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht','aufmacher');
  if(!still){if(key)laden(w,{unterricht:true});namenUmschalten(nm);schliesseProfil()}uKnopf()}
 function uZiel(ids,nachbarn){const Z=(Array.isArray(ids)?ids:ids!=null?[ids]:[]).map(id=>byId[id]).filter(n=>n&&!n.revAus);if(nachbarn)[...Z].forEach(n=>n.nb.forEach(m=>{if(!m.revAus&&!Z.includes(m))Z.push(m)}));return Z}
 function uKamera(st){let g=null;if(st.gier!=null&&isFinite(+st.gier)){g=+st.gier;while(g-K.gier>Math.PI)g-=2*Math.PI;while(K.gier-g>Math.PI)g+=2*Math.PI}   // Version 95: Blickrichtung je Station (gleitend)
@@ -4272,7 +4294,7 @@ function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();if(!L
   (ohne&&!L.length?'<div class="m" style="margin-top:4px">Objekte ohne Plattform-Kennung (Demo, CRM) sind nicht übergebbar.</div>':'');
  $('uebzu').onclick=()=>{UEB.zu=true;UEB.auf=false;uebMalen()};$('uebsm').onclick=()=>uebSammeln(!UEB.sm);
  el.querySelectorAll('.ul div.gk').forEach(d=>d.onclick=e=>{const w=e.target.dataset.wt,t=d.dataset.t;if(w!=null){UEB.ids=UEB.ids.filter(id=>{const n=byId[id];return!n||uebTyp(n)!==w});UEB.hinweis='';uebMalen();return}if(UEB.tzu.has(t))UEB.tzu.delete(t);else UEB.tzu.add(t);uebMalen()});
- el.querySelectorAll('.ul div[data-i]').forEach(d=>{d.onclick=e=>{const w=e.target.dataset.w;if(w!=null){uebHl(-1);uebWeg(N[+w]);return}suSpringen(N[+d.dataset.i])};d.onmouseenter=()=>uebHl(+d.dataset.i);d.onmouseleave=()=>uebHl(-1)});
+ el.querySelectorAll('.ul div[data-i]').forEach(d=>{d.onclick=e=>{const w=e.target.dataset.w;if(w!=null){uebHl(-1);uebWeg(N[+w]);return}suSpringen(N[+d.dataset.i]);if(perTouch()){const i=+d.dataset.i;uebHl(i);clearTimeout(uebHl.t);uebHl.t=setTimeout(()=>{if(UEB.hl===i)uebHl(-1)},2500)}};d.onmouseenter=()=>{if(!perTouch())uebHl(+d.dataset.i)};d.onmouseleave=()=>{if(!perTouch())uebHl(-1)}});
  const sv2=$('uebsv');if(sv2)sv2.onclick=()=>uebDazu(uebSichtbar(),'sichtbar');
  const bg=$('uebbg');if(bg)bg.onclick=()=>{const v=UEB.ids.length;UEB.ids=UEB.ids.filter(id=>{const n=byId[id];return n&&uebBg(n)});UEB.hinweis='− '+(v-UEB.ids.length)+' (nur Baugruppen)';uebMalen()};
  const lr=$('uebleer');if(lr)lr.onclick=()=>{UEB.ids=[];UEB.hinweis='';uebMalen()};
@@ -4633,7 +4655,7 @@ function mbAufraeumen(){for(const e of MB.effekte){e.obj.forEach(o=>{o.parent&&o
 function mbBaum(m){const L=$('mbliste');L.innerHTML='';$('mbtitel').textContent=(m.name||'Modell')+' ▾';
  const zeile=(o,tiefe)=>{const hat=o.children.some(k=>k.isMesh),kinder=o.children.filter(k=>!k.isMesh&&k.children.length);
   if(hat){const l=document.createElement('label');l.style.paddingLeft=(tiefe*12)+'px';const cb=document.createElement('input');cb.type='checkbox';cb.checked=true;cb.onchange=()=>{o.visible=cb.checked};
-   l.append(cb,' '+o.name);l.onmouseenter=()=>mbMarke(o,true);l.onmouseleave=()=>mbMarke(o,false);o.userData.zeile=l;L.appendChild(l)}
+   l.append(cb,' '+o.name);l.onmouseenter=()=>{if(!perTouch())mbMarke(o,true)};l.onmouseleave=()=>{if(!perTouch())mbMarke(o,false)};l.onclick=e=>{if(!perTouch()||e.target===cb)return;e.preventDefault();if(o.userData.tm)return;mbMarke(o,true);o.userData.tm=setTimeout(()=>{o.userData.tm=null;mbMarke(o,false)},2000)};   /* Tablet: Tippen auf den Namen markiert 2 s, das Kästchen schaltet sichtbar/unsichtbar */o.userData.zeile=l;L.appendChild(l)}
   else if(o!==m&&kinder.length){const d=document.createElement('div');d.className='g';d.style.paddingLeft=(tiefe*12)+'px';d.textContent=o.name;L.appendChild(d)}
   kinder.forEach(k=>zeile(k,o===m?tiefe:tiefe+1))};
  m.children.forEach(k=>zeile(k,0));$('mbliste').hidden=L.children.length>16}
