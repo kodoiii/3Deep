@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="97">
+<meta name="4deep-darstellung" content="98">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -185,7 +185,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 97 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 98 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -4398,7 +4398,7 @@ function mbHtml(){if($('mb'))return;const d=document.createElement('div');d.id='
  '<details id="mbsm"><summary>SpaceMouse (3Dconnexion)</summary><button id="mbsmc">SpaceMouse verbinden</button><div id="mbsmst" class="m">nicht verbunden</div>'+
  '<label class="m">Empfindlichkeit<input type="range" id="mbsms" min="0.2" max="3" step="0.1" value="1" style="width:100%"></label><div class="m">Gleiches Gerät und gleiche Einstellungen (Achsen, Tasten) wie im 4Deep-Bedienfeld. Chrome/Edge (WebHID).</div></details></div>'+
  '<div id="mbknoepfe"><button data-mba="schraeg">Schräg</button><button data-mba="seite">Seite</button><button data-mba="oben">Oben</button><button data-mba="vorn">Vorn</button><button data-mba="unten">Unten</button>'+
- '<button id="mbwarp" title="Auftritt: Sprung aus dem Warp (Szenen-extras auftritt)">Warp</button><button id="mbdreh">Drehen</button><select id="mbkul" title="Kulisse"><option value="sterne">Sterne</option><option value="erde">Erde</option><option value="studio">Studio</option></select>'+
+ '<button id="mbmess" title="Leistungstest: 8 s Drehung, Bilder pro Sekunde (vorübergehend)">Leistung</button><button id="mbwarp" title="Auftritt: Sprung aus dem Warp (Szenen-extras auftritt)">Warp</button><button id="mbdreh">Drehen</button><select id="mbkul" title="Kulisse"><option value="sterne">Sterne</option><option value="erde">Erde</option><option value="studio">Studio</option></select>'+
  '<button id="mbfx" title="Leuchten, Glut, Blinken">Effekte</button><button id="mbzu" title="Schließen (Esc)">✕</button></div><div id="mbinfo"></div>';
  document.body.appendChild(d);const st=document.createElement('style');st.textContent=
  '#mb{position:fixed;inset:0;z-index:60;background:#000;display:none;font:13px system-ui,sans-serif;color:#d8e2ef}#mbc{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}'+
@@ -4412,6 +4412,7 @@ function mbHtml(){if($('mb'))return;const d=document.createElement('div');d.id='
  $('mbtitel').onclick=()=>{$('mbliste').hidden=!$('mbliste').hidden};$('mbzu').onclick=mbZu;
  document.querySelectorAll('[data-mba]').forEach(b=>b.onclick=()=>mbAnsicht(b.dataset.mba));
  $('mbwarp').onclick=()=>mbWarpStart();
+ $('mbmess').onclick=()=>mbMessStart();
  $('mbdreh').onclick=()=>{MB.auto=!MB.auto;$('mbdreh').classList.toggle('an',MB.auto)};
  $('mbfx').onclick=()=>{MB.fx=!MB.fx;$('mbfx').classList.toggle('an',MB.fx);mbFxSichtbar()};
  $('mbkul').onchange=e=>mbKulisse(e.target.value);
@@ -4718,9 +4719,17 @@ function mbRender(){const r=MB.ren;
  const u=MB.mEnd.uniforms;u.q.value=MB.rt.texture;MB.bl.forEach((b,i)=>u['b'+i].value=b.a.texture);q(MB.mEnd,null)}
 function mbSchleife(jetzt){if(!MB.an){MB.lauf=false;return}requestAnimationFrame(mbSchleife);
  if(MB.warte&&MB.warte.size&&jetzt-MB.warteSeit<10000){MB.t0=jetzt;if(MB.warp)MB.warp.t0=performance.now()+350;return}   /* Version 96: erst zeigen, wenn Kulisse vollständig geladen */const dt=Math.min(.1,(jetzt-MB.t0)/1000);MB.t0=jetzt;MB.zeit+=dt;
- mbSmTick(dt,jetzt);if(MB.auto)MB.az+=dt*.1;const k=MB.kam,z=MB.ziel,d=MB.dist;k.position.set(z.x+d*Math.cos(MB.el)*Math.cos(MB.az),z.y+d*Math.sin(MB.el),z.z+d*Math.cos(MB.el)*Math.sin(MB.az));k.near=d*.005;k.far=d*2000;k.updateProjectionMatrix();k.lookAt(z);
+ mbSmTick(dt,jetzt);if(MB.auto)MB.az+=dt*.1;mbMessTick(jetzt);const k=MB.kam,z=MB.ziel,d=MB.dist;k.position.set(z.x+d*Math.cos(MB.el)*Math.cos(MB.az),z.y+d*Math.sin(MB.el),z.z+d*Math.cos(MB.el)*Math.sin(MB.az));k.near=d*.005;k.far=d*2000;k.updateProjectionMatrix();k.lookAt(z);
  mbWarpTick();mbSchnittTick(dt);mbEffekteTick(MB.zeit);mbRender()}
-function mbZu(){mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none'}
+// Version 98 (vorübergehend): Leistungstest der Modellbühne – 8 s volle Drehung, Durchschnitt, Minimum und schlechteste 1 % der Bilder pro Sekunde
+function mbMessStart(){if(MB.mess)return;MB.auto=false;$('mbdreh').classList.remove('an');MB.mess={t0:null,az0:MB.az,dts:[],letzt:null,T:8};$('mbinfo').textContent='Leistungstest läuft (8 s) …'}
+function mbMessTick(jetzt){const M=MB.mess;if(!M)return;if(M.t0===null){M.t0=M.letzt=jetzt;return}
+ M.dts.push(jetzt-M.letzt);M.letzt=jetzt;const t=(jetzt-M.t0)/1000;MB.az=M.az0+Math.min(1,t/M.T)*Math.PI*2;
+ if(t<M.T)return;MB.mess=null;const d=M.dts.slice(1).sort((a,b)=>a-b),n=d.length,sum=d.reduce((a,b)=>a+b,0),schl=d.slice(Math.floor(n*.99));
+ const avg=1000*n/sum,min=1000/d[n-1],p1=1000*schl.length/schl.reduce((a,b)=>a+b,0),r=MB.ren.getDrawingBufferSize(new THREE.Vector2());
+ MB.messErg={avg,min,p1,n,w:r.x,h:r.y};
+ $('mbinfo').textContent='Leistung: Ø '+avg.toFixed(1)+' fps · Minimum '+min.toFixed(1)+' fps · schlechteste 1 %: '+p1.toFixed(1)+' fps · '+n+' Bilder · '+r.x+'×'+r.y+' Bildpunkte'}
+function mbZu(){MB.mess=null;mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none'}
 window.__4deep_mb=MB;
 </script>
 </body>
