@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="96">
+<meta name="4deep-darstellung" content="97">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
      Gleiches Datenformat und gleiche Nachrichten wie datenraum3d.html ({quelle:'3deep-adapter',daten,lauf,...} / {quelle:'3deep',bereit|download}),
@@ -185,7 +185,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 96 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 97 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -4422,9 +4422,10 @@ function mbHtml(){if($('mb'))return;const d=document.createElement('div');d.id='
   if(drag.b===0&&!e.shiftKey){MB.az-=dx*.006;MB.el=Math.max(-1.55,Math.min(1.55,MB.el+dy*.006))}
   else{const f=MB.dist*.0015,r=new THREE.Vector3().setFromMatrixColumn(MB.kam.matrix,0),u=new THREE.Vector3().setFromMatrixColumn(MB.kam.matrix,1);MB.ziel.addScaledVector(r,-dx*f).addScaledVector(u,dy*f)}});
  c.addEventListener('pointerup',e=>{if(drag&&drag.w<5)mbPick(e);drag=null});
+ c.addEventListener('dblclick',e=>{e.preventDefault();mbSchnittKlick(e)});
  c.addEventListener('contextmenu',e=>e.preventDefault());
  c.addEventListener('wheel',e=>{e.preventDefault();MB.dist=Math.max(MB.r*.15,Math.min(MB.r*30,MB.dist*Math.exp(e.deltaY*.001)))},{passive:false});
- addEventListener('keydown',e=>{if(MB.an&&e.key==='Escape'){mbZu();e.preventDefault();e.stopImmediatePropagation()}},true);
+ addEventListener('keydown',e=>{if(MB.an&&e.key==='Escape'&&MB.schnitt){mbSchnittZu();e.preventDefault();e.stopImmediatePropagation();return}if(MB.an&&e.key==='Escape'){mbZu();e.preventDefault();e.stopImmediatePropagation()}},true);
  addEventListener('resize',()=>{if(MB.an)mbGroesse()});
 }
 // ---------------- glTF-Lader ----------------
@@ -4487,7 +4488,7 @@ function mbGroesse(){const w=innerWidth,h=innerHeight;MB.ren.setSize(w,h,false);
 async function mbLaden(f){mbInit();$('mb').style.display='block';MB.an=true;$('mbinfo').textContent='Lade '+f.name+' …';
  try{const buf=await f.arrayBuffer(),m=await mbGltfLesen(buf,f.name.replace(/\.(glb|gltf)$/i,''));mbZeigen(m,f.name)}
  catch(e){console.error(e);$('mbinfo').textContent='Modell nicht lesbar: '+e.message}}
-function mbZeigen(m,datei){mbWarpEnde();if(MB.modell){MB.szene.remove(MB.modell);mbAufraeumen()}
+function mbZeigen(m,datei){mbWarpEnde();mbSchnittZu(true);if(MB.modell){MB.szene.remove(MB.modell);mbAufraeumen()}
  MB.modell=m;MB.szene.add(m);m.updateMatrixWorld(true);MB.teile=[];MB.effekte=[];let dreiecke=0;
  m.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!(o.material.transparent&&o.material.opacity<.6);MB.teile.push(o);const g=o.geometry;dreiecke+=(g.index?g.index.count:g.attributes.position.count)/3}});
  const box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),s=box.getSize(new THREE.Vector3());MB.r=s.length()/2||1;MB.mitte=c;MB.box=box;
@@ -4568,9 +4569,39 @@ function mbBaum(m){const L=$('mbliste');L.innerHTML='';$('mbtitel').textContent=
  m.children.forEach(k=>zeile(k,0));$('mbliste').hidden=L.children.length>16}
 function mbMarke(o,an){o.traverse(x=>{if(!x.isMesh)return;if(an){x.userData.alt=x.material;const mm=x.material.clone();mm.emissive=new THREE.Color(.25,.18,.02);mm.emissiveMap=null;mm.emissiveIntensity=1;x.material=mm}else if(x.userData.alt){x.material.dispose();x.material=x.userData.alt;x.userData.alt=null}})}
 function mbPick(e){const ray=new THREE.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},MB.kam);
- const h=ray.intersectObjects(MB.teile.filter(t=>t.visible&&t.parent.visible),false)[0];document.querySelectorAll('#mbliste label.sel').forEach(l=>l.classList.remove('sel'));
+ const h=mbTreffer(ray);document.querySelectorAll('#mbliste label.sel').forEach(l=>l.classList.remove('sel'));
  if(!h){$('mbinfo').textContent=MB.info;return}const t=h.object.userData.teil||h.object;$('mbinfo').textContent=t.userData.pfad||t.name;
  if(t.userData.zeile){t.userData.zeile.classList.add('sel');t.userData.zeile.scrollIntoView({block:'nearest'})}}
+// ---------------- Aufschneiden per Doppelklick (Version 97) ----------------
+// Doppelklick auf ein Teil: die Hülle wird auf der angeklickten Seite durchsichtig (Hälfte vor der Ebene durch die Teilmitte, Normale = angeklickte Fläche),
+// das Innere bleibt sichtbar. Erneuter Doppelklick auf dieselbe Hülle oder Esc schließt. glTF-extras am Knoten: schnitt:true (oder schnitt:'name' = Gruppe:
+// alle Teile mit demselben Namen öffnen gemeinsam). Hat das Modell keine schnitt-Angaben, lässt sich jedes Teil aufschneiden.
+function mbSchnittArt(o){const t=o.userData.teil||o;let x=t;while(x&&x!==MB.modell){const e=x.userData.extras;if(e&&e.schnitt)return e.schnitt===true?(t.uuid):String(e.schnitt);x=x.parent}
+ return MB.teile.some(q=>{let y=q.userData.teil||q;while(y&&y!==MB.modell){if(y.userData.extras&&y.userData.extras.schnitt)return true;y=y.parent}return false})?null:t.uuid}
+function mbVerdeckt(o,p){const S=MB.schnitt;return!!(S&&S.teile.includes(o)&&S.a>.5&&p.clone().sub(S.c).dot(S.n)>0)}
+function mbTreffer(ray){return ray.intersectObjects(MB.teile.filter(t=>t.visible&&t.parent.visible),false).find(h=>!mbVerdeckt(h.object,h.point))}
+function mbSchnittKlick(e){const ray=new THREE.Raycaster();ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-e.clientY/innerHeight*2+1},MB.kam);const h=mbTreffer(ray);
+ if(MB.schnitt&&ray.intersectObjects(MB.schnitt.teile,false).length){mbSchnittZu();return}   /* Doppelklick auf die offene Hülle (auch die durchsichtige Seite) schließt */
+ if(!h){if(MB.schnitt)mbSchnittZu();return}const art=mbSchnittArt(h.object);if(!art)return;
+ if(MB.schnitt&&MB.schnitt.art===art){mbSchnittZu();return}if(MB.schnitt)mbSchnittZu(true);
+ const teile=MB.teile.filter(o=>mbSchnittArt(o)===art),box=new THREE.Box3();teile.forEach(o=>box.expandByObject(o));
+ const n=h.face?h.face.normal.clone().transformDirection(h.object.matrixWorld):ray.ray.direction.clone().negate();if(n.dot(ray.ray.direction)>0)n.negate();
+ const c=box.getCenter(new THREE.Vector3()),gr=box.getSize(new THREE.Vector3()).length();
+ const S={art,teile,c,n,box,a:0,ziel:1,u:{uSchC:{value:c},uSchN:{value:n},uSchA:{value:0},uSchR:{value:gr*.012}}};MB.schnitt=S;
+ for(const o of teile){const alt=o.material,m=alt.clone();m.transparent=true;m.depthWrite=false;m.side=THREE.DoubleSide;m.userData=alt.userData;
+  m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,S.u);
+   sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vSchW;').replace('#include <project_vertex>','#include <project_vertex>\nvSchW=(modelMatrix*vec4(transformed,1.)).xyz;');
+   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vSchW;uniform vec3 uSchC,uSchN;uniform float uSchA,uSchR;')
+    .replace('#include <output_fragment>','#include <output_fragment>\n{float sd=dot(vSchW-uSchC,uSchN),k=smoothstep(-uSchR,uSchR,sd)*uSchA;gl_FragColor.a*=mix(1.,.035,k);'+
+     'gl_FragColor.rgb+=vec3(.35,.75,1.)*(1.-smoothstep(0.,uSchR*1.5,abs(sd)))*uSchA*.35;}')};
+  m.customProgramCacheKey=()=>'schnitt97';o.userData.schnittAlt=alt;o.material=m;o.userData.schnittSchatten=o.castShadow;o.castShadow=false;o.renderOrder=2}
+ $('mbinfo').textContent=(h.object.userData.teil||h.object).name+' aufgeschnitten · Doppelklick oder Esc: schließen'}
+function mbSchnittZu(sofort){const S=MB.schnitt;if(!S)return;if(!sofort){S.ziel=0;return}
+ for(const o of S.teile){if(o.userData.schnittAlt){o.material.dispose();o.material=o.userData.schnittAlt;o.userData.schnittAlt=null;o.castShadow=o.userData.schnittSchatten;o.renderOrder=0}}
+ MB.schnitt=null;if(MB.mHell)MB.mHell.uniforms.sw.value=1.6;if($('mbinfo'))$('mbinfo').textContent=MB.info}
+function mbSchnittTick(dt){const S=MB.schnitt;if(!S)return;S.a+=Math.sign(S.ziel-S.a)*Math.min(Math.abs(S.ziel-S.a),dt*2.2);S.u.uSchA.value=S.a*S.a*(3-2*S.a);
+ if(MB.mHell)MB.mHell.uniforms.sw.value=1.6+1.8*S.u.uSchA.value;   /* offen: Leuchtschein nur für echte Lichter, beleuchtete Innenflächen ohne Schleier */
+ if(S.ziel===0&&S.a<=0)mbSchnittZu(true)}
 const MB_ANS={schraeg:[2.45,.3,2.3],seite:[Math.PI,.02,2.2],oben:[Math.PI,1.5,2.2],vorn:[Math.PI/2,.06,1.9],unten:[2.2,-.9,2.3]};
 function mbAnsicht(k){const a=MB_ANS[k];MB.az=a[0];MB.el=a[1];MB.dist=a[2]*MB.r/Math.tan(MB.kam.fov*Math.PI/360)*.4;MB.ziel.copy(MB.mitte)}
 // ---------------- Effekte ----------------
@@ -4607,7 +4638,7 @@ function mbFxSichtbar(){for(const e of MB.effekte){e.obj.forEach(o=>o.visible=MB
 function mbEffekteTick(t){if(!MB.fx)return;if(MB.warp&&MB.warp.flug){for(const e of MB.effekte)e.obj.forEach(o=>o.visible=false);return}for(const e of MB.effekte){const sichtbar=e.o.visible&&e.o.parent.visible&&(!e.o.parent.parent||e.o.parent.parent.visible);e.obj.forEach(o=>o.visible=sichtbar);
   if(e.ex.effekt==='glut'){const w=t*e.takt*6.283+e.ph,p=1+e.puls*(.55*Math.sin(w)+.3*Math.sin(w*2.7+1.3)+.15*Math.sin(w*5.1));
    e.huelle.forEach(m=>m.uniforms.t.value=t);e.huelle[0].uniforms.st.value=p;e.huelle[1].uniforms.st.value=.55*p;e.sp.material.opacity=.42*p;e.sp.scale.setScalar(e.r*5*(e.ex.groesse||1)*(.92+.1*p));
-   e.o.material.emissiveIntensity=e.emi*(.75+.35*p);if(e.licht)e.licht.intensity=1.6*e.lichtS*p}
+   e.o.material.emissiveIntensity=e.emi*(.75+.35*p);if(e.licht)e.licht.intensity=1.6*e.lichtS*p*(MB.schnitt&&!MB.schnitt.box.containsPoint(e.licht.position)?1-.92*MB.schnitt.u.uSchA.value:1)}   /* Version 97: offene Hülle, äußere Glutlichter gedimmt */
   else if(e.ex.effekt==='licht'){}
   else{const z=((t+e.ph)/e.takt)%1,a=z<.12?Math.sin(z/.12*Math.PI):0;e.sp.material.opacity=a;e.o.material.emissiveIntensity=e.emi*(.25+1.6*a)}}}
 // ---------------- Kulisse ----------------
@@ -4688,8 +4719,8 @@ function mbRender(){const r=MB.ren;
 function mbSchleife(jetzt){if(!MB.an){MB.lauf=false;return}requestAnimationFrame(mbSchleife);
  if(MB.warte&&MB.warte.size&&jetzt-MB.warteSeit<10000){MB.t0=jetzt;if(MB.warp)MB.warp.t0=performance.now()+350;return}   /* Version 96: erst zeigen, wenn Kulisse vollständig geladen */const dt=Math.min(.1,(jetzt-MB.t0)/1000);MB.t0=jetzt;MB.zeit+=dt;
  mbSmTick(dt,jetzt);if(MB.auto)MB.az+=dt*.1;const k=MB.kam,z=MB.ziel,d=MB.dist;k.position.set(z.x+d*Math.cos(MB.el)*Math.cos(MB.az),z.y+d*Math.sin(MB.el),z.z+d*Math.cos(MB.el)*Math.sin(MB.az));k.near=d*.005;k.far=d*2000;k.updateProjectionMatrix();k.lookAt(z);
- mbWarpTick();mbEffekteTick(MB.zeit);mbRender()}
-function mbZu(){mbWarpEnde();MB.an=false;$('mb').style.display='none'}
+ mbWarpTick();mbSchnittTick(dt);mbEffekteTick(MB.zeit);mbRender()}
+function mbZu(){mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none'}
 window.__4deep_mb=MB;
 </script>
 </body>
