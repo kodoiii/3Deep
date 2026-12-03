@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="102">
+<meta name="4deep-darstellung" content="103">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -109,6 +109,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 @keyframes itin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 #dfade{position:fixed;inset:0;background:#0d1424;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:9}
 /* Version 102: Tablet – kleiner Bildschirm */
+body.vollbild #pnk{top:64px}
 #pnk{position:fixed;left:8px;top:8px;z-index:71;width:44px;height:44px;border-radius:10px;border:1px solid #3b5a8a;background:rgba(27,42,68,.78);color:#e6eefc;font:600 20px system-ui,sans-serif;touch-action:manipulation}
 body.tablet #pn{top:58px;max-height:calc(100% - 120px);z-index:14}
 body.tablet.pnzu #pn{display:none!important}
@@ -209,7 +210,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 102 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 103 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1364,6 +1365,7 @@ if(TABLET){const LP={t:null,x:0,y:0,sperre:0};if($('hint'))$('hint').innerHTML='
  document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('[title]'))e.preventDefault()},true)}
 // Version 102 (Rückmeldung vom iPad): kleiner Bildschirm besser nutzen – Bedienfeld einklappbar (☰), bei Unterricht/Demo eingeklappt; Stationsliste statt Leiste; Knöpfe rechts je nach Lage; Vollbild
 function tPanel(zu){document.body.classList.toggle('pnzu',zu);const k=$('pnk');if(k)k.classList.toggle('an',!zu)}
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,()=>document.body.classList.toggle('vollbild',!!(document.fullscreenElement||document.webkitFullscreenElement))));
 function tVollbild(){const d=document,an=d.fullscreenElement||d.webkitFullscreenElement;try{if(an)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{const e=d.documentElement;(e.requestFullscreen||e.webkitRequestFullscreen).call(e)}}catch(_){}}
 function uListe(){let L=$('uliste');if(L&&L.style.display==='block'){L.style.display='none';return}if(!U)return;if(!L){L=document.createElement('div');L.id='uliste';L.className='pn';document.body.appendChild(L)}
  const S=U.g.stationen;L.innerHTML=S.map((st,i)=>'<button data-i="'+i+'" class="'+(i===U.i?'an':'')+'"'+(st.notiz?' title="'+esc((st.titel||'')+'\n\nSprechtext: '+st.notiz)+'"':'')+'><b>'+(i+1)+'</b> '+esc(st.titel||'')+'</button>').join('');
@@ -1471,7 +1473,10 @@ function zeigeProfil(i){prof.i=i;
 function schliesseProfil(){prof.i=-1;$('prof').style.display='none';$('profb').style.display='none';$('profl').style.display='none';if(typeof uebMalen==='function'&&$('ueb').style.display!=='none')uebMalen()}
 function profLage(){if(prof.i<0)return;const n=N[prof.i],el=$('prof');if(!n){schliesseProfil();return}const q=proj(n,{}),w=el.offsetWidth||340,h=el.offsetHeight||300;
  const sicht=q.z<1&&q.z>-1&&n.s>.05;el.style.opacity=sicht?1:.35;
- const ra=q.R+12;let x=q.x+ra;if(x+w>innerWidth-8&&q.x-ra-w>=8)x=q.x-ra-w;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=Math.max(8,Math.min(innerHeight-h-8,q.y-20));let rand=false;if(innerWidth>900){rand=true;x=innerWidth-w-8;y=DM.on||U?8:Math.max(8,Math.min(innerHeight-h-8,y));const ms=$('mas');if(ms&&ms.style.display==='block'){const r=ms.getBoundingClientRect();if(r.left>innerWidth*.5)x=Math.max(8,r.left-w-8)}}   /* Version 65: in der Demo Projekt, seit Version 71 in allen Vorführungen fest am rechten Rand; Version 76 (Wunsch des Nutzers): immer am rechten Rand (bzw. links neben der Handlungsliste), die Bildmitte bleibt frei, gestrichelte Linie zum Objekt */
+ const ra=q.R+12;let x=q.x+ra;if(x+w>innerWidth-8&&q.x-ra-w>=8)x=q.x-ra-w;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=Math.max(8,Math.min(innerHeight-h-8,q.y-20));let rand=false;if(innerWidth>900){rand=true;x=innerWidth-w-8;y=DM.on||U?8:Math.max(8,Math.min(innerHeight-h-8,y));const ms=$('mas');if(ms&&ms.style.display==='block'){const r=ms.getBoundingClientRect();if(r.left>innerWidth*.5)x=Math.max(8,r.left-w-8)}}
+ if(TABLET){   /* Version 103: Tablet – mittig rechts zwischen Überschrift und Fragekasten, links neben den Bildschirmknöpfen */
+  const sb=id=>{const e=$(id);if(!e||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return r.height>0?r:null},o=sb('utxt')||sb('dcap'),u=sb('ufr'),oben=o?o.bottom+8:8,unten=u?u.top-8:innerHeight-34;
+  el.style.maxHeight=Math.max(160,unten-oben)+'px';const hh=Math.min(el.offsetHeight||h,Math.max(160,unten-oben));rand=true;x=innerWidth-w-66;y=Math.max(8,oben+Math.max(0,(unten-oben-hh)/2))}   /* Version 65: in der Demo Projekt, seit Version 71 in allen Vorführungen fest am rechten Rand; Version 76 (Wunsch des Nutzers): immer am rechten Rand (bzw. links neben der Handlungsliste), die Bildmitte bleibt frei, gestrichelte Linie zum Objekt */
  el.style.left=x+'px';el.style.top=y+'px';
  {const L=$('profl');if(rand&&sicht&&!ST.on&&(q.x<x-12||q.x>x+w+12||q.y<y||q.y>y+h)){const ln=L.firstChild,ci=L.lastChild,ex=q.x<x?x:x+w,ey=Math.max(y+14,Math.min(y+h-14,q.y)),dx=ex-q.x,dy=ey-q.y,d=Math.hypot(dx,dy)||1,r0=Math.min(d*.5,(q.R||0)+4),sx=q.x+dx/d*r0,sy=q.y+dy/d*r0;
   ln.setAttribute('x1',sx);ln.setAttribute('y1',sy);ln.setAttribute('x2',ex);ln.setAttribute('y2',ey);ci.setAttribute('cx',sx);ci.setAttribute('cy',sy);L.style.display='block'}else L.style.display='none'}
