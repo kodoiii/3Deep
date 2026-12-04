@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="107">
+<meta name="4deep-darstellung" content="108">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -113,6 +113,9 @@ body.vollbild #pnk{top:64px}
 #pnk{position:fixed;left:8px;top:8px;z-index:71;width:44px;height:44px;border-radius:10px;border:1px solid #3b5a8a;background:rgba(27,42,68,.78);color:#e6eefc;font:600 20px system-ui,sans-serif;touch-action:manipulation}
 body.tablet #pn{top:58px;max-height:calc(100% - 120px);z-index:14}
 body.tablet.pnzu #pn{display:none!important}
+/* Version 108 (Wunsch des Nutzers): Unterricht am PC – Bedienfeld eingeklappt (☰ oder M), Breitbild: Text, Frage und Stationsleiste als Spalte rechts */
+body.unterricht.pnzu #pn{display:none!important}body.unterricht #pn{top:58px;max-height:calc(100% - 68px)}body:not(.tablet):not(.unterricht) #pnk,body.aufmacher #pnk{display:none!important}
+body.uspalte #utxt{left:auto;right:10px;transform:none;width:380px;min-width:0;max-height:55vh;overflow:auto}body.uspalte #ufr{left:auto;right:10px;transform:none;width:380px;bottom:auto!important}body.uspalte #ust{left:auto;right:10px;transform:none;width:380px;max-width:380px;bottom:10px}
 body.tablet #utxt,body.tablet #dcap{width:min(80vw,calc(100% - 140px));min-width:0;top:8px}
 body.tablet #utxt{cursor:pointer}
 body.tablet #utxt.klein p,body.tablet #utxt.klein button{display:none}
@@ -211,7 +214,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 107 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 108 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -563,7 +566,7 @@ function zeitText(t){if(!isFinite(t))return'';const d=new Date(t),y=d.getUTCFull
 
 // ---------- Laden ----------
 // kräftiger für den hellen Himmel (Version 12): Sättigung etwas höher, Helligkeit gedeckelt; Grau bleibt Grau, nur dunkler
-const HSL={h:0,s:0,l:0};function kraeftig(c){c.getHSL(HSL);const s=HSL.s>.08?Math.min(1,HSL.s*1.2+.08):HSL.s,l=Math.max(Math.min(HSL.l,.16),Math.min(HSL.l*.84,.47));c.setHSL(HSL.h,s,l);return c}
+const HSL={h:0,s:0,l:0};function kraeftig(c){c.getHSL(HSL);/* Version 108: Graustufen in festen Layouts (Moleküle, Unterricht) nicht auf eine Helligkeit kappen (C #909090 und H #e8e8e8 waren gleich grau); Helligkeit wie sRGB→linear */if(HSL.s<=.08&&D&&D.layout==='fest'){c.setHSL(HSL.h,HSL.s,Math.max(.03,Math.min(.82,Math.pow(HSL.l,2.2))));return c}const s=HSL.s>.08?Math.min(1,HSL.s*1.2+.08):HSL.s,l=Math.max(Math.min(HSL.l,.16),Math.min(HSL.l*.84,.47));c.setHSL(HSL.h,s,l);return c}
 function farbe(c,ers){try{return new T.Color(c||ers||'#8aa0c0')}catch(e){return new T.Color('#8aa0c0')}}
 // Version 37 (Wunsch des Nutzers): Typen ohne eigene Form bekommen am Namen erkennbare Symbole (Ticket = Zettel, Aufgabe/Task = Klemmbrett)
 function formNachName(t){t=String(t||'');return/ticket/i.test(t)?'zettel':/^(aufgabe|aufgaben|task|tasks)$/i.test(t.trim())?'klemmbrett':'sphere'}
@@ -1278,9 +1281,10 @@ function freieFlaeche(){const W=cv.clientWidth||innerWidth,H=cv.clientHeight||in
  {const dc=$('dcap');if(dc&&dc.style.display==='block'){const r=dc.getBoundingClientRect();if(r.bottom>0&&r.bottom<H*.3)y0=Math.max(y0,r.bottom+6)}}   // Version 56: Textkasten der Vorführung
  if(U&&document.body.classList.contains('unterricht')){   /* Version 95: im Unterricht Stationstext, Fragekasten, Stationsleiste und (geplante) Profilkarte freihalten */
   const sicht=el=>el&&el.style.display!=='none'&&getComputedStyle(el).display!=='none',ut=$('utxt'),fr=$('ufr'),us=$('ust'),st=U.g.stationen[U.i]||{};
-  if(sicht(ut)){const r=ut.getBoundingClientRect();if(r.height>0&&r.bottom<H*.45)y0=Math.max(y0,r.bottom+6)}
+  if(document.body.classList.contains('uspalte')){[ut,fr,us].forEach(el=>{if(sicht(el)){const r=el.getBoundingClientRect();if(r.width>0)x1=Math.min(x1,r.left-8)}});if(st.profil||sicht($('prof')))x1=Math.max(x0+200,x1-348)}   /* Version 108: Spalte rechts */
+  else{if(sicht(ut)){const r=ut.getBoundingClientRect();if(r.height>0&&r.bottom<H*.45)y0=Math.max(y0,r.bottom+6)}
   [fr,us].forEach(el=>{if(sicht(el)){const r=el.getBoundingClientRect();if(r.height>0&&r.top>H*.55)y1=Math.min(y1,r.top-6)}});
-  if(W>900&&(st.profil||sicht($('prof'))))x1=Math.min(x1,W-360)}
+  if(W>900&&(st.profil||sicht($('prof'))))x1=Math.min(x1,W-360)}}
  return{W,H,x0,x1,y0,y1}}
 function heim(){if(sim){heimNachSim=true}const z=heimZiel(null);if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true;neu()}
 // Version 28: Ziel für eine Liste von Objekten (mit Radius) oder alle sichtbaren samt Punktwolke
@@ -1292,7 +1296,7 @@ function heimZiel(Z){const P=[];if(!Z&&(layout==='skyline'||layout==='reise')&&S
  const A=freieFlaeche(),tv=Math.tan(cam.fov*Math.PI/360),tvE=tv*(A.y1-A.y0)/A.H*.92,thE=tv*A.W/A.H*(A.x1-A.x0)/A.W*.92;
  let d=8/tv;for(let i=0;i<P.length;i+=st){const p=P[i],x=Math.abs(p.dot(re)-mx),y=Math.abs(p.dot(up)-my),z=p.dot(f)-mz;d=Math.max(d,z+x/thE,z+y/tvE)}
  // Version 62 (Wunsch des Nutzers: kaufmännische Ansicht näher): bei Kennzahlen mit Perspektive nachrechnen – sichtbare Ausdehnung (Winkel) mittig und knapp einpassen
- if(!Z&&layout==='achsen'){for(let it=0;it<5;it++){const cp2=c.clone().addScaledVector(f,d);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,ok=true;
+ if(!Z&&(layout==='achsen'||U)){for(let it=0;it<5;it++){const cp2=c.clone().addScaledVector(f,d);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,ok=true;
    for(let i=0;i<P.length;i+=st){const v=P[i].clone().sub(cp2),z=-v.dot(f);if(z<=d*.05){ok=false;break}const sx=v.dot(re)/z,sy=v.dot(up)/z;if(sx<x0)x0=sx;if(sx>x1)x1=sx;if(sy<y0)y0=sy;if(sy>y1)y1=sy}
    if(!ok)break;c.addScaledVector(re,(x0+x1)/2*d).addScaledVector(up,(y0+y1)/2*d);d*=Math.max(.5,Math.min(1.5,Math.max((x1-x0)/2/thE,(y1-y0)/2/tvE)))}}
  // Mitte der freien Fläche: Ziel gegenläufig verschieben (Maßstab in Zielentfernung)
@@ -1386,6 +1390,7 @@ if(TABLET){const k=document.createElement('button');k.id='pnk';k.textContent='�
   const st=U&&U.g.stationen[U.i],zeig=(t,an)=>{const b=knopf(t);if(b)b.style.display=an?'':'none'};
   zeig('◀',jetzt&&!MB.an);zeig('▶',jetzt&&!MB.an);zeig('⏯',DM.on&&!MB.an);zeig('A',!!(st&&st.antwort&&$('uaw')&&$('uaw').style.display!=='none'&&$('ufr').style.display!=='none'));zeig('S',!U&&!DM.on&&!MB.an&&N.length>0);
   $('pnk').style.display=document.body.classList.contains('aufmacher')||MB.an?'none':''},250)}
+if(!TABLET){const k=document.createElement('button');k.id='pnk';k.textContent='☰';k.title='Bedienfeld ein-/ausblenden (M)';k.onclick=()=>{k.blur();tPanel(!document.body.classList.contains('pnzu'))};document.body.appendChild(k)}   /* Version 108: im Unterricht auch am PC */
 // Tooltip #tip im Datenraum: beim Tippen kurz zeigen (oberhalb des Fingers), dann Markierung zurücknehmen
 function tipKurz(e){hoverZeit=0;hover(e);const tip=$('tip');clearTimeout(tipKurz.t);if(tip.style.display!=='block')return;tip.style.top=Math.max(4,e.clientY-48)+'px';tip.style.left=Math.max(4,Math.min(innerWidth-tip.offsetWidth-4,e.clientX-tip.offsetWidth/2))+'px';
  tipKurz.t=setTimeout(()=>{tip.style.display='none';if(hov>=0&&!(UEB&&UEB.hl>=0)){hov=-1;faerben();neu()}},2500)}
@@ -1478,7 +1483,7 @@ function zeigeProfil(i){prof.i=i;
 function schliesseProfil(){prof.i=-1;$('prof').style.display='none';$('profb').style.display='none';$('profl').style.display='none';if(typeof uebMalen==='function'&&$('ueb').style.display!=='none')uebMalen()}
 function profLage(){if(prof.i<0)return;const n=N[prof.i],el=$('prof');if(!n){schliesseProfil();return}const q=proj(n,{}),w=el.offsetWidth||340,h=el.offsetHeight||300;
  const sicht=q.z<1&&q.z>-1&&n.s>.05;el.style.opacity=sicht?1:.35;
- const ra=q.R+12;let x=q.x+ra;if(x+w>innerWidth-8&&q.x-ra-w>=8)x=q.x-ra-w;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=Math.max(8,Math.min(innerHeight-h-8,q.y-20));let rand=false;if(innerWidth>900){rand=true;x=innerWidth-w-8;y=DM.on||U?8:Math.max(8,Math.min(innerHeight-h-8,y));const ms=$('mas');if(ms&&ms.style.display==='block'){const r=ms.getBoundingClientRect();if(r.left>innerWidth*.5)x=Math.max(8,r.left-w-8)}}
+ const ra=q.R+12;let x=q.x+ra;if(x+w>innerWidth-8&&q.x-ra-w>=8)x=q.x-ra-w;x=Math.max(8,Math.min(innerWidth-w-8,x));let y=Math.max(8,Math.min(innerHeight-h-8,q.y-20));let rand=false;if(innerWidth>900){rand=true;x=innerWidth-w-8;y=DM.on||U?8:Math.max(8,Math.min(innerHeight-h-8,y));const ms=$('mas');if(ms&&ms.style.display==='block'){const r=ms.getBoundingClientRect();if(r.left>innerWidth*.5)x=Math.max(8,r.left-w-8)}if(document.body.classList.contains('uspalte')){const r=$('utxt').getBoundingClientRect();if(r.width>0)x=Math.max(8,r.left-w-8)}}
  if(TABLET){   /* Version 103: Tablet – mittig rechts zwischen Überschrift und Fragekasten, links neben den Bildschirmknöpfen */
   const sb=id=>{const e=$(id);if(!e||getComputedStyle(e).display==='none')return null;const r=e.getBoundingClientRect();return r.height>0?r:null},o=sb('utxt')||sb('dcap'),u=sb('ufr'),oben=o?o.bottom+8:8,unten=u?u.top-8:innerHeight-34;
   el.style.maxHeight=Math.max(160,unten-oben)+'px';const hh=Math.min(el.offsetHeight||h,Math.max(160,unten-oben));rand=true;x=innerWidth-w-66;y=Math.max(8,oben+Math.max(0,(unten-oben-hh)/2))}   /* Version 65: in der Demo Projekt, seit Version 71 in allen Vorführungen fest am rechten Rand; Version 76 (Wunsch des Nutzers): immer am rechten Rand (bzw. links neben der Handlungsliste), die Bildmitte bleibt frei, gestrichelte Linie zum Objekt */
@@ -2041,7 +2046,7 @@ addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='TEXTAREA'||(tg
  else if(e.code==='PageUp')ST.ebene=Math.max(.3,ST.ebene/1.15);else if(e.code==='PageDown')ST.ebene=Math.min(3,ST.ebene*1.15);
  else if(e.key==='Escape')stereoAus();else ok=false;
  if(ok){e.preventDefault();e.stopImmediatePropagation();if(e.key!=='Escape')stereoMeldung(stereoStand());neu()}},true);
-addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&!/range|checkbox|button|file/.test(tg.type)))return;if(e.code==='Space'){e.preventDefault();spielen()}if(e.key==='Escape'){if(prof.i>=0)schliesseProfil();else waehle(-1)}if(e.code==='KeyN'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat){e.preventDefault();namenUmschalten()}if(e.key==='m'||e.key==='M')$('pn').style.display=$('pn').style.display==='none'?'':'none'});
+addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='TEXTAREA'||(tg.tagName==='INPUT'&&!/range|checkbox|button|file/.test(tg.type)))return;if(e.code==='Space'){e.preventDefault();spielen()}if(e.key==='Escape'){if(prof.i>=0)schliesseProfil();else waehle(-1)}if(e.code==='KeyN'&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.repeat){e.preventDefault();namenUmschalten()}if(e.key==='m'||e.key==='M'){if(U&&!TABLET)tPanel(!document.body.classList.contains('pnzu'));else $('pn').style.display=$('pn').style.display==='none'?'':'none'}});
 $('jl').onclick=()=>$('jf').click();
 $('jf').onchange=e=>{const f=e.target.files[0];if(f)leseDatei(f);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());
@@ -3260,9 +3265,9 @@ function uDaten(){return U?U.wurzel:D}
 function uKnopf(){const w=uDaten(),g=w&&w.gespraech,an=!!(g&&Array.isArray(g.stationen)&&g.stationen.length);$('ubtn').style.display=an?'':'none';if(!an)return;
  const k=(g.knopf||'▶ Unterricht').replace(/^▶\s*/,'');$('ubtn').textContent=U?'■ '+k+' beenden':'▶ '+k}
 function uStart(i){const g=D&&D.gespraech;if(!g||!Array.isArray(g.stationen)||!g.stationen.length)return;$('ustart').style.display='none';
- U={wurzel:D,key:null,i:-1,g,tm:[],kf:null,namen:NM.an};document.body.classList.add('unterricht');document.body.classList.toggle('aufmacher',!!g.aufmacher);schliesseProfil();$('utxt').style.display='block';$('ust').style.display='flex';$('uhin').textContent=g.hinweis||'';$('uhin').style.display=g.hinweis?'block':'none';uGehe(i||0);uKnopf()}
+ U={wurzel:D,key:null,i:-1,g,tm:[],kf:null,namen:NM.an};document.body.classList.add('unterricht');document.body.classList.toggle('aufmacher',!!g.aufmacher);if(!TABLET)tPanel(true);schliesseProfil();$('utxt').style.display='block';$('ust').style.display='flex';$('uhin').textContent=g.hinweis||'';$('uhin').style.display=g.hinweis?'block':'none';uGehe(i||0);uKnopf()}
 function uTimer(){if(U){U.tm.forEach(clearTimeout);U.tm=[];U.kf=null}}
-function uStop(still){if(!U)return;if(typeof tBlase==='function')tBlase('');szeneStop();uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht','aufmacher');
+function uStop(still){if(!U)return;if(typeof tBlase==='function')tBlase('');szeneStop();uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht','aufmacher');if(!TABLET)tPanel(false);uSpalte();
  if(!still){if(key)laden(w,{unterricht:true});namenUmschalten(nm);schliesseProfil()}uKnopf()}
 function uZiel(ids,nachbarn){const Z=(Array.isArray(ids)?ids:ids!=null?[ids]:[]).map(id=>byId[id]).filter(n=>n&&!n.revAus);if(nachbarn)[...Z].forEach(n=>n.nb.forEach(m=>{if(!m.revAus&&!Z.includes(m))Z.push(m)}));return Z}
 function uKamera(st){let g=null;if(st.gier!=null&&isFinite(+st.gier)){g=+st.gier;while(g-K.gier>Math.PI)g-=2*Math.PI;while(K.gier-g>Math.PI)g+=2*Math.PI}   // Version 95: Blickrichtung je Station (gleitend)
@@ -3279,14 +3284,17 @@ i=Math.max(0,i);uTimer();U.i=i;const st=S[i]||{};
  const revs=(Array.isArray(st.rev)?st.rev:st.rev!=null?[st.rev]:[]).map(String).filter(r=>RV.ids.includes(r)),dau=Math.max(.5,+st.revDauer||3)*1000;
  if(revs.length){rvSetzen(revs[0]);revs.slice(1).forEach((r,j)=>U.tm.push(setTimeout(()=>{if(!U)return;rvSetzen(r);if(st.kameraFolgt)U.tm.push(setTimeout(()=>{if(U)uKamera(st)},300))},dau*(j+1))))}   // Version 95: kameraFolgt = Kamera nach jedem Schritt neu ausrichten
  namenUmschalten(st.namen?true:U.namen);
- U.tm.push(setTimeout(()=>{if(U)uKamera(st)},400));
+ U.tm.push(setTimeout(()=>{if(U){uSpalte();uKamera(st)}},400));
  if(st.profil&&byId[st.profil])U.tm.push(setTimeout(()=>{if(!U)return;const n=byId[st.profil];waehle(n.i);zeigeProfil(n.i)},1800));
  $('utxt').innerHTML='<div class="uk"'+(TABLET?' title="'+esc((st.titel||'')+(st.notiz?'\n\nSprechtext: '+st.notiz:'')+'\n\nTippen = Stationsliste')+'"':'')+'>Station '+(i+1)+' von '+S.length+'</div><h2>'+esc(st.titel||'')+'</h2>'+(st.text?'<p>'+esc(st.text)+'</p>':'')+(Array.isArray(st.szene)?'<button id="uszene">▶ Szene abspielen</button>':'');if($('uszene'))$('uszene').onclick=()=>{$('uszene').blur();szeneStart()};
  const fr=$('ufr');if(st.frage){fr.style.display='block';fr.innerHTML='<div class="uk">Frage</div><p>'+esc(st.frage)+'</p>'+(st.antwort?'<button id="uaw">Antwort zeigen (A)</button><p id="uan" style="display:none"></p>':'');
   if(st.antwort){$('uaw').onclick=()=>uAntwort()}}else fr.style.display='none';
  if(i===0&&!key)einblendenStart();   // Version 95: Saturn V und Mission Control wachsen zu Beginn ein
  if(st.szeneAuto&&Array.isArray(st.szene))U.tm.push(setTimeout(()=>{if(U&&U.g.stationen[U.i]===st&&!DM.on)szeneStart()},2500));   // Version 95: Szene startet im Aufmacher von selbst
- uBar();neu()}
+ uBar();uSpalte();neu()}
+/* Version 108: Breitbild-PC – Stationstext, Frage und Leiste als Spalte rechts; Fragekasten direkt unter dem Text */
+function uSpalte(){const b=document.body,an=!!U&&!TABLET&&!b.classList.contains('aufmacher')&&innerWidth>=1200&&innerWidth/innerHeight>=1.6;b.classList.toggle('uspalte',an);const fr=$('ufr');if(an){const r=$('utxt').getBoundingClientRect();fr.style.top=Math.round(r.bottom+8)+'px'}else fr.style.top=''}
+addEventListener('resize',()=>{if(U||document.body.classList.contains('uspalte'))uSpalte()});
 // Version 77 (Wunsch des Nutzers): Szene in einer Station (Feld szene = Schritte der Vorführung: flug, profil, kette, text, heim, rev, alle …); Knopf in der Station,
 // läuft mit der Vorführungsmaschine (DM.szene), ohne den Unterricht zu verlassen; ← →, Ziffern, Esc und Stationsknöpfe beenden sie.
 function szeneStart(){const st=U&&U.g.stationen[U.i];if(!st||!Array.isArray(st.szene)||DM.on)return;uTimer();schliesseProfil();waehle(-1);
