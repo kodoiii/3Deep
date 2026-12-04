@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="106">
+<meta name="4deep-darstellung" content="107">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -211,7 +211,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 106 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 107 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -4774,7 +4774,7 @@ function mbEffekt(o,ex){o.geometry.computeBoundingSphere();const bs=o.geometry.b
  MB.effekte.push(e)}
 function mbFxSichtbar(){for(const e of MB.effekte){e.obj.forEach(o=>o.visible=MB.fx);if(!MB.fx)e.o.material.emissiveIntensity=e.emi}}
 function mbEffekteTick(t){if(!MB.fx)return;if(MB.warp&&MB.warp.flug){for(const e of MB.effekte)e.obj.forEach(o=>o.visible=false);return}for(const e of MB.effekte){const sichtbar=e.o.visible&&e.o.parent.visible&&(!e.o.parent.parent||e.o.parent.parent.visible);e.obj.forEach(o=>o.visible=sichtbar);
-  if(e.ex.effekt==='glut'){const w=t*e.takt*6.283+e.ph,p=1+e.puls*(.55*Math.sin(w)+.3*Math.sin(w*2.7+1.3)+.15*Math.sin(w*5.1));
+  if(e.ex.effekt==='glut'){const w=t*e.takt*6.283+e.ph;let p=1+e.puls*(.55*Math.sin(w)+.3*Math.sin(w*2.7+1.3)+.15*Math.sin(w*5.1));p=p>1?1+.5*(p-1):p;   /* Version 107: Spitzen des Pulsierens gedämpft (hellste Stufe war überbelichtet) */
    e.huelle.forEach(m=>m.uniforms.t.value=t);e.huelle[0].uniforms.st.value=p;e.huelle[1].uniforms.st.value=.55*p;e.sp.material.opacity=.42*p;e.sp.scale.setScalar(e.r*5*(e.ex.groesse||1)*(.92+.1*p));
    e.o.material.emissiveIntensity=e.emi*(.75+.35*p);if(e.licht)e.licht.intensity=1.6*e.lichtS*p*(MB.schnitt&&!MB.schnitt.box.containsPoint(e.licht.position)?1-.92*MB.schnitt.u.uSchA.value:1)}   /* Version 97: offene Hülle, äußere Glutlichter gedimmt */
   else if(e.ex.effekt==='licht'){}
