@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="108">
+<meta name="4deep-darstellung" content="109">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -214,7 +214,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 108 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 109 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1113,7 +1113,9 @@ function marke(text,x,y,z,h,farbe,schild){const c=document.createElement('canvas
  if(schild){/* Version 72: Ebenenname auf dunklem Schild mit Farbpunkt, immer vor den Objekten lesbar (heller Himmel wie Nacht) */g.fillStyle='rgba(18,28,48,.84)';g.beginPath();const r=14;g.moveTo(r,2);g.arcTo(w-2,2,w-2,58,r);g.arcTo(w-2,58,2,58,r);g.arcTo(2,58,2,2,r);g.arcTo(2,2,w-2,2,r);g.fill();
   g.fillStyle=farbe||'#9fb0c4';g.beginPath();g.arc(30,30,11,0,7);g.fill();g.font='600 44px system-ui,sans-serif';g.fillStyle='#f2f5fa';g.textBaseline='middle';g.fillText(text,52,32)}
  else{g.font='600 44px system-ui,sans-serif';g.fillStyle=farbe||'#1d2b45';g.textBaseline='middle';g.fillText(text,8,31)}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;
- const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:!schild,fog:false}));if(schild)sp.renderOrder=8;sp.scale.set(h*w/60,h,1);sp.position.set(x,y,z);sp.center.set(0,.5);schrift.add(sp);return sp}
+ const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:!schild,fog:false}));if(schild)sp.renderOrder=8;sp.scale.set(h*w/60,h,1);sp.position.set(x,y,z);sp.center.set(0,.5);if(schild)sp.userData.deckel={h,a:w/60};schrift.add(sp);return sp}
+/* Version 108 (Rückmeldung des Nutzers: Legende der Könige zu groß): Schilder höchstens 26 px hoch, egal wie nah die Kamera ist */
+const SD_V=new T.Vector3();function schildDeckel(){if(!schrift.children.length)return;cam.updateMatrixWorld();const H=cv.clientHeight||innerHeight,k=H/(2*Math.tan(cam.fov*Math.PI/360));for(const sp of schrift.children){const d=sp.userData.deckel;if(!d)continue;const z=Math.max(1e-3,SD_V.copy(sp.position).applyMatrix4(cam.matrixWorldInverse).z*-1),h=Math.min(d.h,26*z/k);if(Math.abs(sp.scale.y-h)>h*.01)sp.scale.set(h*d.a,h,1)}}
 // ---------- Version 20: Layout „Kennzahlen (Achsen)“ wie 3Deep: daten.axes [{name,x,y,z,xlog,ylog,zlog,xinv,yinv,zinv,note}], Werte aus meta ----------
 // rechts = x, oben = y, vorne (zum Betrachter) = z; Objekte ohne alle gewählten Werte werden ausgeblendet
 let AXP=[],AXS={p:0,k:['','',''],log:[false,false,false],inv:[false,false,false]},AXK=[],AXINFO=null;
@@ -1195,12 +1197,12 @@ function beschriften(){legendeOben('');schrift.children.slice().forEach(c=>{schr
  const h=Math.max(L*.5,b.getSize(V).length()*.018);
  if(layout==='attr'){const A=attrReihe(L);A.order.forEach(v=>marke((v.length>40?v.slice(0,38)+' …':v)+' ('+A.cnt[v]+')',b.min.x-L*1.5,A.y(v),0,h,'#9fb0c4',true).center.set(1,.5));legendeOben('Gruppiert nach <b>'+esc(A.k)+'</b>');return}
  if(layout==='reife'){const rr=reifeReihe();rr.forEach((st,k)=>marke(reifeName(st),b.min.x-L*1.5,(rr.length-1-k)*reifeAbst(L),0,h,'#9fb0c4',true).center.set(1,.5));return}
- reihe.forEach((t,k)=>{const y=layout==='zeit'?(reihe.length-1-k)*zeitZeile(L)+L:(reihe.length-1-k)*L*2.2;const sp=marke((TY[t]||{}).label||t,b.min.x-L*1.5,y,0,h,(TY[t]||{}).color,true);sp.center.set(1,.5)});
+ reihe.forEach((t,k)=>{const y=layout==='zeit'?(reihe.length-1-k)*zeitZeile(L)+L:(reihe.length-1-k)*L*2.2;const sp=marke((TY[t]||{}).label||t,b.min.x-L*1.5,y,0,layout==='zeit'?Math.min(h,zeitZeile(L)*.42):h,(TY[t]||{}).color,true);sp.center.set(1,.5)});
  if(layout==='zeit'&&zeitX&&hatZeit&&HEUTE>=tMin&&HEUTE<=tMax)marke('Heute '+zeitText(HEUTE),zeitX(HEUTE),b.max.y+L*1.2,0,h*1.1,'#d0302a').center.set(.5,.5);
  if(layout==='zeit'&&zeitX){const sp=tMax-tMin,jahre=sp/JAHR;const schritte=[1/12,1/4,1/2,1,2,5,10,25,50,100,250,500];const st=schritte.find(x=>jahre/x<=14)||1000;
   const d0=new Date(tMin);let y=d0.getUTCFullYear(),m=st<1?d0.getUTCMonth():0;
   for(let i=0;i<60;i++){const d=new Date(0);if(st<1){d.setUTCFullYear(y,m,1);m+=Math.round(st*12);}else{const yy=Math.ceil(y/st)*st+i*st;d.setUTCFullYear(yy,0,1)}const t=d.getTime();if(t>tMax)break;if(t<tMin)continue;
-   const p=n=>String(n).padStart(2,'0');marke(st<1?p(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():String(d.getUTCFullYear()),zeitX(t),b.min.y-L*.8,b.max.z+L,h*1.2,'#ff9f1c').center.set(.5,.5)}}}
+   const p=n=>String(n).padStart(2,'0');{const j=marke(st<1?p(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():String(d.getUTCFullYear()),zeitX(t),b.min.y-L*.8,b.max.z+L,h*1.2,'#ff9f1c');j.center.set(.5,.5);j.material.depthTest=false;j.renderOrder=7}}}}   /* Version 108: Jahreszahlen nicht vom Boden abschneiden lassen; Typ-Schilder der Zeitachse höchstens gut eine halbe Zeile hoch */
 
 // ---------- Zeit anwenden ----------
 function sichtbar(n){return !n.einAus&&!n.dmAus&&!n.skyAus&&!n.klAus&&!n.fokAus&&!n.revAus&&!n.wkAus&&!typAus[n.ty]&&!n.axAus&&!(isFinite(n.t0)&&n.t0>tCur)}
@@ -1288,7 +1290,8 @@ function freieFlaeche(){const W=cv.clientWidth||innerWidth,H=cv.clientHeight||in
  return{W,H,x0,x1,y0,y1}}
 function heim(){if(sim){heimNachSim=true}const z=heimZiel(null);if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true;neu()}
 // Version 28: Ziel für eine Liste von Objekten (mit Radius) oder alle sichtbaren samt Punktwolke
-function heimZiel(Z){const P=[];if(!Z&&(layout==='skyline'||layout==='reise')&&SKY)P.push(...SKY.ecken);if(!Z&&layout==='plan'&&PLAN)P.push(...PLAN.ecken);if(!Z&&layout==='klasse'&&KL)P.push(...KL.ecken);if(!Z&&layout==='achsen'&&AXINFO)P.push(...achsenEcken());if(Z){Z.forEach(n=>{const r=n.r*1.2;P.push(n.ziel);[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))})}else{N.forEach(n=>{if(n.sZiel>0&&!(layout==='plan'&&PLAN))P.push(n.ziel)});if(WK.teile.length)P.push(...wkPunkte());if(GEL){const F=FEST_F,G=GEL,x1=(G.x0+(G.nx-1)*G.dx)*F,z1=(G.z0+(G.nz-1)*G.dz)*F;[[G.x0*F,G.z0*F],[x1,G.z0*F],[G.x0*F,z1],[x1,z1]].forEach(q=>P.push(new T.Vector3(q[0],gelH(q[0],q[1]),q[1])))}}if(!P.length)return null;
+function heimZiel(Z){const P=[];if(!Z&&(layout==='skyline'||layout==='reise')&&SKY)P.push(...SKY.ecken);if(!Z&&layout==='plan'&&PLAN)P.push(...PLAN.ecken);if(!Z&&layout==='klasse'&&KL)P.push(...KL.ecken);if(!Z&&layout==='achsen'&&AXINFO)P.push(...achsenEcken());if(Z){Z.forEach(n=>{const r=n.r*1.2;P.push(n.ziel);[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))})}else{N.forEach(n=>{if(n.sZiel>0&&!(layout==='plan'&&PLAN)){P.push(n.ziel);if(U&&n.r*n.sZiel>.01){const r=n.r*n.sZiel;[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))}}});if(WK.teile.length)P.push(...wkPunkte());if(U)schrift.children.forEach(sp=>{if(!sp.visible)return;const w=sp.scale.x,p=sp.position;P.push(p.clone().setX(p.x-sp.center.x*w),p.clone().setX(p.x+(1-sp.center.x)*w))});   /* Version 108: Typ-Schilder und Jahreszahlen nicht anschneiden */
+ if(GEL){const F=FEST_F,G=GEL,x1=(G.x0+(G.nx-1)*G.dx)*F,z1=(G.z0+(G.nz-1)*G.dz)*F;[[G.x0*F,G.z0*F],[x1,G.z0*F],[G.x0*F,z1],[x1,z1]].forEach(q=>P.push(new T.Vector3(q[0],gelH(q[0],q[1]),q[1])))}}if(!P.length)return null;
  const cp=Math.cos(K.nick),f=new T.Vector3(cp*Math.sin(K.gier),Math.sin(K.nick),cp*Math.cos(K.gier)),re=new T.Vector3(Math.cos(K.gier),0,-Math.sin(K.gier)),up=new T.Vector3().crossVectors(f,re);
  const st=Math.max(1,Math.floor(P.length/4000));let ax=1e9,bx=-1e9,ay=1e9,by=-1e9,az=1e9,bz=-1e9;
  for(let i=0;i<P.length;i+=st){const p=P[i],x=p.dot(re),y=p.dot(up),z=p.dot(f);if(x<ax)ax=x;if(x>bx)bx=x;if(y<ay)ay=y;if(y>by)by=y;if(z<az)az=z;if(z>bz)bz=z}
@@ -1299,6 +1302,7 @@ function heimZiel(Z){const P=[];if(!Z&&(layout==='skyline'||layout==='reise')&&S
  if(!Z&&(layout==='achsen'||U)){for(let it=0;it<5;it++){const cp2=c.clone().addScaledVector(f,d);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,ok=true;
    for(let i=0;i<P.length;i+=st){const v=P[i].clone().sub(cp2),z=-v.dot(f);if(z<=d*.05){ok=false;break}const sx=v.dot(re)/z,sy=v.dot(up)/z;if(sx<x0)x0=sx;if(sx>x1)x1=sx;if(sy<y0)y0=sy;if(sy>y1)y1=sy}
    if(!ok)break;c.addScaledVector(re,(x0+x1)/2*d).addScaledVector(up,(y0+y1)/2*d);d*=Math.max(.5,Math.min(1.5,Math.max((x1-x0)/2/thE,(y1-y0)/2/tvE)))}}
+ if(U)d*=Z?1.3:1.12;   /* Version 108 (Rückmeldung des Nutzers): im Unterricht etwas mehr Rand – Nahansichten zeigen Umgebung (Punktwolken), Übersichten schneiden nichts an */
  // Mitte der freien Fläche: Ziel gegenläufig verschieben (Maßstab in Zielentfernung)
  const s=d*2*tv/A.H,ox=((A.x0+A.x1)/2-A.W/2)*s,oy=((A.y0+A.y1)/2-A.H/2)*s;
  c.addScaledVector(re,-ox).addScaledVector(up,oy);return{c,d}}
@@ -2005,7 +2009,7 @@ function smTick(dt,jetzt){if(!SM.dev)return;const bm=k=>SM.map[k]!=null&&SM.btn.
 // ---------- 3D-TV (wie datenraum3d.html): Side-by-Side / Top-and-Bottom, je Auge halbe Breite bzw. Höhe (gestaucht, der Fernseher zieht es wieder auseinander) ----------
 const ST={on:false,tb:false,tausch:false,tiefe:1,ebene:1,fs:false,msg:'',msgT:0,cams:null,leer:false};
 const stereo=new T.StereoCamera();let PCAM=cam;
-function zeichnen(){if(SP.p)SP.p.material.uniforms.pr.value=renderer.getPixelRatio();if(!ST.on){renderer.render(scene,cam);return}
+function zeichnen(){schildDeckel();if(SP.p)SP.p.material.uniforms.pr.value=renderer.getPixelRatio();if(!ST.on){renderer.render(scene,cam);return}
  cam.updateMatrixWorld();cam.focus=Math.max(1,K.dist*ST.ebene);stereo.eyeSep=K.dist/40*ST.tiefe;stereo.update(cam);   // Nullebene (Bildschirm) im Abstand Drehpunkt × Ebene
  const A=ST.tausch?[stereo.cameraR,stereo.cameraL]:[stereo.cameraL,stereo.cameraR],w=cv.clientWidth,h=cv.clientHeight;A.forEach(c=>c.matrixWorldInverse.copy(c.matrixWorld).invert());ST.cams=A;
  renderer.setScissorTest(true);renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;   // Schatten nur einmal je Bild berechnen
@@ -3181,7 +3185,10 @@ function wkTick(t){if(!WK.teile.length)return false;const sk=renderer.domElement
    A[q]=T_.al*fad*(fl?1-fl*(.5+.5*Math.sin(t*2.7+ph*5.3)):1)*(STERNE?.3*T_.dm:1)}
   const g=T_.p.geometry;g.attributes.position.needsUpdate=g.attributes.farbe.needsUpdate=g.attributes.al.needsUpdate=true}
  return true}
-function wkPunkte(){const R=[];WK.teile.forEach(T_=>{const P=T_.p.geometry.attributes.position.array,st=Math.max(1,Math.floor(T_.n/300));for(let q=0;q<T_.n;q+=st)R.push(new T.Vector3(P[q*3],P[q*3+1],P[q*3+2]))});return R}
+function wkPunkte(){const R=[];WK.teile.forEach(T_=>{const P=T_.p.geometry.attributes.position.array,st=Math.max(1,Math.floor(T_.n/300)),ad=T_.ad,B=T_.B;
+ /* Version 108 (Rückmeldung des Nutzers, Supernova zu nah): sich ausdehnende Wolken mit ihrer Endgröße einpassen (beim Einpassen sind sie erst wenige Prozent groß) */
+ if(ad&&!T_.st&&B){const f=+ad.bis||1,c=Array.isArray(ad.zentrum)?ad.zentrum:[0,0,0];for(let q=0;q<T_.n;q+=st){const o=q*4;R.push(new T.Vector3(c[0]+(B[o+1]-c[0])*f,c[1]+(B[o+2]-c[1])*f,c[2]+(B[o+3]-c[2])*f))}return}
+ for(let q=0;q<T_.n;q+=st)R.push(new T.Vector3(P[q*3],P[q*3+1],P[q*3+2]))});return R}
 // Färbung nach Wert
 function fbVorbereiten(d){FB.liste=Array.isArray(d.faerbungen)?d.faerbungen.filter(f=>f&&f.id!=null):[];FB.sel='';$('fbw').style.display=FB.liste.length?'':'none';
  $('fbs').innerHTML='<option value="">Objekttyp</option>'+FB.liste.map(f=>'<option value="'+esc(String(f.id))+'">'+esc(f.name||f.id)+'</option>').join('');$('fbs').value='';$('fbt').style.display='none'}
