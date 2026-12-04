@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="104">
+<meta name="4deep-darstellung" content="105">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -210,7 +210,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 104 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 105 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -564,6 +564,7 @@ function farbe(c,ers){try{return new T.Color(c||ers||'#8aa0c0')}catch(e){return 
 // Version 37 (Wunsch des Nutzers): Typen ohne eigene Form bekommen am Namen erkennbare Symbole (Ticket = Zettel, Aufgabe/Task = Klemmbrett)
 function formNachName(t){t=String(t||'');return/ticket/i.test(t)?'zettel':/^(aufgabe|aufgaben|task|tasks)$/i.test(t.trim())?'klemmbrett':'sphere'}
 function laden(daten,opt){
+ if(typeof MB!=='undefined'&&MB.an)mbZu();   /* Version 105: neue Daten (Datenraum, Adapter, Datei) schließen die Modellbühne, sonst lädt alles unsichtbar dahinter */
  opt=opt||{};if(KG.on||KG.timer)ladeKugel(false);   // Version 42: Ladekugel zerplatzt, der Raum blendet ein
  if(daten&&Array.isArray(daten.themen)&&!Array.isArray(daten.nodes)){sammlungLaden(daten);return}   // Version 28: Sammlung (Schüleransicht)
  if(!opt.unterricht&&U)uStop(true);if(!opt.sammlung&&!opt.unterricht){SCH=null;document.body.classList.remove('schueler');$('ustart').style.display='none'}
@@ -2951,7 +2952,7 @@ const DEMO_PV={titel:'Demo: Photovoltaik (fiktiv)',tempo:1.25,stationen:[
   {art:'zeitAlle'}]},
  {id:'schluss',titel:'Schluss',schritte:[
   {art:'layout',layout:'baum',ms:1},{art:'heim',dauer:4,dreh:.8,ms:6000,text:'<b>Photovoltaik im Datenraum</b>: Klasse, Anlage, Kennwerte, Nachweise und Zeit<br><span class="m">Dieselbe Darstellung wie für den Satelliten – nur andere Daten</span>'}]}]};
-function waehleRaum(v){USEITE.von=null;if(DM.on){DM.vorher=false;demoStop()}eigeneWahl();lauf=null;
+function waehleRaum(v){if(typeof MB!=='undefined'&&MB.an)mbZu();USEITE.von=null;if(DM.on){DM.vorher=false;demoStop()}eigeneWahl();lauf=null;
  if(v==='demo')laden(demoDaten());
  else if(v==='eauto')laden(elektroautoDaten());   // Version 55: Elektroauto wie in 3Deep, mit Zeitverlauf
  else if(v==='kauf')laden(kaufDaten());   // Version 56: kaufmännischer Datenraum wie in 3Deep
@@ -4629,6 +4630,7 @@ function mbZeigen(m,datei){mbWarpEnde();mbSchnittZu(true);if(MB.modell){MB.szene
  MB.sonne.shadow.bias=-.0004;MB.sonne.shadow.normalBias=MB.r*.004;MB.sonne.target.position.copy(c);
  MB.sonne.position.copy(c).add(new THREE.Vector3(-.8,1.0,.55).normalize().multiplyScalar(3*R));MB.fuell.position.copy(c).add(new THREE.Vector3(1,-.4,-.8));MB.fuell.target=MB.sonne.target;
  for(const o of MB.teile){const ex=(o.userData.extras&&o.userData.extras.effekt?o.userData.extras:null)||o.material.userData.extras;if(ex&&ex.effekt)mbEffekt(o,ex)}
+ mbFxSichtbar();   /* Version 105: Schalter Effekte gilt auch für neu geladene Modelle (sonst Glut fest im Raum, z. B. beim Warp) */
  const se=m.userData.extras||{};$('mbkul').value=se.kulisse||'sterne';mbKulisse($('mbkul').value);
  mbBaum(m);MB.auto=true;$('mbdreh').classList.add('an');$('mbfx').classList.toggle('an',MB.fx);mbAnsicht('schraeg');mbGroesse();
  MB.info=(m.name||datei)+' · '+MB.teile.length+' Teile · '+Math.round(dreiecke).toLocaleString('de-DE')+' Dreiecke · '+mbMass(s);$('mbinfo').textContent=MB.info+' · Ziehen: drehen · Rechts/Umschalt: verschieben · Rad: zoomen · Esc: zurück';
@@ -4870,7 +4872,7 @@ function mbStereoRender(){const r=MB.ren,k=MB.kam,S=MB.st||(MB.st=new THREE.Ster
  r.setScissor(0,0,w/2,h);r.setViewport(0,0,w/2,h);r.render(MB.szene,S.cameraL);
  r.setScissor(w/2,0,w/2,h);r.setViewport(w/2,0,w/2,h);r.render(MB.szene,S.cameraR);
  r.setScissorTest(false);r.setViewport(0,0,w,h)}
-function mbZu(){if(MB.stereo)mb3dTv(false);MB.mess=null;mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none'}
+function mbZu(){if(MB.stereo)mb3dTv(false);MB.mess=null;mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none';dirty=true}
 window.__4deep_mb=MB;
 </script>
 </body>
