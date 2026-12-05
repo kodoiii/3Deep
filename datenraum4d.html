@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="110">
+<meta name="4deep-darstellung" content="112">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -209,12 +209,12 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
   <label>Empfindlichkeit<input type="range" id="sms" min="0.2" max="3" step="0.1" value="1" style="width:100%"></label>
   <div class="m">Achsen umkehren:</div><div id="smi" class="m"></div>
   <div class="m" style="margin-top:4px">Tasten zuordnen (Knopf klicken, dann Taste am Gerät drücken):</div><div id="smb"></div><div id="smv"></div>
-  <div class="m" style="margin-top:4px">Plus/Minus = Zoom (halten) · Fit = Startansicht · Esc = Auswahl aufheben · Umschalt = schneller · Strg = feiner · Alt = nur stärkste Achse · Panel = Bedienfeld (wie M) · Auswahl / Profilkarte = Objekt unter der Maus, sonst in der Bildmitte</div>
+  <div class="m" style="margin-top:4px">Plus/Minus = Zoom (halten) · Fit = Startansicht · Esc = Auswahl aufheben · Umschalt = schneller · Strg = feiner · Alt = nur stärkste Achse · Panel = Bedienfeld (wie M) · Pfeile und Antwort wie die Tasten der Tastatur (Unterricht: ← → Station, A Antwort; Vorführung: ← → Kapitel) · Auswahl / Profilkarte = Objekt unter der Maus, sonst in der Bildmitte</div>
  </details>
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 110 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 112 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -541,7 +541,7 @@ const BALKEN=new T.BoxGeometry(1,1,1);BALKEN.translate(.5,0,0);
 let D=null;           // aktuelle Daten (Format wie datenraum3d.html)
 let N=[],E=[],TY={},byId={};
 let gruppen=[];       // je Form ein InstancedMesh
-let trompMesh=null,trompE=[],kantenMesh=null,balkenMesh=null,kantenLinien=false,matAlle=true;const LINIEN_AB=15000;   // ab so vielen Beziehungen Linien statt Röhren
+let trompMesh=null,trompE=[],kantenMesh=null,balkenMesh=null,phasenMesh=null,kantenLinien=false,matAlle=true;const LINIEN_AB=15000;   // ab so vielen Beziehungen Linien statt Röhren
 let sel=-1,hov=-1,layout='netz',lauf=null;let relAus={},KUI=null;   /* Version 66: Beziehungsfilter, Linkchain der Oberfläche */
 let tMin=0,tMax=0,tCur=Infinity,hatZeit=false,spiel=false;
 const heuteTag=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())};
@@ -572,7 +572,7 @@ function farbe(c,ers){try{return new T.Color(c||ers||'#8aa0c0')}catch(e){return 
 function formNachName(t){t=String(t||'');return/ticket/i.test(t)?'zettel':/^(aufgabe|aufgaben|task|tasks)$/i.test(t.trim())?'klemmbrett':'sphere'}
 function laden(daten,opt){
  if(typeof MB!=='undefined'&&MB.an)mbZu();   /* Version 105: neue Daten (Datenraum, Adapter, Datei) schließen die Modellbühne, sonst lädt alles unsichtbar dahinter */
- opt=opt||{};if(KG.on||KG.timer)ladeKugel(false);   // Version 42: Ladekugel zerplatzt, der Raum blendet ein
+ opt=opt||{};FALT=new Set();FALT_ST=new Set();if(KG.on||KG.timer)ladeKugel(false);   // Version 42: Ladekugel zerplatzt, der Raum blendet ein
  if(daten&&Array.isArray(daten.themen)&&!Array.isArray(daten.nodes)){sammlungLaden(daten);return}   // Version 28: Sammlung (Schüleransicht)
  if(!opt.unterricht&&U)uStop(true);if(!opt.sammlung&&!opt.unterricht){SCH=null;document.body.classList.remove('schueler');$('ustart').style.display='none'}
  if(!daten||!Array.isArray(daten.nodes)){meld('Keine Objekte in den Daten.');return}
@@ -816,6 +816,7 @@ function baueMeshes(){
  if(kantenMesh){scene.remove(kantenMesh);kantenMesh.dispose();kantenMesh=null}
  if(trompMesh){scene.remove(trompMesh);trompMesh.dispose();trompMesh=null}trompE=[];
  if(balkenMesh){scene.remove(balkenMesh);balkenMesh.dispose();balkenMesh=null}
+ if(phasenMesh){scene.remove(phasenMesh);phasenMesh.dispose();phasenMesh=null}
  N.forEach(n=>{if(n.o.shapeRev&&RV.ids.length)revForm(n)});   /* Version 85: Form je Schritt */
  const nachForm={};N.forEach(n=>{const k=n.form+'|'+n.stufe+(n.tex?'|'+n.tex+'|'+n.dreh:'');(nachForm[k]=nachForm[k]||[]).push(n)});glanzAn=$('glanz').checked&&N.length<=GLANZ_BIS;
  const schatten=$('schatten').checked&&N.length<=12000;
@@ -836,6 +837,9 @@ function baueMeshes(){
  const mitDauer=N.filter(n=>isFinite(n.t0)&&isFinite(n.t1)&&n.t1>n.t0);
  if(mitDauer.length){const mat=new T.MeshStandardMaterial({color:0xffffff,transparent:true,opacity:.45,roughness:.5});
   balkenMesh=new T.InstancedMesh(BALKEN,mat,mitDauer.length);balkenMesh.userData.liste=mitDauer;balkenMesh.frustumCulled=false;mitDauer.forEach((n,i)=>balkenMesh.setColorAt(i,n.col));balkenMesh.visible=false;scene.add(balkenMesh)}
+ /* Version 111 (3Deep 144/145): Knotenfeld phasen – Stil gold = Abschnitt des Balkens golden (z. B. Regierungszeit), unsicher = blass */
+ {const PH=[];N.forEach(n=>(Array.isArray(n.o.phasen)?n.o.phasen:[]).forEach(f=>{const a=zeit(f&&f.start),b=zeit(f&&f.end);if(isFinite(a)&&isFinite(b)&&b>a)PH.push({n,a,b,u:f.stil==='unsicher'})}));
+  if(PH.length){phasenMesh=new T.InstancedMesh(BALKEN,new T.MeshStandardMaterial({color:0xffffff,metalness:.8,roughness:.25,emissive:0x6b4a00,emissiveIntensity:.55}),PH.length);phasenMesh.userData.liste=PH;phasenMesh.frustumCulled=false;PH.forEach((f,i)=>phasenMesh.setColorAt(i,new T.Color(f.u?'#dfe6f0':'#f2c230')));phasenMesh.visible=false;scene.add(phasenMesh)}}
  sonne.castShadow=schatten;
 }
 
@@ -925,7 +929,7 @@ function reifeName(st){return REIFE_NAMEN[st]||(st==='normal'?'ohne Reifegrad':S
 function typReihe(){const vorn=(D&&Array.isArray(D.schichtReihe)?D.schichtReihe:[]).filter(t=>N.some(n=>n.ty===t)),k=vorn.concat(Object.keys(TY).filter(t=>!vorn.includes(t)&&N.some(n=>n.ty===t)));   // Version 33: daten.schichtReihe = Typen zuerst (oben)
  N.forEach(n=>{if(!k.includes(n.ty))k.push(n.ty)});return k}
 function setzeLayout(ly,kamera){
- layout=ly;stoppeSim();N.forEach(n=>{if(n.r0!=null)n.r=n.r0});matAlle=true;zeitEbene.visible=false;N.forEach(n=>{n.axAus=false;n.skyAus=false;n.klAus=false});skyG.visible=false;if(layout!=='klasse'&&klG.visible){klLeeren();klG.visible=false}axLinien.visible=false;AXINFO=null;heuteEbene.visible=false;if(balkenMesh)balkenMesh.visible=false;if(PLAN||planG.visible){planLeeren();if(balkenMesh){balkenMesh.userData.liste.forEach((n,i)=>balkenMesh.setColorAt(i,n.col));balkenMesh.instanceColor.needsUpdate=true}}E.forEach(k=>k.planAus=false);const L=abstand();
+ layout=ly;stoppeSim();N.forEach(n=>{if(n.r0!=null)n.r=n.r0;n.zuAus=false});matAlle=true;zeitEbene.visible=false;N.forEach(n=>{n.axAus=false;n.skyAus=false;n.klAus=false});skyG.visible=false;if(layout!=='klasse'&&klG.visible){klLeeren();klG.visible=false}axLinien.visible=false;AXINFO=null;heuteEbene.visible=false;if(balkenMesh)balkenMesh.visible=false;if(PLAN||planG.visible){planLeeren();if(balkenMesh){balkenMesh.userData.liste.forEach((n,i)=>balkenMesh.setColorAt(i,n.col));balkenMesh.instanceColor.needsUpdate=true}}E.forEach(k=>k.planAus=false);const L=abstand();
  if(ly==='netz'||ly==='schichten'||ly==='reife'||ly==='attr'){
   const reihe=typReihe();
   const rr=reifeReihe(),AR=ly==='attr'?attrReihe(L):null;
@@ -934,7 +938,7 @@ function setzeLayout(ly,kamera){
  }else if(ly==='baum'||ly==='kegel'){baum(L,ly==='kegel')}
  else if(ly==='klasse'){klassenLayout(L);if(kamera){K.gier=-.55;K.nick=.42}}
  else if(ly==='zeit'){zeitachse(L)}
- else if(ly==='plan'){planLayout(L);if(kamera){const eb=PLAN&&PLAN.EBS&&PLAN.EBS.length>1;K.gier=PLAN&&PLAN.kanal?0:eb?-.45:0;K.nick=PLAN&&PLAN.kanal?1.05:eb?.22:.12}}   /* Version 110: mit Ebenen schräg von vorn oben */
+ else if(ly==='plan'){planLayout(L);if(kamera){const eb=PLAN&&PLAN.EBS&&PLAN.EBS.length>1;const lb=PLAN&&PLAN.leben;K.gier=eb?(lb?-.3:-.45):0;K.nick=eb?(lb?.16:.22):.12}}   /* Version 110: mit Ebenen schräg von vorn oben; Version 112: Lebensdaten flacher wie 3Deep */
  else if(ly==='skyline'){skyline(L);if(kamera){const rw=SKY?SKY.reihen:9;/* Version 50: eine Reihe fast auf Augenhöhe (P3), zwei Reihen halbhoch, viele wie bisher */K.gier=rw<=1?-.15:rw===2?-.3:-.5;K.nick=rw<=1?.04:rw===2?.25:.42}}
  else if(ly==='reise'){reise(L);if(kamera){K.gier=-.35;K.nick=.5}}
  else if(ly==='achsen'){achsenLayout(L);if(kamera){K.gier=-.3;K.nick=.32}}
@@ -1064,35 +1068,42 @@ function zeitachse(L){
 let zeitX=null;
 // ---------- Version 57: Layout „Projektplan“ wie 3Deep (planLayout, Darstellung 92/94): Zeit nach rechts, je Band (Phase) Zeilen ohne Überlappung,
 // Objekt in der Mitte seines Dauerbalkens, Fortschritt im Balken, kritischer Pfad rot (Röhren, Ringe, Balken), Heute-Ebene; Objekte ohne Zeit dahinter (Tiefe = Links bis zum nächsten Objekt mit Zeit) ----------
-const planG=new T.Group();planG.visible=false;scene.add(planG);let PLAN=null,fortMesh=null,kritMesh=null;
+const planG=new T.Group();planG.visible=false;scene.add(planG);let PLAN=null,fortMesh=null,kritMesh=null,FALT=new Set(),FALT_ST=new Set();   // Version 112: aufgeklappte Bänder (Auswahl bzw. Unterrichtsstation)
 const KRIT=new T.Color(0xe0282e),RING=new T.TorusGeometry(1,.07,8,40);
 function planLeeren(){if(AUS)ausfallAus(true);planG.children.slice().forEach(c=>{planG.remove(c);c.geometry.dispose();c.material.dispose()});planG.visible=false;PLAN=null;
  if(fortMesh){scene.remove(fortMesh);fortMesh.dispose();fortMesh=null}if(kritMesh){scene.remove(kritMesh);kritMesh.dispose();kritMesh=null}}
+/* Version 112: Familie aufklappen – Band des gewählten Objekts und Bänder der Ziele der Unterrichtsstation; sonst nur die Herrscher. Neu legen ohne Kamerasprung */
+function faltNeu(){if(layout!=='plan'||!PLAN||!PLAN.falt)return;const W=new Set(FALT_ST),n=sel>=0?N[sel]:null;if(n&&n._band)W.add(n._band);
+ if(W.size===FALT.size&&[...W].every(b=>FALT.has(b)))return;FALT=W;setzeLayout('plan',false)}
+function faltStation(st){FALT_ST=new Set(uZiel(st&&st.ziel).map(n=>n._band).filter(Boolean));faltNeu()}
 function planLayout(L){planLeeren();const zt=N.filter(n=>n.ts!=null&&!typAus[n.ty]);if(!zt.length){zeitachse(L);return}
  /* Version 110 (Wunsch des Nutzers, Könige): Bänder auch für Lebensdaten (zeitArt leben) wie 3Deep 141/143/147 – Objekt = kleine Marke bei der Geburt, Balken = Leben;
     Ebenen (daten.ebenen, Feld ebene am Band-Objekt): je Ebene ein eigener Stapel von Bändern, hintereinander in der Tiefe; Ebene mit ausrichten:true legt ihre Objekte neben die gleichzeitigen Bänder */
  const leben=!!(D&&D.zeitArt==='leben'),EBD=D&&Array.isArray(D.ebenen)?D.ebenen:[],rh=n=>{const v=+(TY[n.ty]||{}).reihe;return isFinite(v)?v:9};
  const row=L*.8,t0=Math.min(...zt.map(n=>n.ts)),t1=Math.max(...zt.map(n=>n.te)),sp=Math.max(TAG,t1-t0);
- zt.forEach(n=>{if(leben)n.r=row*(istBand(n.ty)?.3:.18);else if(!istBand(n.ty))n.r=Math.max(n.r0,row*.3)});   // Version 94 (3Deep): Objekte mit Zeit im Plan größer
+ zt.forEach(n=>{if(leben)n.r=row*(istBand(n.ty)?.5:.3);else if(!istBand(n.ty))n.r=Math.max(n.r0,row*.3)});   // Version 94 (3Deep): Objekte mit Zeit im Plan größer
  const par=new Map();E.forEach(e=>{if(e.hier&&!par.has(e.a))par.set(e.a,e.b)});
  {const RT=(D&&D.relTypes)||{};((D&&D.edges)||[]).forEach(e=>{const rt=RT[e.type]||{};if(rt.hidden&&rt.hierarchy){const a=byId[e.from],b=byId[e.to];if(a&&b&&a!==b&&!par.has(a))par.set(a,b)}})}   // versteckte Strukturlinks (z. B. familie) bestimmen die Bänder mit
  const ebN=n=>+n.o.ebene>0?Math.round(+n.o.ebene):0,EBK={};
  const bandOf=n=>{let m=n;for(let k=0;k<50&&m;k++){if(istBand(m.ty))return m;m=par.get(m)}const e=ebN(n);if(!e)return null;return EBK[e]||(EBK[e]={eb:e,sent:true,ty:'',name:'',i:-1})};
  const ebOf=b=>!b?0:b.sent?b.eb:ebN(b);
- const grp=new Map();zt.forEach(n=>{const b=bandOf(n);if(!grp.has(b))grp.set(b,[]);grp.get(b).push(n)});
+ const grp=new Map();zt.forEach(n=>{const b=bandOf(n);n._band=b&&!b.sent?b:null;if(!grp.has(b))grp.set(b,[]);grp.get(b).push(n)});
+ /* Version 112 (Wunsch des Nutzers, Könige wie 3Deep): viele Lebensdaten mit Bändern – Übersicht nur mit den Band-Objekten (Herrscher); die Familie klappt auf,
+    wenn ihr Band gewählt ist oder die Unterrichtsstation dorthin fährt (FALT); zugeklappte Mitglieder sitzen unsichtbar am Bandanfang */
+ const falt=leben&&zt.length>150&&[...grp.keys()].some(b=>b&&!b.sent),zu=[];
+ if(falt){const ztS=new Set(zt);N.forEach(n=>{if(ztS.has(n)||istBand(n.ty))return;const b=bandOf(n);if(b&&!b.sent&&!FALT.has(b)){n.zuAus=true;zu.push([n,b])}})}   // Familienmitglieder ohne Lebensdaten ebenso
+ if(falt)grp.forEach((ns,b)=>{if(!b||b.sent||FALT.has(b))return;grp.set(b,ns.filter(n=>{if(n===b)return true;n.zuAus=true;zu.push([n,b]);return false}))});
  const bt=b=>b&&b.ts!=null?b.ts:Math.min(...grp.get(b).map(n=>n.ts)),keys=[...grp.keys()].sort((a,b)=>a===null?-1:b===null?1:bt(a)-bt(b)||a.i-b.i);
  let Lw=row*Math.max(14,Math.sqrt(zt.length)*6),X,bands,y;const EBS=[...new Set(keys.map(ebOf))].sort((a,b)=>a-b),zOf=b=>-EBS.indexOf(ebOf(b))*EZ; let EZ=0,yE={};const FF=freieFlaeche(),A=Math.max(1,(FF.x1-FF.x0)/Math.max(200,FF.y1-FF.y0)),lab=row*(2+Math.min(14,Math.max(4,...[...grp.keys()].filter(Boolean).map(b=>b.name.length))*.55));   // Version 118 (3Deep): Breite nach dem Seitenverhältnis der freien Fläche
  for(let lauf=0;lauf<6;lauf++){X=t=>(t-t0)/sp*Lw-Lw/2;bands=[];yE={};EZ=EBS.length>1?Math.max(row*30,Lw*.18):0;EBS.forEach(e=>yE[e]=0);
-  const PL={};   /* Version 110: Lebensdaten – Bänder, die sich zeitlich nicht überschneiden, auf gleicher Höhe (kompakt statt Treppe über 1000 Jahre) */
   keys.forEach(b=>{const zE=zOf(b);y=yE[ebOf(b)];const ns=grp.get(b).sort((p,q)=>(p===b?-1:q===b?1:0)||(leben?rh(p)-rh(q):0)||p.ts-q.ts||p.te-q.te||p.i-q.i),lanes=[];let bx0=Infinity,bx1=-Infinity;
    ns.forEach(n=>{const x0=X(n.ts),x1=X(n.te),cx=(x0+x1)/2,hw=Math.max((x1-x0)/2,row*.6);let l=lanes.findIndex(e_=>e_<=cx-hw+1e-6);if(l<0){l=lanes.length;lanes.push(0)}lanes[l]=n===b?Infinity:cx+hw;n._ln=l;n._lx=leben?x0:cx;bx0=Math.min(bx0,x0);bx1=Math.max(bx1,x1)});
-   let yt=y;if(leben){const nm=b&&!b.sent?b.name.length:0,xa=bx0-row*(1.2+nm*.3),xb=bx1+row*.6,hb=lanes.length*row+row*.5,R=PL[ebOf(b)]||(PL[ebOf(b)]=[]),C=[0,...R.map(q=>q.yb)].sort((u,v)=>v-u);
-    yt=C.find(c=>!R.some(q=>q.xa<xb&&xa<q.xb&&q.yt>c-hb&&c>q.yb))||0;R.push({xa,xb,yt,yb:yt-hb});bx0=xa+row*(nm*.3+.6)}
+   const yt=y;
    ns.forEach(n=>n.ziel.set(n._lx,yt-n._ln*row,zE));
-   bands.push({b:b&&b.sent?null:b,y0:yt+row/2,y1:yt-(lanes.length-1)*row-row/2,z:zE,eb:ebOf(b),ns,x0:bx0,x1:bx1});if(leben)yE[ebOf(b)]=Math.min(yE[ebOf(b)],yt-lanes.length*row-row*.5);else{y=yt-lanes.length*row-row*.5;yE[ebOf(b)]=y}});
+   bands.push({b:b&&b.sent?null:b,y0:yt+row/2,y1:yt-(lanes.length-1)*row-row/2,z:zE,eb:ebOf(b),ns,x0:bx0,x1:bx1});y=yt-lanes.length*row-row*.5;yE[ebOf(b)]=y});   // Version 112: Treppe wie 3Deep (Version 111 packte Bänder ohne Überschneidung auf gleiche Höhe)
   y=Math.min(0,...Object.values(yE));const hS=EBS.filter(e=>!(EBD[e]&&EBD[e].ausrichten)).reduce((u,e)=>u+(-yE[e])+row*6,-row*6),hh=Math.max(-y,hS)+row*2.6,zi=Math.max(hh*1.2,A*hh*.95-lab);if(Math.abs(zi-Lw)<Lw*.04||lauf===5)break;Lw=zi}
- const LAND=EBS.filter(e=>!(EBD[e]&&EBD[e].ausrichten));E.forEach(k=>{k.bogen=false});
- if(leben&&LAND.length===2){kanalLayout(X,t0,t1,row,Lw,bands,EBS,EBD,zt,LAND)}else{   /* Version 110: zwei Länder mit Lebensdaten → Kanal-Ansicht */
+ E.forEach(k=>{k.bogen=false});
+ {
  if(EBS.length>1){let off=0,hP=null;EBS.forEach(e=>{if(EBD[e]&&EBD[e].ausrichten)return;if(hP!=null)off+=hP+row*6;hP=-yE[e];if(!off)return;   /* Version 110: hintere Ebenen nach oben versetzt (3Deep: „hintereinander in der Tiefe und leicht nach oben versetzt“) */
   bands.forEach(bd=>{if(bd.eb!==e)return;bd.y0+=off;bd.y1+=off;bd.ns.forEach(n=>{n.ziel.y+=off})})})}
  bands.forEach(bd=>{if(bd.b||!(EBD[bd.eb]&&EBD[bd.eb].ausrichten))return;const ms=bd.ns.slice().sort((a,b)=>a.ts-b.ts||a.i-b.i),hd=bands.filter(o=>o.b&&o.eb!==bd.eb),L_=[];if(!hd.length||!ms.length)return;
@@ -1107,7 +1118,7 @@ function planLayout(L){planLeeren();const zt=N.filter(n=>n.ts!=null&&!typAus[n.t
  q.forEach(n=>{const d=dist.get(n);if(!d)return;md=Math.max(md,d);const vor=n.nb.filter(m=>dist.get(m)===d-1);V.set(0,0,0);vor.forEach(m=>V.add(m.ziel));V.multiplyScalar(1/vor.length);
   const key=d+':'+Math.round(V.x/(row*1.2))+':'+Math.round(V.y/row),k=belegt[key]=(belegt[key]||0)+1;n.ziel.set(V.x+((k-1)%2?1:-1)*Math.ceil((k-1)/2)*row*1.2,V.y,V.z-dz)});
  const rest=N.filter(n=>!dist.has(n));rest.forEach((n,i)=>n.ziel.set(-Lw/2+(i%20)*row*1.5,y-row*(1+Math.floor(i/20)),-(md+1)*dz));
- zeitX=X;PLAN={X,t0,t1,row,Lw,bands,yU:y,ebY,ebT,zH:-(md+(rest.length?1:0))*dz-(EBS.length-1)*EZ,leben,EZ,EBS,ebZ:EBS.map((e,k)=>-k*EZ),ebName:EBS.map(e=>(EBD[e]||{}).name||'')};
+ zeitX=X;PLAN={X,t0,t1,row,Lw,bands,yU:y,ebY,ebT,zH:-(md+(rest.length?1:0))*dz-(EBS.length-1)*EZ,leben,falt,EZ,EBS,ebZ:EBS.map((e,k)=>-k*EZ),ebName:EBS.map(e=>(EBD[e]||{}).name||'')};
  // Bänder (abwechselnd leicht getönt) und Monatsraster
  const x0=X(t0)-row*.8,x1=X(t1)+row*.8,zB=-row*.7;
  bands.forEach((bd,k)=>{if(bd.ausr)return;const c=new T.Color(bd.b?(TY[bd.b.ty]||{}).color||'#6c7fd8':'#27408b'),m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:c,transparent:true,opacity:k%2?.07:.12,side:T.DoubleSide,depthWrite:false}));
@@ -1123,40 +1134,25 @@ function planLayout(L){planLeeren();const zt=N.filter(n=>n.ts!=null&&!typAus[n.t
  if(balkenMesh){const li=balkenMesh.userData.liste;li.forEach((n,i)=>balkenMesh.setColorAt(i,n.krit?TMP.copy(n.col).lerp(KRIT,.7):n.col));balkenMesh.instanceColor.needsUpdate=true;balkenMesh.visible=true;
   fortMesh=new T.InstancedMesh(BALKEN,new T.MeshStandardMaterial({color:0xffffff,roughness:.5}),li.length);fortMesh.frustumCulled=false;fortMesh.userData.liste=li;li.forEach((n,i)=>fortMesh.setColorAt(i,TMP.copy(n.krit?KRIT:n.col).multiplyScalar(.75)));scene.add(fortMesh)}
  const kr=N.filter(n=>n.krit&&n.ts!=null);if(kr.length){kritMesh=new T.InstancedMesh(RING,new T.MeshStandardMaterial({color:KRIT,roughness:.4}),kr.length);kritMesh.frustumCulled=false;kritMesh.userData.liste=kr;scene.add(kritMesh)}
- E.forEach(k=>{k.planAus=k.hier&&k.a.ts!=null&&k.b.ts!=null||!!k.bogen})}   // Projektstruktur zwischen Objekten mit Zeit zeigen die Bänder
-/* Version 110 (Idee nach Rückmeldung des Nutzers, Könige): „Kanal“ – Zeit nach rechts, der Boden ist die Karte: in der Mitte ein Kanal (Ebene mit ausrichten:true, z. B. Schlachten und Kriege),
-   vorn das erste Land, hinten das zweite; die Herrscher stehen am Ufer (Zeitgenossen einander gegenüber), ihre Familien liegen landeinwärts; Beziehungen über den Kanal als Brückenbögen */
-function kanalLayout(X,t0,t1,row,Lw,bands,EBS,EBD,zt,LAND){const seite=e=>e===LAND[0]?1:e===LAND[1]?-1:0;
- const ev=[];bands.forEach(bd=>{if(!seite(bd.eb))bd.ns.forEach(n=>ev.push(n))});ev.sort((a,b)=>a.ts-b.ts||a.i-b.i);
- const BL=[];let mx=0;ev.forEach(n=>{const x0=X(n.ts),x1=Math.max(X(n.te),x0+row*1.6);let l=0;while(BL.some(q=>q.l===l&&q.x1>x0&&q.x0<x1))l++;BL.push({l,x0,x1});mx=Math.max(mx,l);n._kl=l});
- const KW=Math.max(row*4,(Math.ceil(mx/2)+1.5)*row);let zF=KW,zE=-KW;
- ev.forEach(n=>{const l=n._kl;n.ziel.set(X(n.ts),row*.35,(l%2?-1:1)*Math.ceil(l/2)*row)});
- bands.forEach(bd=>{const sg=seite(bd.eb);if(!sg)return;const u=v=>sg*(KW+row*.8-v);bd.ns.forEach(n=>n.ziel.set(n.ziel.x,row*.3,u(n.ziel.y)));bd.za=u(bd.y0);bd.zb=u(bd.y1);if(sg>0)zF=Math.max(zF,bd.zb);else zE=Math.min(zE,bd.zb)});
- // Objekte ohne Zeit: neben ihren Bezügen, landeinwärts
- const mit=new Set(zt);N.forEach(n=>{if(mit.has(n))return;const B=n.nb.filter(m=>mit.has(m));if(B.length){V.set(0,0,0);B.forEach(m=>V.add(m.ziel));V.multiplyScalar(1/B.length);n.ziel.set(V.x,row*.3,V.z+Math.sign(V.z||1)*row*1.5)}else n.ziel.set(X(t0)-row*3,row*.3,zF+row*3)});
- zeitX=X;const xa=X(t0)-row*3,xb=X(t1)+row*2,G=new T.PlaneGeometry(1,1),flach=(c,op,u0,u1,z0,z1,yy)=>{const m=new T.Mesh(G.clone(),new T.MeshBasicMaterial({color:c,transparent:true,opacity:op,side:T.DoubleSide,depthWrite:false}));m.rotation.x=-Math.PI/2;m.scale.set(u1-u0,Math.abs(z1-z0),1);m.position.set((u0+u1)/2,yy,(z0+z1)/2);planG.add(m);return m};
- planG.visible=true;flach("#2f7fd6",.28,xa,xb,-KW,KW,0);flach('#7fb3ea',.5,xa,xb,KW-row*.12,KW,.01);flach('#7fb3ea',.5,xa,xb,-KW,-KW+row*.12,.01);   // Wasser und Uferlinien
- bands.forEach((bd,k)=>{if(!seite(bd.eb)||!isFinite(bd.x0))return;flach(bd.b?(TY[bd.b.ty]||{}).color||'#6c7fd8':'#8a94a6',k%2?.09:.15,bd.x0-row*.5,bd.x1+row*.5,bd.za,bd.zb,.02)});
- PLAN={X,t0,t1,row,Lw,bands,leben:true,kanal:{KW,zF,zE,LAND,seite},EBS,ebName:EBS.map(e=>(EBD[e]||{}).name||''),EBD,yU:0,zH:zE,mon:[],boegen:[]};
- {const P=[],jr=(t1-t0)/JAHR,st=[1,2,5,10,25,50,100,250,500].find(v=>jr/v<=24)||1000;PLAN.jahre=st;for(let yy=Math.ceil(new Date(t0).getUTCFullYear()/st)*st;;yy+=st){const t=Date.UTC(yy,0,1);if(t>t1+TAG)break;if(t<t0-TAG)continue;const x=X(t);P.push(x,.03,zE-row,x,.03,zF+row);PLAN.mon.push(t)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));planG.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0x8090a8,transparent:true,opacity:.35,depthWrite:false})))}
- PLAN.ecken=[new T.Vector3(xa-row*6,row*3,zF+row*3),new T.Vector3(xb,row*3,zF+row*3),new T.Vector3(xa-row*6,0,zE-row*2),new T.Vector3(xb,row*4,zE-row*2)];
- if(HEUTE>=t0&&HEUTE<=t1){const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0xe0282e,transparent:true,opacity:.6}));m.scale.set(row*.08,row*.08,zF-zE+row*2);m.position.set(X(HEUTE),.05,(zF+zE)/2);planG.add(m)}
- // Brücken: Beziehungen zwischen den Ländern als Bögen über den Kanal
- E.forEach(k=>{const a=k.a.ziel,b=k.b.ziel;if(!(a.z*b.z<0&&Math.abs(a.z)>KW&&Math.abs(b.z)>KW))return;k.bogen=true;const d=a.distanceTo(b),mi=a.clone().add(b).multiplyScalar(.5);mi.y+=row*2+d*.35;
-  const m=new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a.clone(),mi,b.clone()),32,row*.07,6,false),new T.MeshStandardMaterial({color:k.col,roughness:.5,transparent:true,opacity:.9}));planG.add(m);PLAN.boegen.push({m,k})});
- heuteEbene.scale.set(1,row*3,zF-zE)}
-function boegenTick(){if(!PLAN||!PLAN.boegen||!PLAN.boegen.length||!planG.visible)return;for(const{m,k}of PLAN.boegen)m.visible=k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!(isFinite(k.t0)&&k.t0>tCur)}
+ zu.forEach(([n,b])=>n.ziel.copy(b.ziel));   // Version 112: zugeklappte Familienmitglieder am Bandanfang
+ E.forEach(k=>{k.planAus=k.hier&&k.a.ts!=null&&k.b.ts!=null||!!k.bogen});ehenBauen()}
+/* Version 111 (3Deep 143): im Plan mit Lebensdaten setzen Beziehungen am Balken im Jahr an, in dem sie entstehen (ohne Datum: Beginn des jüngeren Lebens) */
+const KE=[new T.Vector3(),new T.Vector3()];function kZeit(k){return isFinite(k.t0)?k.t0:Math.max(k.a.ts,k.b.ts)}
+function kEnde(k,w){const n=w?k.b:k.a;if(n.ts==null||k.a.ts==null||k.b.ts==null)return n.pos;const t=Math.max(n.ts,Math.min(n.te,kZeit(k)));return KE[w].set(zeitX(t),n.pos.y,n.pos.z)}
+/* Version 111 (3Deep 143/144): Beziehungen mit Beginn und Ende (z. B. Ehe) als Band zwischen den Balken; weit entfernte Balken: farbiger Strich auf beiden */
+function ehenBauen(){if(!PLAN||!PLAN.leben)return;PLAN.ehen=[];const row=PLAN.row;
+ E.forEach(k=>{if(!isFinite(k.t0)||!isFinite(k.t1)||k.t1<=k.t0||k.a.ts==null||k.b.ts==null||k.syn)return;const A=k.a.ziel,B=k.b.ziel,dz=Math.abs(A.z-B.z),dy=Math.abs(A.y-B.y),ms=[];
+  if((dy<1e-6&&dz>1e-6&&dz<=row*2.6)||(dz<1e-6&&dy>1e-6&&dy<=row*2.6)){const m=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:k.col,transparent:true,opacity:.3,side:T.DoubleSide,depthWrite:false}));
+   if(dy<1e-6){m.rotation.x=-Math.PI/2;m.scale.y=dz;m.position.set(0,A.y-row*.02,(A.z+B.z)/2)}else{m.scale.y=dy;m.position.set(0,(A.y+B.y)/2,A.z-row*.05)}ms.push(m)}
+  else[A,B].forEach(P=>{const m=new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:k.col,transparent:true,opacity:.85}));m.scale.set(1,row*.07,row*.07);m.position.set(0,P.y+row*.2,P.z);ms.push(m)});
+  ms.forEach(m=>{m.visible=false;planG.add(m)});PLAN.ehen.push({k,ms})})}
+function boegenTick(){if(PLAN&&PLAN.ehen&&PLAN.ehen.length&&planG.visible){const X=PLAN.X;for(const{k,ms}of PLAN.ehen){const t1=Math.min(k.t1,isFinite(tCur)?tCur:k.t1),an=t1>k.t0&&k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type],x0=X(k.t0),w=X(t1)-x0;
+  for(const m of ms){m.visible=an;if(an){m.scale.x=w;m.position.x=x0+w/2}}}}if(!PLAN||!PLAN.boegen||!PLAN.boegen.length||!planG.visible)return;for(const{m,k}of PLAN.boegen)m.visible=k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!(isFinite(k.t0)&&k.t0>tCur)}
 function planBeschriften(L){if(!PLAN)return;const P=PLAN,h=Math.max(L*.5,P.row*.55),xl=P.X(P.t0)-P.row*1.2,M=['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
- if(P.kanal){const K_=P.kanal,hg=Math.max(h*3,(K_.zF-K_.zE)*.05),xl=P.X(P.t0)-P.row*4;
-  P.bands.forEach(bd=>{if(bd.b&&K_.seite(bd.eb))marke(bd.b.name,P.X(bd.b.ts)-P.row*.4,P.row*.9,bd.b.ziel.z,h*.8,(TY[bd.b.ty]||{}).color).center.set(1,.5)});
-  P.EBS.forEach((e,k)=>{const nm=P.ebName[k];if(!nm)return;const sg=K_.seite(e);deckelSetzen(marke(nm,xl,P.row*2,sg?sg*(K_.KW+(sg>0?K_.zF-K_.KW:K_.KW-K_.zE)*.35):0,sg?hg:hg*.6,sg?'#1d2b45':'#1f5fa8'),sg?40:26).center.set(1,.5)});
-  P.mon.forEach(t=>{const tx=String(new Date(t).getUTCFullYear());deckelSetzen(marke(tx,P.X(t),P.row*.6,K_.zF+P.row*2.5,h*4,'#c77d0a'),30).center.set(.5,.5);deckelSetzen(marke(tx,P.X(t),P.row*.6,K_.zE-P.row*2.5,h*4,'#c77d0a'),30).center.set(.5,.5)});
-  N.forEach(n=>{if(n.sZiel>0&&n.ziel.z>-K_.KW&&n.ziel.z<K_.KW&&(TY[n.ty]||{}).beschriften&&n.ts!=null)marke(n.name,n.ziel.x+P.row*.4,P.row*1.1,n.ziel.z,h*.6,'#7a1f12').center.set(0,.5)})}
- else if(P.leben){   /* Version 110: Lebensdaten – Name des Bandes am Bandanfang, Ebenen groß links oben, Jahreszahlen über jeder Ebene */
-  P.bands.forEach(bd=>{if(bd.b)marke(bd.b.name,P.X(bd.b.ts)-P.row*.5,bd.b.ziel.y,(bd.z||0)+P.row*.2,h*.8,(TY[bd.b.ty]||{}).color).center.set(1,.5)});
-  {const ho=Math.max(...P.ebT)-Math.min(...P.ebY);P.ebName.forEach((nm,k)=>{if(nm&&P.EBS.length>1)marke(nm,P.X(P.t0),P.ebT[k]+Math.max(h*2.2,ho*.035),P.ebZ[k],Math.max(h*3,ho*.05),'#1d2b45').center.set(0,.5)})}
-  P.mon.forEach(t=>P.ebZ.forEach((zE,k)=>marke(String(new Date(t).getUTCFullYear()),P.X(t),(P.EBS.length>1?P.ebT[k]:0)+P.row*1.3,zE-P.row*.7,h*1.4,'#c77d0a').center.set(.5,.5)))}
+ if(P.leben){   /* Version 110: Lebensdaten – Name des Bandes am Bandanfang, Ebenen groß links oben, Jahreszahlen über jeder Ebene */
+  P.bands.forEach(bd=>{if(bd.b){const c=(TY[bd.b.ty]||{}).color||'#1d2b45',f=new T.Color(c).getHSL({}).l>.42?'#'+new T.Color(c).multiplyScalar(.65).getHexString():c;deckelSetzen(marke(bd.b.name,P.X(bd.b.ts)-P.row*.5,bd.b.ziel.y,(bd.z||0)+P.row*.2,h*.8,f),22,P.falt?13:0).center.set(1,.5)}});   // Version 112: Namen der Herrscher immer lesbar, helle Farben abgedunkelt
+  {const ho=Math.max(...P.ebT)-Math.min(...P.ebY);P.ebName.forEach((nm,k)=>{if(nm&&P.EBS.length>1)deckelSetzen(marke(nm,P.X(P.t0),P.ebT[k]+Math.max(h*2.2,ho*.035),P.ebZ[k],Math.max(h*3,ho*.05),'#1d2b45'),40).center.set(0,.5)})}
+  P.mon.forEach(t=>P.ebZ.forEach((zE,k)=>{if(P.falt&&k)return;const sp=deckelSetzen(marke(String(new Date(t).getUTCFullYear()),P.X(t),P.falt?P.ebY[k]-P.row*2:(P.EBS.length>1?P.ebT[k]:0)+P.row*1.3,zE-P.row*.7,h*1.4,'#c77d0a'),30,P.falt?14:0);sp.center.set(.5,.5);if(P.falt){sp.material.depthTest=false;sp.renderOrder=7}}))}   // Version 112: Treppe – eine Jahresleiste unten vorn
  else{P.bands.forEach(bd=>{if(bd.b)marke(bd.b.name,xl,bd.y0-P.row*.5,0,h*1.15,(TY[bd.b.ty]||{}).color).center.set(1,.5)});
  P.mon.forEach((t,i)=>{const d=new Date(t),txt=P.jahre?String(d.getUTCFullYear()):M[d.getUTCMonth()]+(i===0||d.getUTCMonth()===0?' '+d.getUTCFullYear():'');marke(txt,P.X(t)+P.row*.1,P.row*1.1,-P.row*.7,h*.8,'#4a5a75').center.set(0,.5)})}
  N.forEach(n=>{const R=n.reife;if(!R||!R.tot||n.ts==null||n.sZiel<=0)return;const q=R.rel/R.tot;marke(R.rel+'/'+R.tot+' frei',n.ziel.x,n.ziel.y-P.row*.62,n.ziel.z+P.row*.1,h*.62,q>=1?'#16a34a':q>=.7?'#b08900':'#d0302a').center.set(.5,.5)});   // Version 59: Gate-Ampel wie 3Deep (grün 100 %, gelb ab 70 %, rot)
@@ -1169,8 +1165,8 @@ function marke(text,x,y,z,h,farbe,schild){const c=document.createElement('canvas
  else{g.font='600 44px system-ui,sans-serif';g.fillStyle=farbe||'#1d2b45';g.textBaseline='middle';g.fillText(text,8,31)}const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;
  const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:!schild,fog:false}));if(schild)sp.renderOrder=8;sp.scale.set(h*w/60,h,1);sp.position.set(x,y,z);sp.center.set(0,.5);if(schild)sp.userData.deckel={h,a:w/60};schrift.add(sp);return sp}
 /* Version 108 (Rückmeldung des Nutzers: Legende der Könige zu groß): Schilder höchstens 26 px hoch, egal wie nah die Kamera ist */
-const SD_V=new T.Vector3();function deckelSetzen(sp,max){sp.userData.deckel={h:sp.scale.y,a:sp.scale.x/sp.scale.y,max};return sp}
-function schildDeckel(){if(!schrift.children.length)return;cam.updateMatrixWorld();const H=cv.clientHeight||innerHeight,k=H/(2*Math.tan(cam.fov*Math.PI/360));for(const sp of schrift.children){const d=sp.userData.deckel;if(!d)continue;const z=Math.max(1e-3,SD_V.copy(sp.position).applyMatrix4(cam.matrixWorldInverse).z*-1),h=Math.min(d.h,(d.max||26)*z/k);if(Math.abs(sp.scale.y-h)>h*.01)sp.scale.set(h*d.a,h,1)}}
+const SD_V=new T.Vector3();function deckelSetzen(sp,max,min){sp.userData.deckel={h:sp.scale.y,a:sp.scale.x/sp.scale.y,max,min};return sp}   // Version 112: min = Mindestgröße in Pixeln (lesbar auch aus der Ferne)
+function schildDeckel(){if(!schrift.children.length)return;cam.updateMatrixWorld();const H=cv.clientHeight||innerHeight,k=H/(2*Math.tan(cam.fov*Math.PI/360));for(const sp of schrift.children){const d=sp.userData.deckel;if(!d)continue;const z=Math.max(1e-3,SD_V.copy(sp.position).applyMatrix4(cam.matrixWorldInverse).z*-1),h=Math.max(Math.min(d.h,(d.max||26)*z/k),(d.min||0)*z/k);if(Math.abs(sp.scale.y-h)>h*.01)sp.scale.set(h*d.a,h,1)}}
 // ---------- Version 20: Layout „Kennzahlen (Achsen)“ wie 3Deep: daten.axes [{name,x,y,z,xlog,ylog,zlog,xinv,yinv,zinv,note}], Werte aus meta ----------
 // rechts = x, oben = y, vorne (zum Betrachter) = z; Objekte ohne alle gewählten Werte werden ausgeblendet
 let AXP=[],AXS={p:0,k:['','',''],log:[false,false,false],inv:[false,false,false]},AXK=[],AXINFO=null;
@@ -1260,7 +1256,7 @@ function beschriften(){legendeOben('');schrift.children.slice().forEach(c=>{schr
    const p=n=>String(n).padStart(2,'0');{const j=marke(st<1?p(d.getUTCMonth()+1)+'/'+d.getUTCFullYear():String(d.getUTCFullYear()),zeitX(t),b.min.y-L*.8,b.max.z+L,h*1.2,'#ff9f1c');j.center.set(.5,.5);j.material.depthTest=false;j.renderOrder=7}}}}   /* Version 108: Jahreszahlen nicht vom Boden abschneiden lassen; Typ-Schilder der Zeitachse höchstens gut eine halbe Zeile hoch */
 
 // ---------- Zeit anwenden ----------
-function sichtbar(n){return !n.einAus&&!n.dmAus&&!n.skyAus&&!n.klAus&&!n.fokAus&&!n.revAus&&!n.wkAus&&!typAus[n.ty]&&!n.axAus&&!(isFinite(n.t0)&&n.t0>tCur)}
+function sichtbar(n){return !n.zuAus&&!n.einAus&&!n.dmAus&&!n.skyAus&&!n.klAus&&!n.fokAus&&!n.revAus&&!n.wkAus&&!typAus[n.ty]&&!n.axAus&&!(isFinite(n.t0)&&n.t0>tCur)}
 function vergangen(n){return isFinite(n.t1)&&isFinite(tCur)&&n.t1<tCur}   // „alle Zeiten“: nichts blass (Version 12)
 function zeitAnwenden(){
  const blass=$('vergangen').checked,ref=Math.min(tCur,HEUTE),da=t=>!(isFinite(t)&&t>tCur);
@@ -1296,7 +1292,7 @@ function bewegen(dt){
   if(ge)g.mesh.instanceMatrix.needsUpdate=true}
  if(kantenMesh){const zeig=$('kanten').checked&&layout!=='reise';kantenMesh.visible=zeig;if(trompMesh)trompMesh.visible=zeig;if(zeig){let ge=false;
   const A=kantenLinien?kantenMesh.geometry.attributes.position.array:kantenMesh.instanceMatrix.array;
-  for(let i=0;i<E.length;i++){const k=E[i],p=k.a.pos,q=k.b.pos;if(!alle&&!k.a.m&&!k.b.m)continue;ge=true;const vis=k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!k.revAus&&!k.planAus&&!(GEL&&k.dir)&&!(isFinite(k.t0)&&k.t0>tCur);
+  const leb=!!(PLAN&&PLAN.leben&&layout==='plan'&&zeitX);for(let i=0;i<E.length;i++){const k=E[i],p=leb?kEnde(k,0):k.a.pos,q=leb?kEnde(k,1):k.b.pos;if(!alle&&!k.a.m&&!k.b.m)continue;ge=true;const vis=k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!k.revAus&&!k.planAus&&!(GEL&&k.dir)&&!(isFinite(k.t0)&&k.t0>tCur);
    if(kantenLinien){const o=i*6;A[o]=p.x;A[o+1]=p.y;A[o+2]=p.z;if(vis){A[o+3]=q.x;A[o+4]=q.y;A[o+5]=q.z}else{A[o+3]=p.x;A[o+4]=p.y;A[o+5]=p.z}continue}
    const o=i*16;let ux=q.x-p.x,uy=q.y-p.y,uz=q.z-p.z;const len=Math.sqrt(ux*ux+uy*uy+uz*uz);
    if(!vis||len<1e-3){for(let j=0;j<16;j++)A[o+j]=0;A[o+15]=1;if(k.tj!=null){const B=trompMesh.instanceMatrix.array,ob=k.tj*16;for(let j=0;j<16;j++)B[ob+j]=0;B[ob+15]=1;trompMesh.instanceMatrix.needsUpdate=true}continue}
@@ -1309,6 +1305,8 @@ function bewegen(dt){
     const B=trompMesh.instanceMatrix.array,ob=k.tj*16,rk=k.a.r*k.a.s,w1=Math.max(.45,.55*rk),dm=rk*.8,tl=Math.min(Math.max(1.2,rk*1.8),len*.45),w=w1*Math.min(1,k.b.s/Math.max(k.a.s,.05)),sx=p.x+ux*(dm+tl),sy=p.y+uy*(dm+tl),sz=p.z+uz*(dm+tl);
     B[ob]=xx*w;B[ob+1]=xy*w;B[ob+2]=xz*w;B[ob+3]=0;B[ob+4]=-ux*tl;B[ob+5]=-uy*tl;B[ob+6]=-uz*tl;B[ob+7]=0;B[ob+8]=zx*w;B[ob+9]=zy*w;B[ob+10]=zz*w;B[ob+11]=0;B[ob+12]=sx;B[ob+13]=sy;B[ob+14]=sz;B[ob+15]=1;trompMesh.instanceMatrix.needsUpdate=true}}
   if(ge){if(kantenLinien)kantenMesh.geometry.attributes.position.needsUpdate=true;else kantenMesh.instanceMatrix.needsUpdate=true}}}
+ if(phasenMesh){const an=!!(balkenMesh&&balkenMesh.visible&&zeitX);phasenMesh.visible=an;if(an){const li=phasenMesh.userData.liste;for(let i=0;i<li.length;i++){const f=li[i],n=f.n,x0=zeitX(f.a),x1=zeitX(Math.min(f.b,isFinite(tCur)?Math.max(tCur,f.a):f.b)),w=Math.max(0,x1-x0)*(n.s>.05?1:0),d=n.r*(PLAN?.7:.5)*(f.u?.8:1.35);
+   V.set(x0,n.pos.y,n.pos.z);SK.set(w,d,d);M4.compose(V,Q.identity(),SK);phasenMesh.setMatrixAt(i,M4)}phasenMesh.instanceMatrix.needsUpdate=true}}
  if(balkenMesh&&balkenMesh.visible&&zeitX){const li=balkenMesh.userData.liste,ae=AUS?AUS.e||0:0;for(let i=0;i<li.length;i++){const n=li[i],sa=n.ausS?n.ausS*ae:0,sf=n.ausF?n.ausF*ae:0;const x0=zeitX(n.t0+sa),x1=zeitX(Math.min(n.t1+sf,isFinite(tCur)?Math.max(tCur,n.t0+sa):n.t1+sf));
    const w=Math.max(0,x1-x0)*(n.s>.05?1:0);V.set(x0,n.pos.y,n.pos.z);SK.set(w,n.r*(PLAN?.7:.5),n.r*(PLAN?.7:.5));M4.compose(V,Q.identity(),SK);balkenMesh.setMatrixAt(i,M4);if(fortMesh){SK.x=w*((n.pg||0)/100);SK.y*=1.12;SK.z*=1.12;M4.compose(V,Q,SK);fortMesh.setMatrixAt(i,M4)}}balkenMesh.instanceMatrix.needsUpdate=true;if(fortMesh)fortMesh.instanceMatrix.needsUpdate=true}
  if(kritMesh){const li=kritMesh.userData.liste;for(let i=0;i<li.length;i++){const n=li[i],r=n.r*n.s*1.45;V.copy(n.pos);SK.set(r,r,r);M4.compose(V,Q.identity(),SK);kritMesh.setMatrixAt(i,M4)}kritMesh.instanceMatrix.needsUpdate=true}
@@ -1504,7 +1502,7 @@ function zeigeProfilE(k,x,y){schliesseProfil();const el=$('prof'),A=k.a,B=k.b,tl
 
 // ---------- Auswahl und Profil ----------
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function waehle(i){sel=i;NM.t=0;NM.neu=true;faerben();neu();suWahl()}   // Version 15: Linksklick nur auswählen (Name am Objekt), kein Detailfeld mehr
+function waehle(i){sel=i;NM.t=0;NM.neu=true;faltNeu();faerben();neu();suWahl()}   // Version 15: Linksklick nur auswählen (Name am Objekt), kein Detailfeld mehr
 
 // ---------- Profilkarte am Objekt (Rechtsklick, wie datenraum3d.html: 15–20 Attribute, Vorschaubild, folgt dem Objekt) ----------
 const prof={i:-1,auf:false};
@@ -2015,7 +2013,7 @@ function markerSetzen(jetzt){const M=marker;if(!M.p.visible)return;const P=M.g.a
 // ---------- SpaceMouse (WebHID) wie datenraum3d.html: gleiche Geräte, Achsen, Tasten und Speicher (localStorage sm_map/sm_inv) ----------
 const SM={dev:null,v:[0,0,0,0,0,0],btn:new Set(),map:{},learn:null,inv:[0,1,0,0,0,0],sens:1,tv:0,mx:-1,my:-1,mt:0};
 try{SM.map=JSON.parse(localStorage.getItem('sm_map')||'{}')||{};SM.inv=JSON.parse(localStorage.getItem('sm_inv')||'null')||SM.inv}catch(_){}
-const smS=t=>{$('smst').textContent=t},SMN=['Fit','Esc','Strg','Umschalt','Alt','Plus (Zoom hinein)','Minus (Zoom heraus)','Panel','Auswahl','Profilkarte'],SMK=['fit','esc','ctrl','shift','alt','zin','zout','panel','auswahl','profil'];
+const smS=t=>{$('smst').textContent=t},SMN=['Fit','Esc','Strg','Umschalt','Alt','Plus (Zoom hinein)','Minus (Zoom heraus)','Panel','Auswahl','Profilkarte','Pfeil links','Pfeil rechts','Pfeil hoch','Pfeil runter','Antwort (A)'],SMK=['fit','esc','ctrl','shift','alt','zin','zout','panel','auswahl','profil','pli','pre','pho','pru','antw'];   // Version 112 (Wunsch des Nutzers): Gerätetasten als Pfeiltasten, z. B. für den Unterricht
 // Gerätezugriff erlaubt? In einem eingebetteten Rahmen nur, wenn er „hid“ freigibt (Permissions Policy); der 3Deep-Adapter gibt nur fullscreen/autoplay frei
 function smErlaubt(){try{const p=document.permissionsPolicy||document.featurePolicy;if(p&&p.allowsFeature)return p.allowsFeature('hid')}catch(_){}return true}
 const SM_GESPERRT='Gerätezugriff hier gesperrt: Die Einbettung (z. B. Dashboard-Widget) erlaubt kein WebHID. SpaceMouse geht, wenn datenraum4d.html direkt im Browser geöffnet wird (Datei per Doppelklick oder Webadresse).';
@@ -2027,7 +2025,8 @@ smUi();$('sms').oninput=()=>SM.sens=+$('sms').value;
 // Objekt für Auswahl/Profilkarte: unter der Maus (wenn sie in den letzten 3 s über dem Bild war), sonst in der Bildmitte bzw. das nächste dort
 function smZiel(mitte){const r=cv.getBoundingClientRect(),mm=!mitte&&!ST.on&&performance.now()-SM.mt<3000&&SM.mx>=0,x=mm?SM.mx:r.left+r.width/2,y=mm?SM.my:r.top+r.height/2;
  let i=treffer({clientX:x,clientY:y});if(i>=0)return i;let best=-1,bd=90*90;const q={};N.forEach(n=>{if(n.s<=.1)return;proj(n,q);if(q.z>1||q.z<-1)return;const d=(q.x-x)**2+(q.y-y)**2;if(d<bd){bd=d;best=n.i}});return best}
-function smAktion(k){if(k==='panel'){$('pn').style.display=$('pn').style.display==='none'?'':'none';return}
+const SM_TASTE={pli:['ArrowLeft','ArrowLeft'],pre:['ArrowRight','ArrowRight'],pho:['ArrowUp','ArrowUp'],pru:['ArrowDown','ArrowDown'],antw:['a','KeyA']};
+function smAktion(k){if(SM_TASTE[k]){taste(...SM_TASTE[k]);return}if(k==='panel'){$('pn').style.display=$('pn').style.display==='none'?'':'none';return}
  if(k==='auswahl'){const i=smZiel();waehle(i);if(i<0)schliesseProfil();return}
  if(k==='profil'){const i=smZiel();if(i>=0&&prof.i!==i){waehle(i);zeigeProfil(i)}else schliesseProfil();return}
  if(k==='fit')heim();else if(k==='esc'){if(prof.i>=0)schliesseProfil();waehle(-1)}}
@@ -3329,7 +3328,7 @@ function uKnopf(){const w=uDaten(),g=w&&w.gespraech,an=!!(g&&Array.isArray(g.sta
 function uStart(i){const g=D&&D.gespraech;if(!g||!Array.isArray(g.stationen)||!g.stationen.length)return;$('ustart').style.display='none';
  U={wurzel:D,key:null,i:-1,g,tm:[],kf:null,namen:NM.an};document.body.classList.add('unterricht');document.body.classList.toggle('aufmacher',!!g.aufmacher);if(!TABLET)tPanel(true);schliesseProfil();$('utxt').style.display='block';$('ust').style.display='flex';$('uhin').textContent=g.hinweis||'';$('uhin').style.display=g.hinweis?'block':'none';uGehe(i||0);uKnopf()}
 function uTimer(){if(U){U.tm.forEach(clearTimeout);U.tm=[];U.kf=null}}
-function uStop(still){if(!U)return;if(typeof tBlase==='function')tBlase('');szeneStop();uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht','aufmacher');if(!TABLET)tPanel(false);uSpalte();
+function uStop(still){if(!U)return;if(typeof tBlase==='function')tBlase('');szeneStop();uTimer();const w=U.wurzel,key=U.key,nm=U.namen;U=null;['utxt','ufr','ust','uhin'].forEach(id=>$(id).style.display='none');document.body.classList.remove('unterricht','aufmacher');if(!TABLET)tPanel(false);FALT_ST=new Set();faltNeu();uSpalte();
  if(!still){if(key)laden(w,{unterricht:true});namenUmschalten(nm);schliesseProfil()}uKnopf()}
 function uZiel(ids,nachbarn){const Z=(Array.isArray(ids)?ids:ids!=null?[ids]:[]).map(id=>byId[id]).filter(n=>n&&!n.revAus);if(nachbarn)[...Z].forEach(n=>n.nb.forEach(m=>{if(!m.revAus&&!Z.includes(m))Z.push(m)}));return Z}
 function uKamera(st){let g=null;if(st.gier!=null&&isFinite(+st.gier)){g=+st.gier;while(g-K.gier>Math.PI)g-=2*Math.PI;while(K.gier-g>Math.PI)g+=2*Math.PI}   // Version 95: Blickrichtung je Station (gleitend)
@@ -3341,6 +3340,7 @@ i=Math.max(0,i);uTimer();U.i=i;const st=S[i]||{};
  const key=st.daten&&U.g.daten&&U.g.daten[st.daten]?st.daten:null;
  szeneStop(); schliesseProfil();waehle(-1);   // Version 76: Auswahl vor dem Datenwechsel lösen (sonst zeigt sel auf ein Objekt, das es im neuen Datenstand nicht gibt)
  if(key!==U.key){U.key=key;laden(key?U.g.daten[key]:U.wurzel,{unterricht:true})}
+ faltStation(st);   // Version 112: Familien der Stationsziele aufklappen
  if(st.wolke!==undefined)wkWahl(st.wolke||'');
  if(st.faerbung!==undefined)fbSetzen(st.faerbung||'');
  const revs=(Array.isArray(st.rev)?st.rev:st.rev!=null?[st.rev]:[]).map(String).filter(r=>RV.ids.includes(r)),dau=Math.max(.5,+st.revDauer||3)*1000;
