@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="116">
+<meta name="4deep-darstellung" content="117">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -214,7 +214,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 116 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 117 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -4963,7 +4963,7 @@ window.__4deep_mb=MB;
 const JC={an:false,bereit:false,ansicht:'fernrohr',bild:'newton',vergr:200,alle:true,ziel:-1,tempo:1,lauf:true,ms:Date.now(),zone:'lokal',namen:true,st:-1,az:0,el:.6,dist:70,ev:null,evVon:0};
 const JC_FARBE=['#ffd27a','#bfe3ff','#c8f0b4','#f0b4d8'],JC_FELD=52,JC_HELL={jup:1.0,io:2.4,europa:2.15,ganymed:6.1,kallisto:5.1};
 function jcHtml(){if($('jc'))return;const d=document.createElement('div');d.id='jc';d.innerHTML=
- '<canvas id="jcc"></canvas><canvas id="jcw"></canvas><div id="jcnam"></div>'+
+ '<canvas id="jcc"></canvas><div id="jcneb"><span></span></div><canvas id="jcw"></canvas><div id="jcnam"></div>'+
  '<div id="jcp"><b>Jupcalc</b> <span class="m">Jupiter und seine Monde</span><span class="x" id="jcx" title="Schließen (Esc)">✕</span>'+
  '<div class="z"><input type="date" id="jcd"><input type="time" id="jct" step="1"><select id="jcz"><option value="lokal">Ortszeit</option><option value="ut">UT</option></select></div>'+
  '<div class="z"><button id="jcm1" title="1 Stunde zurück">−1 h</button><button id="jcm2" title="10 Minuten zurück">−10 m</button><button id="jcpl" title="Abspielen/Anhalten (Leertaste)">⏸</button><button id="jcp2" title="10 Minuten vor">+10 m</button><button id="jcp1" title="1 Stunde vor">+1 h</button><button id="jcj" title="Jetzt">Jetzt</button></div>'+
@@ -4986,7 +4986,7 @@ function jcHtml(){if($('jc'))return;const d=document.createElement('div');d.id='
  '#jcp button,#jcp select,#jcp input{background:#1b2a44;color:#e6eefc;border:1px solid #3b5a8a;border-radius:5px;padding:3px 6px;font:inherit}#jcp button{cursor:pointer}#jcp button.an{background:#2f5aa0}#jcp input[type=range]{width:120px;padding:0}#jcsl{max-width:190px}'+
  '#jcp summary{cursor:pointer;color:#9fc3ff}#jci{margin:8px 0;line-height:1.45}#jcev div{padding:2px 4px;border-radius:4px;cursor:pointer;font-size:12px}#jcev div:hover{background:#1b2a44}#jcev .s{color:#9fe0a0}#jcev h4{margin:8px 0 2px;font-size:12px;color:#9fc3ff}'+
  '#jctext{position:absolute;left:330px;right:20px;bottom:14px;margin:auto;max-width:760px;background:rgba(8,14,26,.86);border:1px solid #2a3a55;border-radius:8px;padding:10px 14px;line-height:1.45;display:none}#jctext b{color:#ffd27a}#jctext button{background:#1b2a44;color:#e6eefc;border:1px solid #3b5a8a;border-radius:5px;padding:2px 7px;margin:2px;cursor:pointer;font:inherit}'+
- '#jctext .gal{font-family:ui-monospace,monospace;letter-spacing:2px;color:#fff}#jcinfo{position:absolute;right:12px;top:10px;text-align:right;opacity:.8;pointer-events:none;font-size:12px;line-height:1.4}';
+ '#jctext .gal{font-family:ui-monospace,monospace;letter-spacing:2px;color:#fff}#jcneb{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,rgba(150,155,165,.95),rgba(105,110,122,.9) 70%,rgba(80,85,96,.9))}#jcneb span{position:absolute;left:calc(50% + 165px);top:44px;transform:translateX(-50%);color:#2a2f3a;font-size:15px;font-weight:600;white-space:nowrap}#jcinfo{position:absolute;right:12px;top:10px;text-align:right;opacity:.8;pointer-events:none;font-size:12px;line-height:1.4}';
  document.head.appendChild(st);
  $('jcx').onclick=jcZu;$('jcpl').onclick=()=>{JC.lauf=!JC.lauf;jcKnoepfe()};$('jcj').onclick=()=>{JC.ms=Date.now();JC.tempo=1;JC.lauf=true;jcKnoepfe()};
  [['jcm1',-3600],['jcm2',-600],['jcp2',600],['jcp1',3600]].forEach(([id,s])=>$(id).onclick=()=>{JC.ms+=s*1000;jcKnoepfe()});
@@ -5173,11 +5173,11 @@ function jcSchleife(jetzt){if(!JC.an){JC.lauft=false;return}requestAnimationFram
  jcSetzen();
  if(JC.ansicht==='wellen'||JC.ansicht==='kepler'||JC.ansicht==='roemer'){if(JC.wDirty||(JC.ansicht==='wellen'&&JC.lauf&&JC.tempo>=600&&(!JC.wT||jetzt-JC.wT>500))){JC.wDirty=false;JC.wT=jetzt;
   if(JC.ansicht==='wellen')jcWellen();else if(JC.ansicht==='kepler')jcKepler();else jcRoemer()}}
- else JC.ren.render(JC.szene,JC.kam);
+ else{jcHimmel();JC.ren.render(JC.szene,JC.kam)}
  jcNamen();if(!JC.iT||jetzt-JC.iT>250){JC.iT=jetzt;jcInfo();jcZeitFeld();jcEreignisse();
   if(JC.ansicht==='raum'&&JC_ST[JC.st]&&JC_ST[JC.st].laplace){const l=JC.L.monde.map(m=>{const g=m.geo,p=JC.L.pol,d=g[0]*p[0]+g[1]*p[1]+g[2]*p[2],q=[g[0]-p[0]*d,g[1]-p[1]*d,g[2]-p[2]*d],x=JC.L.px,y=JC.L.py;return Math.atan2(q[0]*y[0]+q[1]*y[1]+q[2]*y[2],q[0]*x[0]+q[1]*x[1]+q[2]*x[2])});
    let la=(l[0]-3*l[1]+2*l[2])*180/Math.PI;la=((la%360)+360)%360;$('jcinfo').innerHTML='Laplace-Winkel λ<sub>Io</sub> − 3 λ<sub>Europa</sub> + 2 λ<sub>Ganymed</sub> = <b>'+la.toFixed(0)+'°</b>'}
-  else if(JC.ansicht==='fernrohr')$('jcinfo').innerHTML=JC.vergr+'×'+(JC.alle?' (alle Monde)':'')+(JC.ziel>=0?' · Mitte: '+JC.R.MONDE[JC.ziel].n:'')+' · Bildhöhe '+(JC_FELD/JC.vergr*60).toFixed(JC.vergr>500?1:0).replace('.',',')+'′ · '+{auge:'Norden oben, Osten links',newton:'Newton: Süden oben, Osten rechts',zenit:'Zenitspiegel: Norden oben, Osten rechts'}[JC.bild];
+  else if(JC.ansicht==='fernrohr')$('jcinfo').innerHTML=JC.vergr+'×'+(JC.alle?' (alle Monde)':'')+(JC.ziel>=0?' · Mitte: '+JC.R.MONDE[JC.ziel].n:'')+' · Bildhöhe '+(JC_FELD/JC.vergr*60).toFixed(JC.vergr>500?1:0).replace('.',',')+'′ · '+{auge:'Norden oben, Osten links',newton:'Newton: Süden oben, Osten rechts',zenit:'Zenitspiegel: Norden oben, Osten rechts'}[JC.bild]+(JC.hs!=null?'<br>am Ort: Sonne '+JC.hs.toFixed(0).replace('-','−')+'° · Jupiter '+JC.hj.toFixed(0).replace('-','−')+'°':' · Ort eingeben für Himmel und Horizont');
   else if(JC.ansicht==='raum')$('jcinfo').innerHTML='Monde 5-fach vergrößert · ziehen = drehen, Rad = Abstand';else $('jcinfo').innerHTML=''}}
 /* SpaceMouse (Gerät und Einstellungen aus dem 4Deep-Bedienfeld, SM) */
 function jcSmTick(dt,jetzt){if(jetzt-(JC.smt||0)>500){JC.smt=jetzt;const st=$('smst');if(st&&$('jcsmst'))$('jcsmst').textContent=st.textContent}
@@ -5193,6 +5193,15 @@ function jcSmTick(dt,jetzt){if(jetzt-(JC.smt||0)>500){JC.smt=jetzt;const st=$('s
  if(a[1]){JC.alle=false;JC.vergr=Math.max(10,Math.min(5000,JC.vergr*Math.exp(a[1]*1.6*f*dt)));JC.vk=true}
  if(a[0]||a[2]){/* Bild verschieben: Versatz in Bogensekunden, Mitte wird frei */JC.alle=false;const s=JC_FELD*3600/JC.vergr*.9*f*dt;JC.ver=JC.ver||[0,0];JC.ver[0]+=a[0]*s;JC.ver[1]+=a[2]*s;JC.vk=true}
  if(JC.vk&&(!JC.vkT||jetzt-JC.vkT>150)){JC.vkT=jetzt;JC.vk=false;JC.vergr=Math.round(JC.vergr);jcKnoepfe()}}
+/* Himmel am Beobachtungsort: Hintergrund nach Sonnenhöhe (Nacht schwarz, Dämmerung dunkelblau, Tag hellblau, stufenlos), Nebelschleier nach Jupiterhöhe (unter dem Horizont dicht, tief am Horizont leicht: Extinktion) */
+const JC_HIMMEL=[[-90,2,3,8],[-18,2,3,8],[-12,6,12,32],[-6,14,30,72],[0,40,72,128],[4,92,138,198],[15,132,178,228]];
+function jcHimmel(){const n=$('jcneb'),fern=JC.ansicht==='fernrohr'&&JC.ort;let c=[2,3,8],a=0;JC.hs=JC.hj=null;
+ if(fern){const R=JC.R,L=JC.L,hs=R.sonnenHoehe(L.jdUT,JC.ort.b,JC.ort.l),hj=R.hoehe(L,JC.ort.b,JC.ort.l);JC.hs=hs;JC.hj=hj;
+  const H=JC_HIMMEL;for(let k=1;k<H.length;k++)if(hs<=H[k][0]){const t=(hs-H[k-1][0])/(H[k][0]-H[k-1][0]);c=[1,2,3].map(j=>H[k-1][j]+(H[k][j]-H[k-1][j])*t);break}else c=H[k].slice(1);
+  a=hj<-2?.85:hj<0?.85-(hj+2)*.1:.65*Math.exp(-hj/4);
+  const txt=hj<0?'Jupiter unter dem Horizont ('+hj.toFixed(0).replace('-','−')+'°)':hj<8?'Jupiter tief am Horizont ('+hj.toFixed(0)+'°)':'';if(n.firstChild.textContent!==txt)n.firstChild.textContent=txt}
+ n.style.opacity=a<.01?'0':a.toFixed(3);JC.ren.setClearColor(new THREE.Color(c[0]/255,c[1]/255,c[2]/255),1);
+ /* Lichthof um Jupiter am Taghimmel schwächer */JC.schein.material.opacity=.35*Math.max(.15,1-Math.max(0,(c[2]-8)/220))}
 // Stationen
 function jcNaechstes(bit,mond,anfang){const R=JC.R,jd=R.jdAusMs(JC.ms);for(let k=0;k<12;k++){const ev=R.ereignisse(jd+k*1.5,jd+(k+1)*1.5,{schritt:2}).filter(e=>e.bit===bit&&(mond===undefined||e.mond===mond)&&e.anfang===anfang);if(ev.length)return ev[0]}return null}
 const JC_GAL=[[7,'Ost  * *  ○  *  West','zwei östlich, einer westlich'],[8,'Ost  ○  * * *  West','alle drei westlich – Jupiter müsste rückläufig sein?'],[10,'Ost  * *  ○  West','nur zwei, beide östlich; der dritte wohl hinter Jupiter'],
