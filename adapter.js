@@ -1,4 +1,6 @@
-/* 3Deep-Widget, Adapter Version 55.
+/* 3Deep-Widget, Adapter Version 56.
+   Adapter 56 (Wunsch des Nutzers): Issues bekommen im 4Deep-Widget ebenfalls das Feld dx {objectId (meta.ID), objectType (Typ, sonst „Issue“)} und lassen sich sammeln und herausziehen.
+   Personen weiterhin ohne dx (nur Benutzername bekannt, keine Plattform-ID).
    Adapter 55 (Wunsch des Nutzers): Test-Griffe „⠿ 1 Objekt“ / „⠿ alle (n)“ aus Adapter 52 entfernt (stören in der Demo); die Vorlage aus dem letzten Drop wird weiter gemerkt.
    Adapter 54 (Wunsch des Nutzers, Test: Ziehen aus der 4Deep-Darstellung schaltet keinen Dashboard-Reiter um, aus der Leiste schon): 4Deep schickt seine Übergabeliste
    {quelle:'3deep', uebergabe:{items:[{objectId,objectType,displayName,displayType}]}}; der Adapter zeigt den Griff „⠿ Übergabeliste (n)“ in der Leiste und baut die
@@ -1842,9 +1844,10 @@
 
   // ---------- Darstellung (iframe) ----------
   // Adapter 53: Übergabe-Angaben je Objekt (nur 4Deep-Widget). Kennung: meta.ID; Typ: bekannter technischer Typ (CAD, Dokument, Bookmark-Inhalt) oder meta.Typ.
-  var DX_ARTEN = { asm: 1, part: 1, dwg: 1, folder: 1 };
+  var DX_ARTEN = { asm: 1, part: 1, dwg: 1, folder: 1, issue: 1 };   // Adapter 56: Issues
   function dxTyp(n, oid) {
     var m = n.meta || {};
+    if (n.type === 'issue') return m.Typ || 'Issue';   // Adapter 56
     if (n.type === 'folder') return m['Typ (3DEXPERIENCE)'] || (S.ordnerTyp && S.ordnerTyp[oid]) || 'Workspace';
     return S.cadTyp[oid] || S.dxTyp[oid] || (n.type === 'asm' || n.type === 'part' ? 'VPMReference' : '') || m.Typ || '';
   }
@@ -2191,7 +2194,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 55, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 56, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));

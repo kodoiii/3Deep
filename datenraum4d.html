@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="118">
+<meta name="4deep-darstellung" content="119">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -76,7 +76,12 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #ueb h3{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center}#ueb h3 span{cursor:pointer;opacity:.7}#ueb .m{color:rgba(255,255,255,.65)}
 #ueb .ul{overflow:auto;flex:1;min-height:30px;margin:4px 0;border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15)}#ueb .ul div{display:flex;gap:6px;padding:2px 0;cursor:pointer}#ueb .ul div:hover{background:rgba(255,255,255,.08)}#ueb .ul b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ueb .ul i{font-style:normal;opacity:.6;cursor:pointer}
 #ueb button.an{background:#2f6fd6;border-color:#7cc4ff}#ueb .ul div.gk{color:#bfe3ff;font-weight:600;border-bottom:1px solid rgba(255,255,255,.1)}#ueb .ul div.gk b{font-weight:600}
-#uebr{position:fixed;z-index:22;border:1.5px dashed #7cc4ff;background:rgba(61,155,255,.12);pointer-events:none;display:none}body.sammeln #cv{cursor:copy}
+#uebr{position:fixed;z-index:22;border:1.5px dashed #7cc4ff;background:rgba(61,155,255,.12);pointer-events:none;display:none}body.sammeln #cv{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23102040' stroke-width='3.6'%3E%3Cpath d='M3 21h8M7 20 9 10l8-3M17 8l-3 3 1 3M17 8l3 3-1 3'/%3E%3C/g%3E%3Cg stroke='%237cc4ff' stroke-width='1.8'%3E%3Cpath d='M3 21h8M7 20 9 10l8-3M17 8l-3 3 1 3M17 8l3 3-1 3'/%3E%3C/g%3E%3Ccircle cx='9' cy='10' r='1.6' fill='%23fff'/%3E%3C/svg%3E") 23 19,copy}
+/* Version 119 (Wunsch des Nutzers): Roboter-Greifarm statt Korb; im Sammelmodus greift er leise, beim Dazunehmen schnappt er zu */
+.greif{width:15px;height:15px;vertical-align:-3px;margin-right:3px;overflow:visible}.greif .f1,.greif .f2{transform-box:view-box;transform-origin:17px 8px}.greif .arm{transform-box:view-box;transform-origin:9px 10px}
+.greif.an .f1{animation:greifL 1.8s ease-in-out infinite}.greif.an .f2{animation:greifR 1.8s ease-in-out infinite}.greif.an .arm{animation:greifA 1.8s ease-in-out infinite}
+.greif.zu .f1{animation:schnappL .45s ease-out}.greif.zu .f2{animation:schnappR .45s ease-out}
+@keyframes greifL{50%{transform:rotate(14deg)}}@keyframes greifR{50%{transform:rotate(-14deg)}}@keyframes greifA{50%{transform:rotate(-6deg)}}@keyframes schnappL{0%{transform:rotate(-12deg)}40%{transform:rotate(22deg)}}@keyframes schnappR{0%{transform:rotate(12deg)}40%{transform:rotate(-22deg)}}
 .uep{margin-left:6px;padding:0 6px;border:1px solid #7cc4ff;border-radius:6px;color:#bfe3ff;cursor:pointer;font-weight:600;flex:none}.uep:hover{background:rgba(124,196,255,.2)}
 #ueb .zh{display:block;text-align:center;padding:7px;margin:4px 0;border:1.5px dashed #7cc4ff;border-radius:8px;color:#bfe3ff;background:rgba(124,196,255,.12);cursor:grab;user-select:none;font-weight:600}
 #ueb .kn{display:flex;flex-wrap:wrap;gap:4px}#ueb button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;padding:2px 7px;font-size:11.5px;cursor:pointer}#ueb button:hover{background:rgba(255,255,255,.18)}
@@ -214,7 +219,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 118 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 119 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -4375,7 +4380,7 @@ function bmDemoStart(){if(DM.on)return demoStop();if(BMD.bm().length<2){const l=
 // (Format wie die Übergabe aus 3DSearch: Kopf + data.items mit envId/serviceId/contextId aus daten.uebergabe.vorlage). Liste über Layoutwechsel und Nachladen hinweg (nach ID).
 const UEB={ids:[],zu:false,sm:false,tzu:new Set(),hl:-1,rect:null};
 function uebN(){const m=new Map(N.map(n=>[n.id,n]));return UEB.ids.map(id=>m.get(id)).filter(Boolean)}
-function uebDazu(L,woher){let neu=0;L.forEach(n=>{if(n&&n.o.dx&&!UEB.ids.includes(n.id)){UEB.ids.push(n.id);neu++}});UEB.zu=false;UEB.hinweis=neu?'+ '+neu+(woher?' ('+woher+')':''):'schon in der Liste';uebMalen();return neu}
+function uebDazu(L,woher){let neu=0;L.forEach(n=>{if(n&&n.o.dx&&!UEB.ids.includes(n.id)){UEB.ids.push(n.id);neu++}});UEB.zu=false;UEB.hinweis=neu?'+ '+neu+(woher?' ('+woher+')':''):'schon in der Liste';if(neu)UEB.schnapp=Date.now();uebMalen();return neu}
 function uebWeg(n){UEB.ids=UEB.ids.filter(x=>x!==n.id);uebMalen()}
 function uebSichtbar(){return N.filter(n=>n.o.dx&&sichtbar(n)&&n.sZiel>0&&!n.dmAus)}
 function uebStapel(n){if(layout!=='attr')return null;const k=$('at').value;if(!k)return null;const w=attrWert(n,k);return{k,w,L:N.filter(x=>x.o.dx&&attrWert(x,k)===w)}}
@@ -4395,8 +4400,8 @@ let UEB_GEMELDET='';function uebMelden(L){if(window.parent===window)return;const
  const t=JSON.stringify(items);if(t===UEB_GEMELDET)return;UEB_GEMELDET=t;try{parent.postMessage({quelle:'3deep',uebergabe:{items}},'*')}catch(_){}}
 function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();if(!L.length&&!N.some(n=>n.o.dx)){el.style.display='none';UEB.sm=false;document.body.classList.remove('sammeln');return}el.style.display='flex';
  const typen={};L.forEach(n=>{const t=uebTyp(n);typen[t]=(typen[t]||0)+1});const sv=uebSichtbar().filter(n=>!UEB.ids.includes(n.id)).length,ohne=N.filter(n=>!n.o.dx).length;
- const smK='<button id="uebsm" class="'+(UEB.sm?'an':'')+'" title="Sammelmodus (Taste S): Klick auf ein Objekt = in die Liste / heraus, Umschalt+Ziehen = Rechteck, alles darin dazu. Taste U = ausgewähltes Objekt dazu.">🧺 Sammeln'+(UEB.sm?' an':'')+'</button>';
- const profAuf=$('prof').style.display==='block';if(UEB.zu||profAuf&&!UEB.auf){el.innerHTML='<h3>Übergabeliste ('+L.length+')'+(UEB.hinweis?' <span class="m" style="cursor:default">'+esc(UEB.hinweis)+'</span>':'')+(UEB.sm?' <span id="uebsm2" title="Sammelmodus aus (S)" style="color:#7cc4ff;opacity:1">🧺</span>':'')+' <span id="uebauf" title="aufklappen">▴</span></h3>';$('uebauf').onclick=()=>{UEB.zu=false;if($('prof').style.display==='block')UEB.auf=true;uebMalen()};const s2=$('uebsm2');if(s2)s2.onclick=()=>uebSammeln(false);return}
+ const smK='<button id="uebsm" class="'+(UEB.sm?'an':'')+'" title="Sammelmodus (Taste S): Klick auf ein Objekt = in die Liste / heraus, Umschalt+Ziehen = Rechteck, alles darin dazu. Taste U = ausgewähltes Objekt dazu.">'+greifArm(greifK())+'Sammeln'+(UEB.sm?' an':'')+'</button>';
+ const profAuf=$('prof').style.display==='block';if(UEB.zu||profAuf&&!UEB.auf){el.innerHTML='<h3>Übergabeliste ('+L.length+')'+(UEB.hinweis?' <span class="m" style="cursor:default">'+esc(UEB.hinweis)+'</span>':'')+(UEB.sm?' <span id="uebsm2" title="Sammelmodus aus (S)" style="color:#7cc4ff;opacity:1">'+greifArm(greifK())+'</span>':'')+' <span id="uebauf" title="aufklappen">▴</span></h3>';$('uebauf').onclick=()=>{UEB.zu=false;if($('prof').style.display==='block')UEB.auf=true;uebMalen()};const s2=$('uebsm2');if(s2)s2.onclick=()=>uebSammeln(false);return}
  const gr=new Map();L.forEach(n=>{const t=uebTyp(n);if(!gr.has(t))gr.set(t,[]);gr.get(t).push(n)});let ul='',z=0;
  gr.forEach((A,t)=>{const zu=UEB.tzu.has(t);if(gr.size>1||zu)ul+='<div class="gk" data-t="'+esc(t)+'" title="Klick = ein-/ausklappen"><b>'+(zu?'▸ ':'▾ ')+esc(t)+' ('+A.length+')</b><i data-wt="'+esc(t)+'" title="alle '+esc(t)+' aus der Liste">✕</i></div>';
   if(!zu)A.forEach(n=>{if(z++<300)ul+='<div data-i="'+n.i+'"><b>'+esc(n.name)+'</b><span class="m">'+esc(n.rev?'Rev. '+n.rev:gr.size>1?'':t)+'</span><i data-w="'+n.i+'" title="aus der Liste">✕</i></div>'})});
@@ -4429,6 +4434,8 @@ function uebRevFam(n){return n.kette&&n.kette.L.length>1?n.kette.L.filter(m=>m.o
 function uebVergleich(n){const F=uebRevFam(n),i=F.indexOf(n);if(i<0||F.length<2)return null;return i>0?[F[i-1],n]:[n,F[1]]}
 function uebRevHinweise(L){const m=new Map();L.forEach(n=>{const k=n.kette&&n.kette.L.length>1?n.kette.L:null;if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(n)});
  return[...m.values()].filter(a=>a.length>=2).map(a=>{const k=a[0].kette.L,nm=k[k.length-1].name||k[k.length-1].id;return a.length+' Revisionen von „'+nm+'“ ('+a.map(n=>n.rev||'#'+(n.kette.i+1)).join(', ')+')'+(a.length===2?' – bereit für Compare':'')})}
+function greifArm(k){return'<svg class="greif'+(k?' '+k:'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="20" width="9" height="2.5" rx="1" fill="currentColor" stroke="none"/><path d="M7 20 9 10"/><g class="arm"><path d="M9 10l8-3"/><path class="f1" d="M17 8l-3 3 1 3"/><path class="f2" d="M17 8l3 3-1 3"/><circle cx="17" cy="7.4" r="0.9" fill="currentColor"/></g><circle cx="9" cy="10" r="1.9" fill="currentColor" stroke="none"/></svg>'}
+function greifK(){return(UEB.sm?'an':'')+(Date.now()-(UEB.schnapp||0)<300?' zu':'')}
 function uebSammeln(an){UEB.sm=!!an&&N.some(n=>n.o.dx);document.body.classList.toggle('sammeln',UEB.sm);UEB.hinweis=UEB.sm?'Sammelmodus an':'';uebMalen()}
 function uebUmschalten(n){if(!n||!n.o.dx)return;if(UEB.ids.includes(n.id)){uebWeg(n);UEB.hinweis='− 1';uebMalen()}else uebDazu([n],'')}
 function uebHl(i){UEB.hl=i;if(hov!==i){hov=i;faerben()}uebRingBauen();neu()}
