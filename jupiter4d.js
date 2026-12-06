@@ -104,15 +104,39 @@ function zustand(L,i,modus){const g=geom(L,i,modus==='horizons');let z=0;
 /* Schattenpunkt auf Jupiter (km, relativ Jupiter) oder null */
 function schattenPunkt(L,i){const m=L.monde[i],h=strahlTrifft(m.geo,mul(L.sonne,-1),L.pol);if(!h)return null;const q=h.q,k=dot(q,L.pol);return add(q,mul(L.pol,k*(BJ/AJ-1)))}
 
+/* Gegenseitige Ereignisse (V113): Bedeckung eines Mondes durch einen anderen (von der Erde aus) und Verfinsterung (Schatten eines Mondes auf einem anderen).
+   Berührung der Scheiben bzw. der Scheibe mit dem Schattenzylinder (Radius des werfenden Mondes). */
+const PAARE=[[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+function paarGeom(L,i,j){const a=L.monde[i],b=L.monde[j],u=norm(add(a.rel,L.gJ)),d=sub(b.rel,a.rel),t=dot(d,u),dh=len(sub(d,mul(u,t)));   // Sichtlinie Erde→Mond i
+ const s=norm(sub(mul(L.sonne,len(L.jup)),a.geo)),g=sub(b.geo,a.geo),ts=-dot(g,s),ds=len(add(g,mul(s,ts)));   // Richtung Mond i→Sonne
+ return {dh,vorn:t>0?i:j,hinten:t>0?j:i,ds,wirft:ts>0?i:j,ziel:ts>0?j:i}}
+function paarZustand(L,p){const [i,j]=PAARE[p],g=paarGeom(L,i,j),rs=MONDE[i].r+MONDE[j].r;let z=0;if(g.dh<rs)z|=32;if(g.ds<rs)z|=g.wirft===i?64:128;return z}
+function ueberdeckt(r1,r2,d){/* Anteil der Fläche von Kreis 2, der von Kreis 1 überdeckt wird */
+ if(d>=r1+r2)return 0;if(d<=Math.abs(r1-r2))return r1>=r2?1:r1*r1/(r2*r2);
+ const a=r1*r1*Math.acos((d*d+r1*r1-r2*r2)/(2*d*r1))+r2*r2*Math.acos((d*d+r2*r2-r1*r1)/(2*d*r2))-.5*Math.sqrt((-d+r1+r2)*(d+r1-r2)*(d-r1+r2)*(d+r1+r2));return a/(Math.PI*r2*r2)}
 const ART=[[1,'Durchgang','beginnt','endet','vor Jupiter'],[2,'Bedeckung','beginnt','endet','hinter Jupiter'],[4,'Verfinsterung','beginnt','endet','im Jupiterschatten'],[8,'Schattendurchgang','beginnt','endet','Schatten auf Jupiter'],[16,'Kernschatten ganz','beginnt','endet','ganz im Kernschatten']];
-/* Ereignisse zwischen jd0 und jd1 (UT). Schritt 2 min, dann Halbierung auf 1 s. */
-function ereignisse(jd0,jd1,opt){opt=opt||{};const st=(opt.schritt||2)/1440,aus=[];const mo=opt.modus||'mitte';let L0=lage(jd0),z0=MONDE.map((_,i)=>zustand(L0,i,mo));
- for(let jd=jd0+st;jd<=jd1+1e-9;jd+=st){const L=lage(jd),z=MONDE.map((_,i)=>zustand(L,i,mo));
+/* Ereignisse zwischen jd0 und jd1 (UT). Schritt 2 min, dann Halbierung auf 1 s. Gegenseitige Ereignisse mit Mitte und größter Phase. */
+function ereignisse(jd0,jd1,opt){opt=opt||{};const st=(opt.schritt||2)/1440,aus=[];const mo=opt.modus||'mitte',paare=opt.paare!==false;
+ const Z=L=>MONDE.map((_,i)=>zustand(L,i,mo)),P=L=>paare?PAARE.map((_,p)=>paarZustand(L,p)):[];let L0=lage(jd0),z0=Z(L0),p0=P(L0);
+ for(let jd=jd0+st;jd<=jd1+1e-9;jd+=st){const L=lage(jd),z=Z(L),pz=P(L);
   for(let i=0;i<4;i++){const d=z[i]^z0[i];if(!d)continue;
    for(const a of ART){if(!(d&a[0]))continue;let lo=jd-st,hi=jd;const an=!!(z[i]&a[0]);
     for(let k=0;k<12;k++){const mi=(lo+hi)/2,zm=zustand(lage(mi),i,mo);if(!!(zm&a[0])===an)hi=mi;else lo=mi}
     aus.push({jd:(lo+hi)/2,mond:i,name:MONDE[i].n,art:a[1],anfang:an,text:MONDE[i].n+': '+a[1]+' '+(an?a[2]:a[3]),bit:a[0]})}}
-  z0=z}
+  for(let p=0;p<pz.length;p++){const d=pz[p]^p0[p];if(!d)continue;
+   for(const b of [32,64,128]){if(!(d&b))continue;let lo=jd-st,hi=jd;const an=!!(pz[p]&b);
+    for(let k=0;k<12;k++){const mi=(lo+hi)/2,zm=paarZustand(lage(mi),p);if(!!(zm&b)===an)hi=mi;else lo=mi}
+    const t=(lo+hi)/2,g=paarGeom(lage(t),PAARE[p][0],PAARE[p][1]),A=b===32?g.vorn:g.wirft,B=b===32?g.hinten:g.ziel;
+    aus.push({jd:t,mond:B,paar:[A,B],name:MONDE[B].n,art:b===32?'gegenseitige Bedeckung':'gegenseitige Verfinsterung',anfang:an,bit:b,
+     text:MONDE[A].n+(b===32?' bedeckt ':' verfinstert ')+MONDE[B].n+(an?' – beginnt':' – endet')})}}
+  z0=z;p0=pz}
+ // Mitte und größte Phase der gegenseitigen Ereignisse
+ for(const e of aus.filter(e=>e.paar&&e.anfang)){const f=aus.find(x=>x.paar&&!x.anfang&&x.bit===e.bit&&x.jd>e.jd&&x.paar[0]===e.paar[0]&&x.paar[1]===e.paar[1]);if(!f)continue;
+  const [A,B]=e.paar,ab=jd=>{const g=paarGeom(lage(jd),Math.min(A,B),Math.max(A,B));return e.bit===32?g.dh:g.ds};let lo=e.jd,hi=f.jd;
+  for(let k=0;k<30;k++){const m1=lo+(hi-lo)*.382,m2=lo+(hi-lo)*.618;if(ab(m1)<ab(m2))hi=m2;else lo=m1}
+  const t=(lo+hi)/2,ph=ueberdeckt(MONDE[A].r,MONDE[B].r,ab(t));
+  aus.push({jd:t,mond:B,paar:[A,B],name:MONDE[B].n,art:e.art,anfang:true,mitte:true,bit:e.bit,phase:ph,
+   text:MONDE[A].n+(e.bit===32?' bedeckt ':' verfinstert ')+MONDE[B].n+' – Mitte, '+Math.round(ph*100)+' % '+(e.bit===32?'bedeckt':'im Schatten')})}
  aus.sort((a,b)=>a.jd-b.jd);return aus}
 
 /* Höhe von Jupiter über dem Horizont (Grad) für Ort (Breite, Länge Ost in Grad) */
@@ -122,5 +146,5 @@ function sonnenHoehe(jdUT,br,la){const tt=jdUT+deltaT(jdUT)/86400,s=mul(erde(tt)
  const T=(jdUT-2451545)/36525,th=(280.46061837+360.98564736629*(jdUT-2451545)+.000387933*T*T)%360,H=(th+la)*GRAD-ra,f=br*GRAD;
  return Math.asin(Math.sin(f)*Math.sin(de)+Math.cos(f)*Math.cos(de)*Math.cos(H))/GRAD}
 
-J4.rechne={geom,lage,ereignisse,zustand,schattenPunkt,hoehe,sonnenHoehe,deltaT,jdKal,jdAusMs,msAusJd,reihe,MONDE,AJ,BJ,RS,C_KMD,erde,jup,mond,jupPol,praez};
+J4.rechne={geom,paarGeom,PAARE,ueberdeckt,lage,ereignisse,zustand,schattenPunkt,hoehe,sonnenHoehe,deltaT,jdKal,jdAusMs,msAusJd,reihe,MONDE,AJ,BJ,RS,C_KMD,erde,jup,mond,jupPol,praez};
 })(typeof window!=='undefined'?window:globalThis);
