@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="112">
+<meta name="4deep-darstellung" content="113">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -148,7 +148,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  <select id="ds" class="nurdemo"><option value="">Datenraum wählen …</option><option value="eauto">Demo: Elektroauto (fiktiv)</option><option value="demo">Produktentwicklung (fiktiv, 18 Monate)</option><option value="kauf">Kaufmännisch (fiktiv)</option><option value="projekt">Projekt (fiktiv)</option><option value="konstr">Revisionsvergleich: Werkzeug (fiktiv)</option><option value="sat">Satellit (fiktiv, Klassifizierung)</option><option value="pv">Photovoltaik (fiktiv, Klassifizierung)</option>
   <option value="stress:2000">Leistungstest 2 000 Objekte</option>
   <option value="stress:10000">Leistungstest 10 000 Objekte</option><option value="stress:30000">Leistungstest 30 000 Objekte</option>
-  <optgroup label="Unterricht (eingebettet)"><option value="apollo13">Apollo 13 (1970)</option><option value="apollo13kurz">Apollo 13 – Aufmacher (kurz)</option></optgroup></select>
+  <optgroup label="Unterricht (eingebettet)"><option value="apollo13">Apollo 13 (1970)</option><option value="apollo13kurz">Apollo 13 – Aufmacher (kurz)</option><option value="jupcalc">Jupitermonde (Jupcalc)</option></optgroup></select>
  <div class="nurdemo" style="display:flex;gap:4px"><button id="dmb" title="Vorführung mit dem Elektroauto (ca. 5 min): Eingriff mit Maus, Taste oder SpaceMouse pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo abspielen</button><button id="dmp" style="display:none;width:auto;white-space:nowrap">⏸ Pause (P)</button></div>
  <button id="dmpj" class="nurdemo" title="Vorführung Projektmanagement (ca. 6 min): Zeitachse, Heute, kritischer Pfad, Handlungsliste mit Belastbarkeit, Fälle per Klick, Engpass und Ausfall, Gate-Reife. Eingriff pausiert, P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Projekt</button>
  <button id="dmsat" class="nurdemo" title="Vorführung Satellit (ca. 4 min): Klassifizierung als Terrassen, Qualitätsstufe und Strahlung über den Geräten, Abweichungsantrag, Kennwerte mit Lastminderung und Dubletten, Abkündigungen über die Zeit. P = Pause/Weiter, ← → = Kapitel zurück/vor, Esc = beenden">▶ Demo Satellit</button>
@@ -214,7 +214,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 112 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 113 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -3019,7 +3019,8 @@ const DEMO_PV={titel:'Demo: Photovoltaik (fiktiv)',tempo:1.25,stationen:[
   {art:'zeitAlle'}]},
  {id:'schluss',titel:'Schluss',schritte:[
   {art:'layout',layout:'baum',ms:1},{art:'heim',dauer:4,dreh:.8,ms:6000,text:'<b>Photovoltaik im Datenraum</b>: Klasse, Anlage, Kennwerte, Nachweise und Zeit<br><span class="m">Dieselbe Darstellung wie für den Satelliten – nur andere Daten</span>'}]}]};
-function waehleRaum(v){if(typeof MB!=='undefined'&&MB.an)mbZu();USEITE.von=null;if(DM.on){DM.vorher=false;demoStop()}eigeneWahl();lauf=null;
+function waehleRaum(v){if(v==='jupcalc'||v==='thema:jupcalc'){$('ds').value='';jcOeffnen(0);return}   /* Version 113: Jupcalc als eigene Bühne */
+ if(typeof JC!=='undefined'&&JC.an)jcZu();if(typeof MB!=='undefined'&&MB.an)mbZu();USEITE.von=null;if(DM.on){DM.vorher=false;demoStop()}eigeneWahl();lauf=null;
  if(v==='demo')laden(demoDaten());
  else if(v==='eauto')laden(elektroautoDaten());   // Version 55: Elektroauto wie in 3Deep, mit Zeitverlauf
  else if(v==='kauf')laden(kaufDaten());   // Version 56: kaufmännischer Datenraum wie in 3Deep
@@ -3307,7 +3308,7 @@ function sternPunkte(an){if(SP.p)SP.p.visible=an;if(!an)return;if(window.STERNE4
 const UFAECHER=[['Physik',[['kernfusion','Kernfusion in der Sonne','pp-Kette: Quarks, Positronen, Neutrinos']]],
  ['Chemie',[['benzol','Benzol','C₆H₆, aromatisch, Elektronendichte'],['wasser','Wasser','H₂O, Ladungsverteilung'],['chiral','(R)-Bromchlorfluormethan','chirales Molekül, Spiegelbild'],['sn2','Reaktion SN2','OH⁻ + CH₃Cl → Methanol + Chlorid'],['carvon','L-Carvon aus D-Limonen','Synthese in 5 Schritten']]],
  ['Biologie',[['prinzip','Photosynthese: Prinzip','Energieberg, Ratsche, Kok-Zyklus'],['lichtreaktion','Photosynthese: Lichtreaktion','Thylakoidmembran, Z-Schema'],['calvin','Photosynthese: Calvin-Zyklus','C₃: Kohlenstoff einbauen'],['c4','Photosynthese: C₄-Pflanzen','CO₂-Pumpe, Kranzanatomie'],['cam','Photosynthese: CAM-Pflanzen','nachts sammeln, tags einbauen'],['evolution','Photosynthese: Evolution','vom Häm zum Mangan-Cluster'],['kugelbahn','Photosynthese als Kugelbahn','Elektronen als Kugeln']]],
- ['Astronomie',[['supernova','Supernova Typ Ia','Doppelstern, Explosion, Nickel → Eisen'],['cno','CNO-Zyklus','Kernfusion in großen Sternen']]],
+ ['Astronomie',[['jupcalc','Jupitermonde (Jupcalc)','Stellungen, Schatten, Galilei 1610 – läuft auch ohne Webserver'],['supernova','Supernova Typ Ia','Doppelstern, Explosion, Nickel → Eisen'],['cno','CNO-Zyklus','Kernfusion in großen Sternen']]],
  ['Geschichte',[['hastings','Schlacht von Hastings (1066)','Gelände, Truppen über 12 Stunden'],['koenige','Könige Frankreichs und Englands','Zeitachse 987 bis heute'],['koenigeschritte','Könige Schritt für Schritt','Zeilen klappen nacheinander auf']]],
  ['Raumfahrt',[]]];
 let USEITE={auto:null,von:null};
@@ -4957,6 +4958,254 @@ function mbStereoRender(){const r=MB.ren,k=MB.kam,S=MB.st||(MB.st=new THREE.Ster
  r.setScissorTest(false);r.setViewport(0,0,w,h)}
 function mbZu(){if(MB.stereo)mb3dTv(false);MB.mess=null;mbWarpEnde();mbSchnittZu(true);MB.an=false;$('mb').style.display='none';dirty=true}
 window.__4deep_mb=MB;
+// ---------------- Jupcalc (Version 113): Stellungen der Jupitermonde – Fernrohrbild, Raum, Wellenlinien, Ereignisse, Stationen ----------------
+/* Rechnung und Texturen in jupiter4d.js (nachgeladen, auch per Doppelklick). Anzeige in eigener Bühne wie die Modellbühne. Zeit intern als ms (UTC). */
+const JC={an:false,bereit:false,ansicht:'fernrohr',bild:'newton',vergr:200,tempo:1,lauf:true,ms:Date.now(),zone:'lokal',namen:true,st:-1,az:0,el:.6,dist:70,ev:null,evVon:0};
+const JC_FARBE=['#ffd27a','#bfe3ff','#c8f0b4','#f0b4d8'],JC_FELD=52,JC_HELL={jup:1.55,io:2.4,europa:2.15,ganymed:6.1,kallisto:5.1};
+function jcHtml(){if($('jc'))return;const d=document.createElement('div');d.id='jc';d.innerHTML=
+ '<canvas id="jcc"></canvas><canvas id="jcw"></canvas><div id="jcfeld"></div><div id="jcnam"></div>'+
+ '<div id="jcp"><b>Jupcalc</b> <span class="m">Jupiter und seine Monde</span><span class="x" id="jcx" title="Schließen (Esc)">✕</span>'+
+ '<div class="z"><input type="date" id="jcd"><input type="time" id="jct" step="1"><select id="jcz"><option value="lokal">Ortszeit</option><option value="ut">UT</option></select></div>'+
+ '<div class="z"><button id="jcm1" title="1 Stunde zurück">−1 h</button><button id="jcm2" title="10 Minuten zurück">−10 m</button><button id="jcpl" title="Abspielen/Anhalten (Leertaste)">⏸</button><button id="jcp2" title="10 Minuten vor">+10 m</button><button id="jcp1" title="1 Stunde vor">+1 h</button><button id="jcj" title="Jetzt">Jetzt</button></div>'+
+ '<div class="z"><label>Tempo <select id="jcte"><option value="1">Echtzeit</option><option value="60">1 min/s</option><option value="600">10 min/s</option><option value="3600">1 h/s</option><option value="21600">6 h/s</option><option value="86400">1 Tag/s</option></select></label></div>'+
+ '<div class="z" id="jcan"><button data-a="fernrohr">Fernrohr</button><button data-a="raum">Raum</button><button data-a="wellen">Wellenlinien</button></div>'+
+ '<div class="z"><label>Bildlage <select id="jcb"><option value="auge">wie mit bloßem Auge (N oben)</option><option value="newton">Newton (umgekehrt, S oben)</option><option value="zenit">Zenitspiegel (seitenverkehrt)</option></select></label></div>'+
+ '<div class="z"><label>Vergrößerung <input type="range" id="jcv" min="20" max="1500" step="5"> <span id="jcvw"></span></label></div>'+
+ '<div class="z"><label><input type="checkbox" id="jcn" checked> Namen</label></div>'+
+ '<details id="jco"><summary>Beobachtungsort</summary><div class="z"><label>Breite <input id="jcob" size="7" placeholder="z. B. 48.1"></label> <label>Länge Ost <input id="jcol" size="7" placeholder="z. B. 11.6"></label></div><div class="m">Nur in diesem Browser gespeichert. Für Höhe von Jupiter und sichtbare Ereignisse.</div></details>'+
+ '<div id="jci" class="m"></div><div id="jcev"></div>'+
+ '<div class="z" id="jcstw"><button id="jcs0">◀</button><select id="jcsl"></select><button id="jcs1">▶</button></div></div>'+
+ '<div id="jctext"></div><div id="jcinfo"></div>';
+ document.body.appendChild(d);const st=document.createElement('style');st.textContent=
+ '#jc{position:fixed;inset:0;z-index:61;background:#000;display:none;font:13px system-ui,sans-serif;color:#d8e2ef}#jcc,#jcw{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}#jcw{display:none;background:#05070d}'+
+ '#jcfeld{position:absolute;inset:0;pointer-events:none}#jcnam{position:absolute;inset:0;pointer-events:none;overflow:hidden}#jcnam span{position:absolute;transform:translate(-50%,0);font-size:12px;white-space:nowrap;text-shadow:0 0 3px #000}'+
+ '#jcp{position:absolute;left:10px;top:10px;width:300px;max-height:calc(100% - 20px);overflow:auto;background:rgba(8,14,26,.82);border:1px solid #2a3a55;border-radius:8px;padding:8px 10px;box-sizing:border-box}'+
+ '#jcp .x{float:right;cursor:pointer;font-size:16px}#jcp .z{margin:6px 0;display:flex;gap:4px;flex-wrap:wrap;align-items:center}#jcp .m,#jc .m{opacity:.75;font-size:12px}'+
+ '#jcp button,#jcp select,#jcp input{background:#1b2a44;color:#e6eefc;border:1px solid #3b5a8a;border-radius:5px;padding:3px 6px;font:inherit}#jcp button{cursor:pointer}#jcp button.an{background:#2f5aa0}#jcp input[type=range]{width:120px;padding:0}#jcsl{max-width:190px}'+
+ '#jcp summary{cursor:pointer;color:#9fc3ff}#jci{margin:8px 0;line-height:1.45}#jcev div{padding:2px 4px;border-radius:4px;cursor:pointer;font-size:12px}#jcev div:hover{background:#1b2a44}#jcev .s{color:#9fe0a0}#jcev h4{margin:8px 0 2px;font-size:12px;color:#9fc3ff}'+
+ '#jctext{position:absolute;left:330px;right:20px;bottom:14px;margin:auto;max-width:760px;background:rgba(8,14,26,.86);border:1px solid #2a3a55;border-radius:8px;padding:10px 14px;line-height:1.45;display:none}#jctext b{color:#ffd27a}#jctext button{background:#1b2a44;color:#e6eefc;border:1px solid #3b5a8a;border-radius:5px;padding:2px 7px;margin:2px;cursor:pointer;font:inherit}'+
+ '#jctext .gal{font-family:ui-monospace,monospace;letter-spacing:2px;color:#fff}#jcinfo{position:absolute;right:12px;top:10px;text-align:right;opacity:.8;pointer-events:none;font-size:12px;line-height:1.4}';
+ document.head.appendChild(st);
+ $('jcx').onclick=jcZu;$('jcpl').onclick=()=>{JC.lauf=!JC.lauf;jcKnoepfe()};$('jcj').onclick=()=>{JC.ms=Date.now();JC.tempo=1;JC.lauf=true;jcKnoepfe()};
+ [['jcm1',-3600],['jcm2',-600],['jcp2',600],['jcp1',3600]].forEach(([id,s])=>$(id).onclick=()=>{JC.ms+=s*1000;jcKnoepfe()});
+ $('jcte').onchange=e=>{JC.tempo=+e.target.value};$('jcb').onchange=e=>{JC.bild=e.target.value;try{localStorage.setItem('jc_bild',JC.bild)}catch(_){}jcKnoepfe()};
+ $('jcv').oninput=e=>{JC.vergr=+e.target.value;jcKnoepfe()};$('jcn').onchange=e=>{JC.namen=e.target.checked};$('jcz').onchange=e=>{JC.zone=e.target.value;jcKnoepfe()};
+ const zeitEin=()=>{const d=$('jcd').value,t=$('jct').value||'00:00:00';if(!d)return;const[y,mo,da]=d.split('-').map(Number),[h,mi,s]=(t+':0').split(':').map(Number);
+  JC.ms=JC.zone==='ut'?Date.UTC(y,mo-1,da,h,mi,s||0):new Date(y,mo-1,da,h,mi,s||0).getTime();if(y<100){const D=new Date(JC.ms);JC.zone==='ut'?D.setUTCFullYear(y):D.setFullYear(y);JC.ms=D.getTime()}JC.lauf=false;jcKnoepfe()};
+ $('jcd').onchange=zeitEin;$('jct').onchange=zeitEin;
+ $('jcan').querySelectorAll('button').forEach(b=>b.onclick=()=>jcAnsicht(b.dataset.a));
+ const ort=()=>{const b=parseFloat(($('jcob').value||'').replace(',','.')),l=parseFloat(($('jcol').value||'').replace(',','.'));JC.ort=isFinite(b)&&isFinite(l)&&Math.abs(b)<=90?{b,l}:null;
+  try{JC.ort?localStorage.setItem('jc_ort',JSON.stringify(JC.ort)):localStorage.removeItem('jc_ort')}catch(_){}JC.ev=null};
+ $('jcob').onchange=ort;$('jcol').onchange=ort;
+ try{const o=JSON.parse(localStorage.getItem('jc_ort')||'null');if(o){JC.ort=o;$('jcob').value=o.b;$('jcol').value=o.l}const b=localStorage.getItem('jc_bild');if(b)JC.bild=b}catch(_){}
+ $('jcsl').innerHTML='<option value="-1">Stationen …</option>'+JC_ST.map((s,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(s.titel)+'</option>').join('');
+ $('jcsl').onchange=e=>jcStation(+e.target.value);$('jcs0').onclick=()=>jcStation(Math.max(0,JC.st-1));$('jcs1').onclick=()=>jcStation(Math.min(JC_ST.length-1,JC.st+1));
+ const c=$('jcc');let drag=null;
+ c.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};c.setPointerCapture(e.pointerId)});
+ c.addEventListener('pointermove',e=>{if(!drag||JC.ansicht!=='raum')return;JC.az-=(e.clientX-drag.x)*.006;JC.el=Math.max(-1.5,Math.min(1.5,JC.el+(e.clientY-drag.y)*.006));drag={x:e.clientX,y:e.clientY}});
+ c.addEventListener('pointerup',()=>{drag=null});
+ c.addEventListener('wheel',e=>{e.preventDefault();if(JC.ansicht==='raum')JC.dist=Math.max(4,Math.min(400,JC.dist*Math.exp(e.deltaY*.001)));else{JC.vergr=Math.max(20,Math.min(1500,Math.round(JC.vergr*Math.exp(-e.deltaY*.001)/5)*5));jcKnoepfe()}},{passive:false});
+ $('jcw').addEventListener('click',e=>{if(JC.wk){const r=$('jcw').getBoundingClientRect(),y=e.clientY-r.top;if(y>JC.wk.y0&&y<JC.wk.y1){JC.ms=JC.wk.t0+(y-JC.wk.y0)/(JC.wk.y1-JC.wk.y0)*(JC.wk.t1-JC.wk.t0);JC.lauf=false;jcAnsicht('fernrohr')}}});
+ addEventListener('keydown',e=>{if(!JC.an)return;const inp=/INPUT|SELECT|TEXTAREA/.test(e.target.tagName);
+  if(e.key==='Escape'){jcZu();e.preventDefault();e.stopImmediatePropagation();return}if(inp)return;
+  if(e.key==='ArrowRight'){jcStation(Math.min(JC_ST.length-1,JC.st+1))}else if(e.key==='ArrowLeft'){jcStation(Math.max(0,JC.st-1))}else if(e.key===' '){JC.lauf=!JC.lauf;jcKnoepfe()}else return;
+  e.preventDefault();e.stopImmediatePropagation()},true);
+ addEventListener('resize',()=>{if(JC.an)jcGroesse()})}
+function jcLaden(fertig){if(window.JUPITER4D&&window.JUPITER4D.rechne){fertig();return}$('jcinfo').textContent='Lade jupiter4d.js …';
+ const e=document.createElement('script');e.src='jupiter4d.js';e.onload=()=>{if(window.JUPITER4D&&window.JUPITER4D.rechne)fertig()};
+ e.onerror=()=>{$('jcinfo').textContent='jupiter4d.js nicht gefunden – bitte neben datenraum4d.html ablegen.'};document.head.appendChild(e)}
+function jcOeffnen(st){if(typeof MB!=='undefined'&&MB.an)mbZu();if(typeof uStop==='function'&&typeof U!=='undefined'&&U)uStop();jcHtml();$('jc').style.display='block';JC.an=true;
+ jcLaden(()=>{jcInit();JC.bereit=true;jcGroesse();jcAnsicht(JC.ansicht);jcKnoepfe();if(st!==undefined)jcStation(st);if(!JC.lauft){JC.lauft=true;JC.t0=performance.now();requestAnimationFrame(jcSchleife)}})}
+function jcZu(){JC.an=false;if($('jc'))$('jc').style.display='none';if(typeof dirty!=='undefined')dirty=true}
+function jcTex(src){const t=new THREE.TextureLoader().load(src);t.anisotropy=8;t.wrapS=THREE.RepeatWrapping;return t}
+const JC_VS='varying vec3 vP,vN;varying vec3 vO;uniform float ab;void main(){vO=position;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*vec3(position.xy,position.z*ab);gl_Position=projectionMatrix*viewMatrix*w;}';
+const JC_TM='vec3 tm(vec3 c){return pow(1.-exp(-c*1.6),vec3(1./2.2));}';
+function jcInit(){if(JC.ren)return;const T=THREE,R=window.JUPITER4D.rechne,tx=window.JUPITER4D.tex;
+ JC.R=R;JC.ren=new T.WebGLRenderer({canvas:$('jcc'),antialias:true});JC.ren.setClearColor(0x020308,1);JC.ren.setPixelRatio(Math.min(devicePixelRatio,PR_MAX));
+ JC.szene=new T.Scene();JC.kam=new T.PerspectiveCamera(1,1,1,1e5);JC.ab=R.AJ/R.BJ;
+ const mvec=[0,1,2,3].map(()=>new T.Vector4());
+ JC.jup=new T.Mesh(new T.SphereGeometry(1,160,100),new T.ShaderMaterial({uniforms:{tex:{value:jcTex(tx.jupiter)},sonne:{value:new T.Vector3()},kam:{value:new T.Vector3()},m:{value:mvec},rs:{value:9e-4},hell:{value:JC_HELL.jup},ab:{value:JC.ab}},
+  vertexShader:JC_VS,fragmentShader:'uniform sampler2D tex;uniform vec3 sonne,kam;uniform vec4 m[4];uniform float rs,hell,ab;varying vec3 vP,vN,vO;'+JC_TM+
+  'void main(){vec3 n=normalize(vN),s=normalize(sonne),v=normalize(kam-vP);float mu0=dot(n,s),mu=max(dot(n,v),.04);'+
+  'float lon=atan(vO.y,vO.x),lat=atan(vO.z*ab,length(vO.xy));vec3 c=pow(texture2D(tex,vec2(fract(lon/6.2831853),.5+lat/3.1415927)).rgb,vec3(2.2));'+
+  'float I=mu0>0.?pow(mu0,.85)*pow(mu,-.15):0.;float l=1.;for(int i=0;i<4;i++){vec3 d=m[i].xyz-vP;float t=dot(d,s);if(t>0.){float th=length(d-s*t)/t,ro=m[i].w/t;l*=smoothstep(ro-rs,ro+rs,th);}}'+
+  'gl_FragColor=vec4(tm(c*I*l*hell),1.);}'}));
+ JC.jup.matrixAutoUpdate=false;JC.szene.add(JC.jup);
+ JC.monde=R.MONDE.map((m,i)=>{const o=new T.Mesh(new T.SphereGeometry(1,48,32),new T.ShaderMaterial({uniforms:{tex:{value:jcTex(tx[m.k])},sonne:{value:new T.Vector3()},kam:{value:new T.Vector3()},pol:{value:new T.Vector3()},rs:{value:9e-4},hell:{value:JC_HELL[m.k]},ab:{value:1},abJ:{value:JC.ab}},
+  vertexShader:JC_VS,fragmentShader:'uniform sampler2D tex;uniform vec3 sonne,kam,pol;uniform float rs,hell,abJ;varying vec3 vP,vN,vO;'+JC_TM+
+  'void main(){vec3 n=normalize(vN),s=normalize(sonne),v=normalize(kam-vP);float mu0=dot(n,s),mu=max(dot(n,v),0.);'+
+  'float lon=atan(vO.y,vO.x),lat=asin(clamp(vO.z,-1.,1.));vec3 c=pow(texture2D(tex,vec2(fract(lon/6.2831853+.5),.5+lat/3.1415927)).rgb,vec3(2.2));'+
+  'float I=mu0>0.?2.*mu0/(mu0+mu+1e-4):0.;vec3 q=vP+pol*dot(vP,pol)*(abJ-1.),sp=normalize(s+pol*dot(s,pol)*(abJ-1.));float t=dot(-q,sp),l=1.;'+
+  'if(t>0.){float th=length(-q-sp*t)/t,ro=1./t;l=smoothstep(ro-rs,ro+rs,th);}gl_FragColor=vec4(tm(c*I*l*hell),1.);}'}));
+  o.matrixAutoUpdate=false;JC.szene.add(o);return o});
+ // Schein um Jupiter (Streulicht im Fernrohr)
+ const g=document.createElement('canvas');g.width=g.height=128;const x=g.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,240,215,.35)');gr.addColorStop(.35,'rgba(255,235,210,.08)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+ JC.punkte=JC.monde.map((o,i)=>{const p=new T.Points(new T.BufferGeometry().setAttribute('position',new T.Float32BufferAttribute([0,0,0],3)),new T.PointsMaterial({size:5,sizeAttenuation:false,map:null,color:0xffffff,transparent:true,blending:T.AdditiveBlending,depthWrite:false,depthTest:true}));p.frustumCulled=false;JC.szene.add(p);return p});
+ JC.schein=new T.Sprite(new T.SpriteMaterial({map:new T.CanvasTexture(g),blending:T.AdditiveBlending,depthWrite:false,depthTest:false,transparent:true}));JC.schein.scale.set(4.2,4.2,1);JC.punkte.forEach(p=>{p.material.map=JC.schein.material.map;p.material.needsUpdate=true});JC.schein.renderOrder=-1;JC.szene.add(JC.schein);
+ // Raumansicht: Bahnen, Pfeile, Schattenzylinder
+ JC.raum=new T.Group();JC.szene.add(JC.raum);
+ JC.bahnen=JC_FARBE.map(f=>{const l=new T.LineLoop(new T.BufferGeometry(),new T.LineBasicMaterial({color:f,transparent:true,opacity:.55}));JC.raum.add(l);return l});
+ const pfeil=f=>{const l=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3(0,0,1)]),new T.LineBasicMaterial({color:f}));l.matrixAutoUpdate=false;JC.raum.add(l);return l};
+ JC.pErde=pfeil(0x7fb2ff);JC.pSonne=pfeil(0xffd060);
+ JC.schatten=new T.Mesh(new T.CylinderGeometry(1,1,1,48,1,true),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.45,side:T.DoubleSide,depthWrite:false}));JC.schatten.matrixAutoUpdate=false;JC.raum.add(JC.schatten);
+ JC.nam=[...R.MONDE.map(m=>m.n),'zur Erde','zur Sonne','N','O'].map((n,i)=>{const s=document.createElement('span');s.textContent=n;s.style.color=i<4?JC_FARBE[i]:i===4?'#7fb2ff':i===5?'#ffd060':'#8fa3c8';$('jcnam').appendChild(s);return s})}
+function jcGroesse(){const w=innerWidth,h=innerHeight;JC.ren.setSize(w,h,false);JC.kam.aspect=w/h;const c=$('jcw');c.width=w*Math.min(devicePixelRatio,2);c.height=h*Math.min(devicePixelRatio,2);JC.wDirty=true}
+function jcKnoepfe(){if(!$('jc'))return;$('jcpl').textContent=JC.lauf?'⏸':'▶';$('jcte').value=String(JC.tempo);$('jcb').value=JC.bild;$('jcv').value=JC.vergr;$('jcz').value=JC.zone;
+ $('jcvw').textContent=JC.vergr+'×';$('jcan').querySelectorAll('button').forEach(b=>b.classList.toggle('an',b.dataset.a===JC.ansicht));JC.wDirty=true;jcZeitFeld(true)}
+function jcZeitFeld(immer){const a=document.activeElement;if(!immer&&(a===$('jcd')||a===$('jct')))return;const D=new Date(JC.ms),ut=JC.zone==='ut',p=n=>String(n).padStart(2,'0');
+ const y=ut?D.getUTCFullYear():D.getFullYear(),mo=ut?D.getUTCMonth():D.getMonth(),d=ut?D.getUTCDate():D.getDate(),h=ut?D.getUTCHours():D.getHours(),mi=ut?D.getUTCMinutes():D.getMinutes(),s=ut?D.getUTCSeconds():D.getSeconds();
+ $('jcd').value=String(y).padStart(4,'0')+'-'+p(mo+1)+'-'+p(d);$('jct').value=p(h)+':'+p(mi)+':'+p(s)}
+function jcAnsicht(a){JC.ansicht=a;$('jcw').style.display=a==='wellen'||a==='kepler'||a==='roemer'?'block':'none';$('jcfeld').style.display=a==='fernrohr'?'block':'none';
+ if(a==='raum'&&JC.L){JC.az=Math.atan2(JC.L.zuErde[1],JC.L.zuErde[0])}JC.wDirty=true;jcKnoepfe()}
+function jcZeitText(ms,mitDatum){const D=new Date(ms),ut=JC.zone==='ut',p=n=>String(n).padStart(2,'0');
+ const t=p(ut?D.getUTCHours():D.getHours())+':'+p(ut?D.getUTCMinutes():D.getMinutes());if(!mitDatum)return t+(ut?' UT':'');
+ return p(ut?D.getUTCDate():D.getDate())+'.'+p((ut?D.getUTCMonth():D.getMonth())+1)+'.'+(ut?D.getUTCFullYear():D.getFullYear())+' '+t+(ut?' UT':'')}
+const JC_V=new THREE.Vector3();
+function jcSetzen(){JC.feldPx=Math.min(innerWidth,innerHeight)*.94;const R=JC.R,L=JC.L=R.lage(R.jdAusMs(JC.ms)),T=THREE,AJ=R.AJ,raum=JC.ansicht==='raum';
+ const v=a=>new T.Vector3(a[0],a[1],a[2]);const S=v(L.sonne),pol=v(L.pol);
+ // Jupiter: Körperachsen (Nullmeridian System III, 90° Ost, Pol), abgeplattet
+ JC.jup.matrix.makeBasis(v(L.px),v(L.py),pol).multiply(new T.Matrix4().makeScale(1,1,1/JC.ab));JC.jup.matrixWorldNeedsUpdate=true;
+ const ju=JC.jup.material.uniforms;ju.sonne.value.copy(S);ju.rs.value=R.RS/Math.hypot(...L.jup);
+ const kp=raum?new T.Vector3().copy(v(L.zuErde)).multiplyScalar(Math.cos(JC.el)).applyAxisAngle(pol,JC.az-Math.atan2(L.zuErde[1],L.zuErde[0])).addScaledVector(pol,Math.sin(JC.el)).normalize().multiplyScalar(JC.dist)
+  :v(L.gJ).multiplyScalar(-1/AJ);
+ ju.kam.value.copy(kp);
+ L.monde.forEach((m,i)=>{const o=JC.monde[i],u=o.material.uniforms,gross=raum?5:1,r=m.r/AJ*gross,p=raum?v(m.geo).multiplyScalar(1/AJ):v(m.rel).multiplyScalar(1/AJ);
+  const x=v(m.geo).multiplyScalar(-1).normalize(),y=new T.Vector3().crossVectors(pol,x).normalize(),z=new T.Vector3().crossVectors(x,y);
+  o.matrix.makeBasis(x,y,z).scale(new T.Vector3(r,r,r)).setPosition(p);o.matrixWorldNeedsUpdate=true;
+  u.sonne.value.copy(S);u.kam.value.copy(kp);u.pol.value.copy(pol);u.rs.value=ju.rs.value;ju.m.value[i].set(m.geo[0]/AJ,m.geo[1]/AJ,m.geo[2]/AJ,m.r/AJ);
+  /* Lichtpunkt: so hell wie der Mond, im Schatten oder hinter Jupiter dunkel; nur solange die Scheibe kleiner als wenige Pixel ist */
+  const g=R.geom(L,i,false),hell=Math.min(1,Math.max(0,.5+g.dHalb/(2*(m.r+500))))*Math.min(1,Math.max(0,.5+(g.vorn?1:g.dHim/m.r))),pk=JC.punkte[i],px=raum?99:2*m.r/L.dist*206265*JC.vergr/JC_FELD/3600*JC.feldPx;
+  pk.position.copy(p);pk.visible=px<6;pk.material.size=7;pk.material.opacity=hell*Math.min(1,(6-px)/4)*.9;pk.material.color.set(JC_FARBE[i]).lerp(new T.Color(1,1,1),.6)});
+ const k=JC.kam;k.position.copy(kp);
+ if(raum){k.up.copy(pol);k.fov=40;k.near=.05;k.far=5000;JC.schein.visible=false}
+ else{const n=v(L.nordDatum);k.up.copy(JC.bild==='newton'?n.negate():n);const d=kp.length(),feld=JC_FELD/JC.vergr,Dpx=Math.min(innerWidth,innerHeight)*.94;
+  k.fov=feld*innerHeight/Dpx;k.near=d-60;k.far=d+60;JC.schein.visible=true;JC.feldPx=Dpx}
+ k.lookAt(0,0,0);k.updateProjectionMatrix();k.updateMatrixWorld();
+ JC.raum.visible=raum;$('jcc').style.transform=!raum&&JC.bild==='zenit'?'scaleX(-1)':'';
+ if(raum)jcRaumTeile(L)}
+function jcRaumTeile(L){const T=THREE,R=JC.R,AJ=R.AJ,v=a=>new T.Vector3(a[0],a[1],a[2]),pol=v(L.pol);
+ if(!JC.bahnZeit||Math.abs(JC.bahnZeit-L.tt)>.5){JC.bahnZeit=L.tt;const P=[1.77,3.56,7.16,16.7];
+  JC.bahnen.forEach((b,i)=>{const pts=[];for(let k=0;k<200;k++){const g=R.mond(i,L.tt+P[i]*k/200);pts.push(new T.Vector3(g[0]/AJ,g[1]/AJ,g[2]/AJ))}b.geometry.setFromPoints(pts)})}
+ const ach=(o,dir,len)=>{const z=v(dir).normalize(),x=new T.Vector3().crossVectors(pol,z).normalize(),y=new T.Vector3().crossVectors(z,x);o.matrix.makeBasis(x,y,z).scale(new T.Vector3(len,len,len));o.matrixWorldNeedsUpdate=true};
+ ach(JC.pErde,L.zuErde,34);ach(JC.pSonne,L.sonne,34);
+ const s=v(L.sonne).negate(),x=new T.Vector3().crossVectors(pol,s).normalize(),y=s.clone(),z=new T.Vector3().crossVectors(x,y);
+ JC.schatten.matrix.makeBasis(x,y,z).multiply(new T.Matrix4().makeTranslation(0,15,0)).multiply(new T.Matrix4().makeScale(1,30,1/JC.ab));JC.schatten.matrixWorldNeedsUpdate=true}
+function jcNamen(){const L=JC.L,R=JC.R,T=THREE,w=innerWidth,h=innerHeight,raum=JC.ansicht==='raum',spiegel=!raum&&JC.bild==='zenit';
+ const proj=(p,s,dy)=>{JC_V.copy(p).project(JC.kam);if(JC_V.z>1||Math.abs(JC_V.x)>1.2||Math.abs(JC_V.y)>1.2){s.style.display='none';return}let x=(JC_V.x+1)/2*w;if(spiegel)x=w-x;s.style.display='';s.style.left=x+'px';s.style.top=((1-JC_V.y)/2*h+dy)+'px'};
+ const zeig=JC.namen&&(JC.ansicht==='fernrohr'||raum);
+ L.monde.forEach((m,i)=>{const s=JC.nam[i];if(!zeig){s.style.display='none';return}const p=new T.Vector3(...(raum?m.geo:m.rel)).multiplyScalar(1/R.AJ);
+  if(!raum&&JC.R.zustand(L,i,'mitte')&2){s.style.display='none';return}proj(p,s,raum?10:12)});
+ [4,5].forEach(i=>{const s=JC.nam[i];if(!raum||!JC.namen){s.style.display='none';return}proj(new T.Vector3(...(i===4?L.zuErde:L.sonne)).multiplyScalar(36),s,-8)});
+ // Himmelsrichtungen am Rand des Gesichtsfelds
+ [6,7].forEach(i=>{const s=JC.nam[i];if(JC.ansicht!=='fernrohr'){s.style.display='none';return}const n=new T.Vector3(...L.nordDatum),o=new T.Vector3().crossVectors(n,new T.Vector3(...L.zuErde).negate()).normalize();
+  const d=(i===6?n:o).clone(),z=new T.Vector3(...L.zuErde);d.addScaledVector(z,-d.dot(z)).normalize();
+  JC_V.copy(d).multiplyScalar(.001).project(JC.kam);const a=JC_V.clone();JC_V.set(0,0,0).project(JC.kam);let dx=(a.x-JC_V.x)*w,dy=-(a.y-JC_V.y)*h;if(spiegel)dx=-dx;const l=Math.hypot(dx,dy)||1,r=JC.feldPx/2-14;
+  s.style.display='';s.style.left=(w/2+dx/l*r)+'px';s.style.top=(h/2+dy/l*r-8)+'px'})}
+function jcFeld(){const w=innerWidth,h=innerHeight,r=JC.feldPx/2,k=w+'/'+h+'/'+r;if(JC.feldK===k)return;JC.feldK=k;$('jcfeld').style.background='radial-gradient(circle at '+w/2+'px '+h/2+'px, rgba(0,0,0,0) '+(r-3)+'px, rgba(0,0,0,.6) '+(r-1)+'px, #000 '+(r+1)+'px)'}
+function jcInfo(){const L=JC.L,R=JC.R,f=(x,n)=>x.toFixed(n).replace('.',',');let t='<b>'+jcZeitText(JC.ms,true)+'</b><br>Abstand Erde–Jupiter '+f(L.dist/149597870.7,3)+' AE · Licht '+f(L.tau*1440,1)+' min<br>'+
+ 'Scheibe '+f(L.durchm,1)+'″ · Zentralmeridian '+f(L.cm,1)+'° (System III) · Phasenwinkel '+f(L.phase,1)+'°';
+ if(JC.ort){const hj=R.hoehe(L,JC.ort.b,JC.ort.l),hs=R.sonnenHoehe(L.jdUT,JC.ort.b,JC.ort.l);t+='<br>Höhe Jupiter '+f(hj,0)+'° · Sonne '+f(hs,0)+'° → '+(hj>5&&hs<-6?'<span style="color:#9fe0a0">beobachtbar</span>':hj<=0?'unter dem Horizont':hs>=-6?'zu hell':'sehr tief')}
+ t+='<br>'+L.monde.map((m,i)=>{const z=R.zustand(L,i,'mitte'),w=[z&1?'vor Jupiter':'',z&2?'hinter Jupiter':'',z&4?'im Schatten':'',z&8?'Schatten auf Jupiter':''].filter(Boolean).join(', ');
+  return '<span style="color:'+JC_FARBE[i]+'">'+m.name+'</span> '+f(Math.abs(m.dx/(L.durchm/2)),1)+' Rj '+(m.dx>0?'Ost':'West')+(w?' – '+w:'')}).join('<br>');
+ $('jci').innerHTML=t}
+function jcEreignisse(){const R=JC.R,jd=R.jdAusMs(JC.ms);if(JC.ev&&jd>=JC.evVon&&jd<JC.evVon+1.5)return;JC.evVon=jd-.25;
+ const ev=R.ereignisse(JC.evVon,JC.evVon+2.25,{schritt:2});JC.ev=ev;let h='<h4>Ereignisse (Mitte des Mondes am Rand)</h4>',tag='';
+ for(const e of ev){if(e.bit===16)continue;const ms=R.msAusJd(e.jd),t=jcZeitText(ms,true),d=t.slice(0,10);if(d!==tag){h+='<h4>'+d+'</h4>';tag=d}
+  let sicht='';if(JC.ort){const L=R.lage(e.jd),hj=R.hoehe(L,JC.ort.b,JC.ort.l),hs=R.sonnenHoehe(e.jd,JC.ort.b,JC.ort.l);sicht=hj>5&&hs<-6&&!(e.bit===4&&R.zustand(L,e.mond,'mitte')&2)?' s':''}
+  h+='<div class="e'+sicht+'" data-ms="'+ms+'" title="Klick: 15 min vorher anhalten"><span style="color:'+JC_FARBE[e.mond]+'">●</span> '+t.slice(11)+' '+esc(e.text)+(sicht?' ✓':'')+'</div>'}
+ if(!ev.length)h+='<div class="m">keine in den nächsten 2 Tagen</div>';if(JC.ort)h+='<div class="m">✓ = am Ort beobachtbar (Jupiter über 5°, Sonne unter −6°)</div>';
+ $('jcev').innerHTML=h;$('jcev').querySelectorAll('div[data-ms]').forEach(d=>d.onclick=()=>{JC.ms=+d.dataset.ms-15*60000;JC.lauf=true;JC.tempo=60;jcAnsicht('fernrohr')})}
+/* Wellenlinien: Abstand der Monde von Jupiter (entlang des Äquators, in Jupiterradien) über der Zeit, wie in Sternkalendern */
+function jcWellen(){const c=$('jcw'),x=c.getContext('2d'),pr=c.width/innerWidth,w=innerWidth,h=innerHeight,R=JC.R;x.setTransform(pr,0,0,pr,0,0);x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+ const li=330,re=w-20,mi=(li+re)/2,y0=50,y1=h-30,tage=30,D=new Date(JC.ms);D.setUTCHours(0,0,0,0);const t0=D.getTime()-2*86400000,t1=t0+tage*86400000,sk=(re-li)/2/27,dir=JC.bild==='auge'?-1:1;
+ JC.wk={t0,t1,y0,y1};x.font='12px system-ui';x.fillStyle='#d8e2ef';x.textAlign='center';
+ x.fillText(dir>0?'West ←   Wellenlinien (Abstand in Jupiterradien, Bildlage wie im Fernrohr)   → Ost':'Ost ←   Wellenlinien (Abstand in Jupiterradien)   → West',mi,22);
+ x.fillStyle='rgba(255,226,180,.16)';x.fillRect(mi-sk,y0,2*sk,y1-y0);x.strokeStyle='rgba(255,255,255,.08)';
+ for(let k=-25;k<=25;k+=5){x.beginPath();x.moveTo(mi+k*sk,y0);x.lineTo(mi+k*sk,y1);x.stroke()}
+ x.textAlign='right';for(let d=0;d<=tage;d++){const y=y0+d/tage*(y1-y0),T=new Date(t0+d*86400000);x.strokeStyle='rgba(255,255,255,.07)';x.beginPath();x.moveTo(li,y);x.lineTo(re,y);x.stroke();
+  if(d<tage){x.fillStyle='#8fa3c8';x.fillText(T.getUTCDate()+'.'+(T.getUTCMonth()+1)+'.',li-4,y+(y1-y0)/tage/2+4)}}
+ const n=Math.round(tage*24*2),pkt=[[],[],[],[]];
+ for(let k=0;k<=n;k++){const ms=t0+(t1-t0)*k/n,L=R.lage(R.jdAusMs(ms)),c=Math.cos(L.pa),s=Math.sin(L.pa),rj=L.durchm/2;
+  L.monde.forEach((m,i)=>{const X=(m.dx*c-m.dy*s)/rj,z=R.zustand(L,i,'mitte');pkt[i].push([mi-dir*X*sk,y0+(y1-y0)*k/n,z])})}
+ pkt.forEach((P,i)=>{x.strokeStyle=JC_FARBE[i];x.lineWidth=1.6;x.beginPath();let an=false;
+  P.forEach(([px,py,z])=>{if(z&2||z&4){an=false;return}an?x.lineTo(px,py):x.moveTo(px,py);an=true});x.stroke()});
+ const yj=y0+(JC.ms-t0)/(t1-t0)*(y1-y0);x.strokeStyle='#ff6b6b';x.lineWidth=1;x.beginPath();x.moveTo(li,yj);x.lineTo(re,yj);x.stroke();
+ x.textAlign='left';x.fillStyle='#d8e2ef';R.MONDE.forEach((m,i)=>{x.fillStyle=JC_FARBE[i];x.fillText('● '+m.n,li+i*90,h-10)});x.fillStyle='#8fa3c8';x.fillText('Lücke = hinter Jupiter oder in seinem Schatten · Klick = Zeitpunkt im Fernrohr zeigen · Zeiten UT',li+370,h-10)}
+/* 3. Keplersches Gesetz */
+function jcKepler(){const c=$('jcw'),x=c.getContext('2d'),pr=c.width/innerWidth,w=innerWidth,h=innerHeight;x.setTransform(pr,0,0,pr,0,0);x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+ const M=[['Io',421700,1.769138],['Europa',671034,3.551181],['Ganymed',1070412,7.154553],['Kallisto',1882709,16.689017]],li=360,re=w-40,ob=60,un=h-200;
+ const lx=a=>li+(Math.log10(a)-5.5)/(6.4-5.5)*(re-li),ly=t=>un-(Math.log10(t)-0.1)/(1.35-0.1)*(un-ob);
+ x.strokeStyle='#3b5a8a';x.beginPath();x.moveTo(lx(3.6e5),ly(3.6e5**1.5/M[0][1]**1.5*M[0][2]));x.lineTo(lx(2.3e6),ly(2.3e6**1.5/M[0][1]**1.5*M[0][2]));x.stroke();
+ x.font='13px system-ui';x.fillStyle='#d8e2ef';x.textAlign='center';x.fillText('Umlaufzeit über Bahnradius (logarithmisch): eine Gerade mit Steigung 3/2 – T² ~ a³',(li+re)/2,30);
+ M.forEach((m,i)=>{x.fillStyle=JC_FARBE[i];x.beginPath();x.arc(lx(m[1]),ly(m[2]),6,0,7);x.fill();x.fillText(m[0],lx(m[1]),ly(m[2])-12)});
+ x.textAlign='left';x.fillStyle='#d8e2ef';let y=un+40;x.fillText('Mond          a (km)        T (Tage)      a³/T² (10¹⁵ km³/d²)',li,y);
+ M.forEach((m,i)=>{y+=20;x.fillStyle=JC_FARBE[i];x.fillText(m[0].padEnd(12,' '),li,y);x.fillStyle='#d8e2ef';x.fillText(m[1].toLocaleString('de-DE'),li+110,y);x.fillText(m[2].toFixed(3).replace('.',','),li+240,y);x.fillText((m[1]**3/m[2]**2/1e15).toFixed(2).replace('.',','),li+360,y)});
+ x.fillStyle='#8fa3c8';x.fillText('Gleicher Wert für alle vier → daraus folgt die Masse Jupiters: M = 4π²·a³/(G·T²) ≈ 1,9·10²⁷ kg (318 Erdmassen)',li,y+30)}
+/* Rømer: Verfinsterungen von Io früher/später je nach Abstand Erde–Jupiter */
+function jcRoemer(){const R=JC.R;if(!JC.roe||Math.abs(JC.roe.von-JC.ms)>200*86400000){const D=new Date(JC.ms);const jd0=R.jdAusMs(Date.UTC(D.getUTCFullYear(),0,1)),P=1.769861,liste=[];
+  const zu=jd=>!!(R.zustand(R.lage(jd),0,'mitte')&4),find=(lo,hi,an)=>{for(let k=0;k<14;k++){const m=(lo+hi)/2;zu(m)===an?hi=m:lo=m}return (lo+hi)/2};
+  let jd=jd0,a=zu(jd);while(true){jd+=2/1440;const b=zu(jd);if(b&&!a)break;a=b}let beg=find(jd-2/1440,jd,true);
+  for(let k=0;k<240;k++){let e=beg+1/1440;while(zu(e))e+=4/1440;const end=find(e-4/1440,e,false),L=R.lage((beg+end)/2);liste.push({mitte:(beg+end)/2,dist:L.dist});
+   let g=beg+P-20/1440;while(!zu(g)&&g<beg+P+40/1440)g+=2/1440;if(!zu(g))break;beg=find(g-2/1440,g,true)}
+  const n=liste.length,sx=liste.reduce((s,e,i)=>s+i,0),sy=liste.reduce((s,e)=>s+e.mitte,0),sxx=liste.reduce((s,e,i)=>s+i*i,0),sxy=liste.reduce((s,e,i)=>s+i*e.mitte,0);
+  const b=(n*sxy-sx*sy)/(n*sxx-sx*sx),a0=(sy-b*sx)/n,dm=liste.reduce((s,e)=>s+e.dist,0)/n;liste.forEach((e,i)=>{e.oc=(e.mitte-(a0+b*i))*1440;e.lz=(e.dist-dm)/R.C_KMD*1440});JC.roe={von:JC.ms,liste,P:b}}
+ const c=$('jcw'),x=c.getContext('2d'),pr=c.width/innerWidth,w=innerWidth,h=innerHeight;x.setTransform(pr,0,0,pr,0,0);x.fillStyle='#05070d';x.fillRect(0,0,w,h);
+ const Lz=JC.roe.liste,li=360,re=w-40,ob=120,un=h-150,mx=Math.max(...Lz.map(e=>Math.abs(e.oc)),...Lz.map(e=>Math.abs(e.lz)))*1.1,X=i=>li+i/(Lz.length-1)*(re-li),Y=v=>(ob+un)/2-v/mx*(un-ob)/2;
+ x.strokeStyle='rgba(255,255,255,.12)';x.beginPath();x.moveTo(li,Y(0));x.lineTo(re,Y(0));x.stroke();
+ x.strokeStyle='#7fb2ff';x.lineWidth=2;x.beginPath();Lz.forEach((e,i)=>i?x.lineTo(X(i),Y(e.lz)):x.moveTo(X(i),Y(e.lz)));x.stroke();
+ x.strokeStyle='#8a8f99';x.lineWidth=1.2;x.setLineDash([4,4]);x.beginPath();Lz.forEach((e,i)=>i?x.lineTo(X(i),Y(e.oc-e.lz)):x.moveTo(X(i),Y(e.oc-e.lz)));x.stroke();x.setLineDash([]);
+ x.fillStyle='#ffd27a';Lz.forEach((e,i)=>{x.beginPath();x.arc(X(i),Y(e.oc),2.6,0,7);x.fill()});
+ x.font='13px system-ui';x.textAlign='center';x.fillStyle='#d8e2ef';x.fillText('Io-Verfinsterungen '+new Date(JC.roe.liste[0]&&R.msAusJd(JC.roe.liste[0].mitte)).getUTCFullYear()+'/'+(new Date(R.msAusJd(Lz[Lz.length-1].mitte)).getUTCFullYear())+': Abweichung vom gleichmäßigen Takt (Minuten)',(li+re)/2,30);
+ x.textAlign='left';x.fillStyle='#ffd27a';x.fillText('● gerechnete Mitte jeder Verfinsterung minus gleichmäßiger Takt ('+(JC.roe.P*24).toFixed(3).replace('.',',')+' h)',li,52);
+ x.fillStyle='#7fb2ff';x.fillText('— Lichtlaufzeit: Abstand Erde–Jupiter minus Mittelwert, geteilt durch c',li,72);x.fillStyle='#8a8f99';x.fillText('- - Rest: Ios Bahn schwankt (Resonanz mit Europa, Periode gut 15 Monate)',li,92);
+ x.fillStyle='#8fa3c8';x.textAlign='right';for(const v of [-mx*.8,0,mx*.8])x.fillText((v>0?'+':'')+v.toFixed(0)+' min',li-6,Y(v)+4)}
+function jcSchleife(jetzt){if(!JC.an){JC.lauft=false;return}requestAnimationFrame(jcSchleife);const dt=Math.min(.25,(jetzt-JC.t0)/1000);JC.t0=jetzt;
+ if(JC.lauf)JC.ms+=dt*1000*JC.tempo;if(JC.ms<-11670000000000)JC.ms=-11670000000000;if(JC.ms>7258000000000)JC.ms=7258000000000;   /* 1600–2199 */
+ jcSetzen();
+ if(JC.ansicht==='wellen'||JC.ansicht==='kepler'||JC.ansicht==='roemer'){if(JC.wDirty||(JC.ansicht==='wellen'&&JC.lauf&&JC.tempo>=600&&(!JC.wT||jetzt-JC.wT>500))){JC.wDirty=false;JC.wT=jetzt;
+  if(JC.ansicht==='wellen')jcWellen();else if(JC.ansicht==='kepler')jcKepler();else jcRoemer()}}
+ else{if(JC.ansicht==='fernrohr')jcFeld();JC.ren.render(JC.szene,JC.kam)}
+ jcNamen();if(!JC.iT||jetzt-JC.iT>250){JC.iT=jetzt;jcInfo();jcZeitFeld();jcEreignisse();
+  if(JC.ansicht==='raum'&&JC.st===8){const l=JC.L.monde.map(m=>{const g=m.geo,p=JC.L.pol,d=g[0]*p[0]+g[1]*p[1]+g[2]*p[2],q=[g[0]-p[0]*d,g[1]-p[1]*d,g[2]-p[2]*d],x=JC.L.px,y=JC.L.py;return Math.atan2(q[0]*y[0]+q[1]*y[1]+q[2]*y[2],q[0]*x[0]+q[1]*x[1]+q[2]*x[2])});
+   let la=(l[0]-3*l[1]+2*l[2])*180/Math.PI;la=((la%360)+360)%360;$('jcinfo').innerHTML='Laplace-Winkel λ<sub>Io</sub> − 3 λ<sub>Europa</sub> + 2 λ<sub>Ganymed</sub> = <b>'+la.toFixed(0)+'°</b>'}
+  else if(JC.ansicht==='fernrohr')$('jcinfo').innerHTML=JC.vergr+'× · Gesichtsfeld '+(JC_FELD/JC.vergr*60).toFixed(0)+'′ · '+{auge:'Norden oben, Osten links',newton:'Newton: Süden oben, Osten rechts',zenit:'Zenitspiegel: Norden oben, Osten rechts'}[JC.bild];
+  else if(JC.ansicht==='raum')$('jcinfo').innerHTML='Monde 5-fach vergrößert · ziehen = drehen, Rad = Abstand';else $('jcinfo').innerHTML=''}}
+// Stationen
+function jcNaechstes(bit,mond,anfang){const R=JC.R,jd=R.jdAusMs(JC.ms);for(let k=0;k<12;k++){const ev=R.ereignisse(jd+k*1.5,jd+(k+1)*1.5,{schritt:2}).filter(e=>e.bit===bit&&(mond===undefined||e.mond===mond)&&e.anfang===anfang);if(ev.length)return ev[0]}return null}
+const JC_GAL=[[7,'Ost  * *  ○  *  West','zwei östlich, einer westlich'],[8,'Ost  ○  * * *  West','alle drei westlich – Jupiter müsste rückläufig sein?'],[10,'Ost  * *  ○  West','nur zwei, beide östlich; der dritte wohl hinter Jupiter'],
+ [11,'Ost  * *  ○  West','zwei östlich, der äußere größer'],[12,'Ost  *  ○  *  West','einer östlich, einer westlich; ein dritter erscheint später'],[13,'Ost  *  ○  * * *  West','zum ersten Mal vier'],[15,'Ost  ○  * * * *  West','alle vier westlich']];
+function jcGalilei(tag){JC.zone='ut';JC.bild='auge';JC.vergr=20;JC.lauf=false;JC.ms=Date.UTC(1610,0,tag,17,0,0);jcAnsicht('fernrohr');const g=JC_GAL.find(x=>x[0]===tag);
+ $('jctext').innerHTML='<b>Galilei, Padua, '+tag+'. Januar 1610</b>, etwa eine Stunde nach Sonnenuntergang (17:00 UT), Fernrohr mit 20-facher Vergrößerung.<br>Seine Skizze im „Sidereus Nuncius“: <span class="gal">'+g[1]+'</span> – '+g[2]+
+ '.<br>Darunter die Rechnung (Bildlage wie mit bloßem Auge, Osten links). Tag: '+JC_GAL.map(x=>'<button data-g="'+x[0]+'">'+x[0]+'.</button>').join('');
+ $('jctext').querySelectorAll('button[data-g]').forEach(b=>b.onclick=()=>jcGalilei(+b.dataset.g))}
+const JC_ST=[
+ {titel:'Heute Nacht im Fernrohr',an(){JC.ms=Date.now();JC.tempo=1;JC.lauf=true;JC.vergr=200;jcAnsicht('fernrohr')},
+  text:'<b>Jupiter und die vier Galileischen Monde – jetzt.</b> Die Monde stehen fast auf einer Linie, weil wir ziemlich genau auf die Ebene ihrer Bahnen schauen. Jupiter dreht sich in 9 h 55 min einmal: die Wolken wandern in Echtzeit (Hubble-Karte von Dezember 2025 – die Wolken ändern sich ständig, die Bänder bleiben). Datum und Uhrzeit oben im Bedienfeld frei wählbar (1600–2199).'},
+ {titel:'Bildlage im Newton-Fernrohr',an(){JC.bild='newton';JC.vergr=300;jcAnsicht('fernrohr')},
+  text:'<b>Im Newton-Fernrohr steht das Bild auf dem Kopf</b> (um 180° gedreht): Süden oben, Osten rechts. Ein Zenitspiegel im Refraktor spiegelt dagegen nur seitlich. N und O am Rand zeigen Himmelsnorden und Osten. Die Monde erscheinen bei 300× als kleine Scheibchen: Ganymed (5 268 km) ist größer als der Merkur, Io und Europa sind etwa so groß wie unser Mond.'},
+ {titel:'Warum vor oder hinter Jupiter?',an(){JC.tempo=3600;JC.lauf=true;JC.el=.5;JC.dist=70;jcAnsicht('raum')},
+  text:'<b>Raumansicht</b>: Bahnen von schräg oben, blauer Pfeil zur Erde, gelber zur Sonne, dahinter Jupiters Schatten. Ein Mond auf der erdzugewandten Seite zieht <b>vor</b> Jupiter vorbei (Durchgang), auf der anderen Seite verschwindet er <b>hinter</b> Jupiter (Bedeckung) oder vorher in seinem <b>Schatten</b> (Verfinsterung). Weil die Sonne aus einer etwas anderen Richtung scheint als wir schauen, liegen Schatten und Mond nicht genau hintereinander.'},
+ {titel:'Wellenlinien wie im Sternkalender',an(){JC.lauf=false;jcAnsicht('wellen')},
+  text:'<b>Das klassische Diagramm</b>: Zeit nach unten, Abstand von Jupiter nach links und rechts. Io pendelt schnell (1,8 Tage), Kallisto langsam (16,7 Tage). Wo eine Linie über Jupiter (helles Band) läuft, steht der Mond davor; Lücken: dahinter oder im Schatten. Klick auf einen Zeitpunkt zeigt ihn im Fernrohr.'},
+ {titel:'Schatten auf Jupiter',an(){const e=jcNaechstes(8,undefined,true);if(e){JC.ms=JC.R.msAusJd(e.jd)+25*60000;JC.lauf=true;JC.tempo=60}JC.vergr=450;jcAnsicht('fernrohr')},
+  text:'<b>Schattendurchgang</b>: Ein Mond wirft seinen Schatten als scharfen schwarzen Punkt auf die Wolken – schon in kleinen Fernrohren gut sichtbar, oft deutlicher als der Mond selbst vor der hellen Scheibe. Gezeigt: der nächste Schattendurchgang, 1 min pro Sekunde. Liste im Bedienfeld links: alle Ereignisse der nächsten zwei Tage, Klick springt hin.'},
+ {titel:'Verfinsterung und Bedeckung',an(){const e=jcNaechstes(4,0,true);if(e){JC.ms=JC.R.msAusJd(e.jd)-4*60000;JC.lauf=true;JC.tempo=10}JC.vergr=300;jcAnsicht('fernrohr')},
+  text:'<b>Io verschwindet im Jupiterschatten</b> – mitten im freien Himmel, neben Jupiter. Sie wird in gut drei Minuten dunkel (Halbschatten). Die Zeit im Bedienfeld gilt für die Mitte des Mondes am Schattenrand. Gezeigt mit 10 s pro Sekunde. Vor der Opposition sieht man das Verschwinden, danach das Wiederauftauchen.'},
+ {titel:'Galilei, Januar 1610',an(){jcGalilei(7)},text:''},
+ {titel:'Umlaufzeiten – 3. Keplersches Gesetz',an(){JC.lauf=false;jcAnsicht('kepler')},
+  text:'<b>Kepler gilt auch für Jupiters Monde</b>: Das Quadrat der Umlaufzeit wächst mit der dritten Potenz des Bahnradius. Galilei kannte die Umlaufzeiten schon 1612 auf Minuten genau. Aus a³/T² folgt die Masse Jupiters – ganz ohne Raumsonde.'},
+ {titel:'Resonanz 1 : 2 : 4',an(){JC.tempo=7200;JC.lauf=true;JC.el=1.45;JC.dist=55;jcAnsicht('raum')},
+  text:'<b>Laplace-Resonanz</b>: Während Ganymed einmal umläuft, läuft Europa genau zweimal und Io viermal. Der Winkel λ<sub>Io</sub> − 3 λ<sub>Europa</sub> + 2 λ<sub>Ganymed</sub> bleibt fast genau bei 180° (oben rechts) – deshalb stehen die drei <b>nie alle auf derselben Seite</b> und nie gleichzeitig hinter Jupiter. Ansicht von oben, 2 Stunden pro Sekunde.'},
+ {titel:'Rømer 1676: Licht braucht Zeit',an(){JC.lauf=false;JC.ms=Date.UTC(1676,0,1);jcAnsicht('roemer')},
+  text:'<b>Ole Rømer</b> bemerkte 1676, dass Ios Verfinsterungen bis zu etwa 8 Minuten zu früh kommen, wenn die Erde Jupiter nahe ist, und zu spät, wenn sie weit weg ist. Die Punkte: gerechnete Verfinsterungen von 1676 minus gleichmäßiger Takt. Die blaue Linie: Unterschied der Lichtlaufzeit. Sie erklärt den größten Teil – das Licht braucht für den Erdbahndurchmesser gut 16 Minuten. Der graue Rest kommt von Ios gestörter Bahn; er machte Cassini damals misstrauisch.'},
+ {titel:'Selbst rechnen',an(){JC.lauf=false;JC.tempo=60;jcAnsicht('fernrohr');const o=$('jco');if(o)o.open=true},
+  text:'<b>Selbst rechnen</b>: Jahr, Datum und Uhrzeit oben eingeben (Ortszeit des Browsers oder UT). Mit Beobachtungsort (Breite, Länge Ost) zeigt das Bedienfeld die Höhe von Jupiter und markiert beobachtbare Ereignisse mit ✓. Genauigkeit: Positionen auf etwa 0,02″, Ereigniszeiten auf wenige Sekunden (Vergleich mit JPL Horizons) – das Verschwinden selbst dauert Minuten.'}];
+function jcStation(i){if(i<0||i>=JC_ST.length)return;JC.st=i;const s=JC_ST[i];$('jcsl').value=String(i);if(i===6){if(JC.zone!=='ut')JC.vorZone=JC.zone}else if(JC.vorZone){JC.zone=JC.vorZone;JC.vorZone=null}
+ s.an();if(s.text)$('jctext').innerHTML=s.text+'<div class="m" style="margin-top:4px">Station '+(i+1)+' von '+JC_ST.length+' · ← → wechseln · Esc beendet</div>';
+ else $('jctext').insertAdjacentHTML('beforeend','<div class="m" style="margin-top:4px">Station '+(i+1)+' von '+JC_ST.length+' · ← → wechseln · Esc beendet</div>');
+ $('jctext').style.display='block';jcKnoepfe()}
+window.__4deep_jc={get an(){return JC.an},get bereit(){return JC.bereit},setzeZeit(ms){JC.ms=ms;JC.lauf=false;jcKnoepfe()},station:jcStation,stationen:()=>JC_ST.length,
+ info:()=>({monde:JC.monde?JC.monde.length:0,ansicht:JC.ansicht,ms:JC.ms,cm:JC.L&&JC.L.cm}),JC};
 </script>
 </body>
 </html>
