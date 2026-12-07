@@ -1,4 +1,5 @@
-/* 3Deep-Widget, Adapter Version 59.
+/* 3Deep-Widget, Adapter Version 60.
+   Adapter 60 (Wunsch des Nutzers, 7.12.2026): Drop-Feld „Objekt hierher ziehen“ immer ganz links in der Leiste, Griff „⠿ Übergabeliste“ rechts daneben.
    Adapter 59 (Wunsch des Nutzers, 7.12.2026): Sammelkugel „klebt“ beim Ziehen an der Maus – Ziehbild = Schnappschuss der Kugel ({quelle:'3deep', kugelBild:dataURL}),
    es folgt der Maus auch aus dem Frame heraus bis zum Reiter; währenddessen meldet der Adapter 'zieht'/'zurueck', damit 4Deep die Kugel blass zeigt.
    Adapter 58 (Wunsch des Nutzers, 7.12.2026): Sammelkugel der 4Deep-Darstellung direkt in eine andere App bzw. einen anderen Reiter ziehen. 4Deep meldet die Lage der Kugel,
@@ -2256,7 +2257,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 59, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 60, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
@@ -2347,7 +2348,7 @@
     root.innerHTML =
       '<div class="td-w" style="position:fixed;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;background:#0b1220;color:#3d3d3d;font:13px/1.35 system-ui,Segoe UI,Arial,sans-serif">' +
       '<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 10px;background:#fff;border-bottom:1px solid #e2e4e3;accent-color:#368ec4">' +
-      '<span class="td-zh" style="display:none;gap:4px"></span><span class="td-ul" style="display:none"></span><div class="td-dz" title="Ein Objekt aus einer 3DEXPERIENCE-Suche hierher ziehen: Physical Product (Struktur abwärts), Bookmark, Projekt, Issue, Person, Highlight Presentation oder Markup" style="border:2px dashed #368ec4;border-radius:4px;padding:3px 10px;color:#368ec4;white-space:nowrap">⤓ Objekt hierher ziehen</div>' +
+      '<div class="td-dz" title="Ein Objekt aus einer 3DEXPERIENCE-Suche hierher ziehen: Physical Product (Struktur abwärts), Bookmark, Projekt, Issue, Person, Highlight Presentation oder Markup" style="border:2px dashed #368ec4;border-radius:4px;padding:3px 10px;color:#368ec4;white-space:nowrap">⤓ Objekt hierher ziehen</div><span class="td-zh" style="display:none;gap:4px"></span><span class="td-ul" style="display:none"></span>' +
       '<input class="td-su" type="text" placeholder="Bookmark oder Projekt (Name, ID)" title="Bookmark oder Projekt nach Name oder ID suchen" style="' + feld + ';width:190px" />' +
       '<button class="td-sb" style="' + knopf + '">Suchen</button>' +
       '<select class="td-tr" style="' + feld + ';max-width:260px;display:none"></select>' +
