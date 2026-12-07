@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="124">
+<meta name="4deep-darstellung" content="125">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -229,7 +229,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 124 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 125 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -3613,6 +3613,7 @@ function eigeneWahl(){if(INTRO.q.length){INTRO.q.forEach(m=>{if(m.laedt===true)A
  if(AUF.hoch==null&&!AUF.laedtNeu)return;AUF.sperre={lauf:AUF.hoch||0,offen:AUF.laedtNeu}}
 addEventListener('message',e=>{const m=e.data;if(!m||m.quelle!=='3deep-adapter')return;if(INTRO.on)INTRO.q.push(m);else adapterNachricht(m)});   // Version 62: während des Intros sammeln
 function adapterNachricht(m){
+ if(typeof m.kugel==='string'){skFern(m.kugel);return}   /* Version 125: Ziehfläche des Widgets über der Sammelkugel */
  if(m.laedt!=null){if(m.laedt){AUF.sperre=null;AUF.laedtNeu=true}ladeKugel(!!m.laedt);return}
  if(!m.daten)return;
  if(AUF.sperre){const s=AUF.sperre,l=m.lauf;if(l!=null&&(l<=s.lauf||s.offen)){if(s.offen&&l>s.lauf){s.lauf=l;s.offen=false}AUF.hoch=Math.max(AUF.hoch||0,l);AUF.laedtNeu=false;return}AUF.sperre=null}
@@ -4420,7 +4421,7 @@ function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();skAbg
   (UEB.sm?'<div class="m" style="color:#bfe3ff">Sammelmodus: Klick auf ein Objekt = dazu / heraus · Umschalt+Ziehen = Rechteck · S = aus</div>':'')+
   rh.map(t=>'<div class="m rvh" style="color:#9fe0b0">⇄ '+esc(t)+'</div>').join('')+
   '<div class="ul">'+ul+(z>300?'<div class="m">… und '+(z-300)+' weitere</div>':'')+'</div>'+
-  (L.length&&window.parent!==window?'<div class="m" style="margin:4px 0;color:#bfe3ff">Zum Herausziehen: Griff „⠿ Übergabeliste ('+L.length+')“ oben in der Widget-Leiste</div>':'')+(L.length&&window.parent===window?'<span class="zh" id="uebzh" draggable="true" title="In eine andere 3DEXPERIENCE-App ziehen (auch in einen anderen Tab: über den Tab-Reiter ziehen, kurz warten). Es wird nichts geändert.">⠿ '+L.length+' Objekt'+(L.length>1?'e':'')+' ziehen</span>':'')+
+  (L.length&&window.parent!==window?'<div class="m" style="margin:4px 0;color:#bfe3ff">Zum Herausziehen: die Sammelkugel in die andere App ziehen (oder Griff „⠿ Übergabeliste ('+L.length+')“ oben in der Widget-Leiste)</div>':'')+(L.length&&window.parent===window?'<span class="zh" id="uebzh" draggable="true" title="In eine andere 3DEXPERIENCE-App ziehen (auch in einen anderen Tab: über den Tab-Reiter ziehen, kurz warten). Es wird nichts geändert.">⠿ '+L.length+' Objekt'+(L.length>1?'e':'')+' ziehen</span>':'')+
   '<div class="kn">'+smK+(sv?'<button id="uebsv" title="Alle gerade sichtbaren, übergebbaren Objekte (nach Filter, Linkchain, Zeitpunkt, Typenauswahl)">＋ alle sichtbaren ('+sv+')</button>':'')+(nurBg?'<button id="uebbg" title="Alle Objekte außer Baugruppen aus der Liste nehmen">nur Baugruppen behalten</button>':'')+(L.length?'<button id="uebid">IDs kopieren</button><button id="uebcsv">CSV</button><button id="uebleer">leeren</button>':'')+'</div>'+
   (ohne&&!L.length?'<div class="m" style="margin-top:4px">Objekte ohne Plattform-Kennung (Demo, CRM) sind nicht übergebbar.</div>':'');
  $('uebzu').onclick=()=>skListe(false);$('uebsm').onclick=()=>uebSammeln(!UEB.sm);
@@ -4572,7 +4573,7 @@ function skListe(an){SKG.liste=!!an;if(an){UEB.zu=false;UEB.auf=$('prof').style.
 function skLeuchten(an){if(!!an===!!SKG.hell)return;SKG.hell=!!an;UEB.leucht=an?Infinity:0;if(UEB.ids.length)uebRingBauen()}
 function skTitel(n){return(n?n+(n===1?' Objekt':' Objekte')+' in der Übergabeliste':'Sammelkugel (Übergabeliste, leer)')+'\n'+(perTouch()?'Tippen = Liste':'Klick = Sammelmodus an/aus (S) · Rechtsklick = Liste · Maus darüber = gesammelte Objekte leuchten im Raum')+(window.parent===window&&n?' · Ziehen = in eine andere 3DEXPERIENCE-App':'')}
 // Abgleich: neue Objekte fliegen hinein, entfernte verblassen; nach neuem Laden (andere Objekte) ohne Flug
-function skAbgleich(L,zeigen){const c=$('skugel'),zl=$('skzahl');SKG.on=zeigen;c.style.display=zl.style.display=zeigen?'block':'none';if(!zeigen){cancelAnimationFrame(SKG.raf);SKG.raf=0;return}
+function skAbgleich(L,zeigen){const c=$('skugel'),zl=$('skzahl');SKG.on=zeigen;c.style.display=zl.style.display=zeigen?'block':'none';if(!zeigen){cancelAnimationFrame(SKG.raf);SKG.raf=0;skMelden();return}
  skAufbau();const jetzt=performance.now(),still=SKG.nRef!==N;SKG.nRef=N;const ids=new Set(L.map(n=>n.id));
  SKG.kopien.forEach((k,id)=>{if(!ids.has(id)&&!k.weg){k.weg=jetzt+Math.min(400,SKG.kopien.size*12)*Math.random();SKG.bau=true}if(ids.has(id)&&k.weg){k.weg=0;k.da=jetzt}});
  const neu=L.filter(n=>!SKG.kopien.has(n.id));let i=0;const sp=Math.min(22,360/Math.max(1,neu.length));
@@ -4581,6 +4582,12 @@ function skAbgleich(L,zeigen){const c=$('skugel'),zl=$('skzahl');SKG.on=zeigen;c
  c.title=skTitel(L.length);zl.textContent=L.length?L.length+'':'';zl.title=c.title;c.draggable=window.parent===window&&L.length>0;
  if(UEB.hinweis&&UEB.hinweis!==SKG.hin&&!SKG.liste){const hb=$('skhin');hb.textContent=UEB.hinweis;hb.style.bottom=(44+(SKG.W||SK_BASIS)*.45)+'px';hb.style.right=(14+(SKG.W||SK_BASIS))+'px';hb.classList.add('an');clearTimeout(skAbgleich.t);skAbgleich.t=setTimeout(()=>hb.classList.remove('an'),2600)}SKG.hin=UEB.hinweis;
  c.classList.toggle('sm',UEB.sm);if(!SKG.raf)SKG.raf=requestAnimationFrame(skTick)}
+// Version 125 (Wunsch des Nutzers, Adapter 58): eingebettet meldet 4Deep Lage und Größe der Kugel; das Widget legt eine unsichtbare Ziehfläche darüber, damit die Kugel
+// direkt in eine andere App bzw. einen anderen Dashboard-Reiter gezogen werden kann (Ziehen aus dem iframe schaltet keinen Reiter um, Adapter 54). Klick, Rechtsklick und
+// Maus darüber kommen als {quelle:'3deep-adapter',kugel:'klick'|'rechts'|'ueber'|'weg'} zurück.
+function skMelden(){if(window.parent===window)return;let k=null;if(SKG.on&&SKG.cam){const m=skPunkt(0,0,0),r=skPunkt(1,0,0);k={x:Math.round(m.x),y:Math.round(m.y),d:Math.round(Math.abs(r.x-m.x)*2.1),titel:$('skugel').title+'\nZiehen = Objekte in eine andere App übergeben (anderer Reiter: über den Reiter ziehen, kurz warten)'}}
+ const s=JSON.stringify(k);if(s===SKG.gemeldet)return;SKG.gemeldet=s;try{window.parent.postMessage({quelle:'3deep',kugel:k},'*')}catch(_){}}
+function skFern(a){if(!SKG.on)return;if(a==='klick'){if(perTouch())skListe(!SKG.liste);else uebSammeln(!UEB.sm)}else if(a==='rechts')skListe(!SKG.liste);else if(a==='ueber')skLeuchten(true);else if(a==='weg')skLeuchten(false)}
 // Flug als Kopie: Startpunkt = Bildschirmlage des Originals (sonst oberhalb der Kugel), Bogen, ~0,56 s
 function skFlug(n,verz){const r=cv.getBoundingClientRect(),m=skPunkt(0,0,0);let x0,y0;cam.updateMatrixWorld();const v=n.pos.clone().project(cam);
  let gr=18;if(sichtbar(n)&&n.s>.05&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1){x0=r.left+(v.x+1)/2*r.width;y0=r.top+(1-v.y)/2*r.height;
@@ -4618,7 +4625,7 @@ function skTick(jetzt){SKG.raf=0;if(!SKG.on)return;if(document.hidden){SKG.raf=r
  const T_=SKG.teile,an=UEB.sm,pu=an?.6+.4*Math.sin(t*4):0,bl=Math.max(0,1-(jetzt-SKG.blink)/300);
  T_.rand.material.color.setRGB(1-.7*pu,1-.35*pu,1);T_.kanten.material.color.setRGB(1-.6*pu,1-.25*pu,1);
  T_.vorn.material.opacity=.13+.12*bl+.06*pu;T_.rand.material.opacity=Math.min(1,.85+.15*bl+.15*pu);T_.kanten.material.opacity=.16+.2*bl+.3*pu;
- SKG.r.render(SKG.sc,SKG.cam);SKG.raf=requestAnimationFrame(skTick)}
+ SKG.r.render(SKG.sc,SKG.cam);skMelden();SKG.raf=requestAnimationFrame(skTick)}
 // „＋“ in Zeilen der Handlungsliste und des Lageberichts: betroffene, übergebbare Objekte dazu
 function uebPlus(m){const L=(m.ids||[]).map(id=>byId[id]).filter(n=>n&&n.o.dx);return L.length?'<span class="uep" data-u="'+esc(L.map(n=>n.id).join('\u0001'))+'" title="'+L.length+' betroffene Objekt'+(L.length>1?'e':'')+' zur Übergabeliste">＋</span>':''}
 document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('.uep');if(!u)return;e.stopPropagation();e.preventDefault();uebDazu(u.dataset.u.split('\u0001').map(id=>byId[id]),'Handlungsliste')},true);

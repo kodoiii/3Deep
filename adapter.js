@@ -1,4 +1,6 @@
-/* 3Deep-Widget, Adapter Version 57.
+/* 3Deep-Widget, Adapter Version 58.
+   Adapter 58 (Wunsch des Nutzers, 7.12.2026): Sammelkugel der 4Deep-Darstellung direkt in eine andere App bzw. einen anderen Reiter ziehen. 4Deep meldet die Lage der Kugel,
+   der Adapter legt eine unsichtbare runde Ziehfläche darüber (Ziehen beginnt im Widget-Dokument wie beim Griff der Leiste); Klick, Rechtsklick, Maus darüber gehen an 4Deep zurück.
    Adapter 57 (Fehlermeldung des Nutzers, 7.12.2026): Häkchen „Revisionen“ tat still nichts, wenn kein einzelnes Physical Product per Drop geladen war.
    Jetzt: Revisionen auch für ein Bookmark/eine Präsentation/einen Mehrfach-Drop mit genau einem Wurzelprodukt; sonst Hinweis in der Statuszeile und in der Diagnose.
    Adapter 56 (Wunsch des Nutzers): Issues bekommen im 4Deep-Widget ebenfalls das Feld dx {objectId (meta.ID), objectType (Typ, sonst „Issue“)} und lassen sich sammeln und herausziehen.
@@ -1880,6 +1882,7 @@
     var m = e.data; if (!m || m.quelle !== '3deep' || !S.frame || e.source !== S.frame.contentWindow) return;
     if (m.download) { download(m.download, m.name); return; }
     if (m.uebergabe) { uebergabeGriff(m.uebergabe); return; }   // Adapter 54
+    if (m.kugel !== undefined) { kugelFlaeche(m.kugel); return; }   // Adapter 58
     if (m.bereit) { S.bereit = true; if (S.wartend) sende(S.wartend); }  // Adapter 31: keine Steuerungsvorgabe mehr, die Darstellung bleibt bei CATIA (Wunsch des Nutzers)
   });
 
@@ -1991,25 +1994,51 @@
       if (mitI3dx) it.i3dx = ''; it.displayType = String(x.displayType || x.objectType || ''); return it; }) };
     return JSON.stringify(kopf);
   }
+  function uebZiehStart(ev, woher) {
+    var txt = uebergabeInhalt(S.uebListe || []);
+    try { ev.dataTransfer.setData('text/plain', txt); ev.dataTransfer.setData('text', txt); ev.dataTransfer.effectAllowed = 'copyMove'; } catch (x) { }
+    S.ziehInfo = ['Start: ' + woher + ' (' + (S.uebListe || []).length + '), ' + txt.length + ' Zeichen, Vorlage ' + (S.dxQuelle ? 'aus dem letzten Drop' : 'aus dem Widget') + ', ' + new Date().toLocaleTimeString()];
+  }
+  function uebZiehEnde(ev) {
+    var w = ''; try { w = ev.dataTransfer.dropEffect; } catch (x) { }
+    S.ziehInfo = (S.ziehInfo || []).concat(['Ende: dropEffect = ' + (w || '?')]);
+    status('Übergabeliste: ' + (w && w !== 'none' ? 'vom Ziel angenommen (' + w + ').' : 'vom Ziel nicht bestätigt. Bitte im Ziel nachsehen.'), !(w && w !== 'none')); diagnose();
+  }
+  // Adapter 58: unsichtbare Ziehfläche über der Sammelkugel; k = {x, y, d, titel} (Mitte und Durchmesser in Pixeln des iframes) oder null
+  function kugelFlaeche(k) {
+    var el = S.kugelEl;
+    if (!k || !S.frame || !(+window.__3deepMehrfach > 1)) { if (el) el.style.display = 'none'; S.kugel = null; return; }
+    S.kugel = k;
+    if (!el) {
+      el = S.kugelEl = document.createElement('div'); el.className = 'td-kz'; el.draggable = true;
+      el.style.cssText = 'position:fixed;z-index:50;border-radius:50%;background:transparent;cursor:pointer;display:none;user-select:none';
+      var an = function (art) { if (S.frame && S.frame.contentWindow) S.frame.contentWindow.postMessage({ quelle: '3deep-adapter', kugel: art }, '*'); };
+      el.addEventListener('click', function (e) { e.preventDefault(); an('klick'); });
+      el.addEventListener('contextmenu', function (e) { e.preventDefault(); an('rechts'); });
+      el.addEventListener('mouseenter', function () { an('ueber'); });
+      el.addEventListener('mouseleave', function () { an('weg'); });
+      el.addEventListener('dragstart', function (ev) { if (!(S.uebListe || []).length) { ev.preventDefault(); return; } an('weg'); uebZiehStart(ev, 'Sammelkugel'); });
+      el.addEventListener('dragend', uebZiehEnde);
+      document.body.appendChild(el);
+      window.addEventListener('resize', function () { kugelFlaeche(S.kugel); });
+      if (window.ResizeObserver) new ResizeObserver(function () { kugelFlaeche(S.kugel); }).observe(S.frame);
+    }
+    var r = S.frame.getBoundingClientRect(), d = Math.max(20, +k.d || 0);
+    el.style.left = Math.round(r.left + (+k.x || 0) - d / 2) + 'px'; el.style.top = Math.round(r.top + (+k.y || 0) - d / 2) + 'px';
+    el.style.width = el.style.height = Math.round(d) + 'px'; el.style.display = 'block';
+    el.title = String(k.titel || 'Sammelkugel');
+  }
   function uebergabeGriff(u) {
     var h = q('.td-ul'); if (!h || !(+window.__3deepMehrfach > 1)) return;
     var liste = (u && Array.isArray(u.items) ? u.items : []).filter(function (x) { return x && x.objectId; });
     S.uebListe = liste; h.innerHTML = '';
-    if (!liste.length) { h.style.display = 'none'; return; }
+    if (!liste.length) { h.style.display = 'none'; if (S.kugel) setTimeout(function () { kugelFlaeche(S.kugel); }, 0); return; }
     var el = document.createElement('span'); el.textContent = '⠿ Übergabeliste (' + liste.length + ')'; el.draggable = true;
     el.title = liste.length + ' Objekte aus der 4Deep-Übergabeliste in eine andere App ziehen (anderer Reiter: über den Reiter ziehen und kurz warten). Es wird nichts geändert.';
     el.style.cssText = 'border:1px solid #368ec4;border-radius:4px;padding:3px 8px;color:#fff;background:#368ec4;cursor:grab;white-space:nowrap;user-select:none;font-weight:600';
-    el.addEventListener('dragstart', function (ev) {
-      var txt = uebergabeInhalt(S.uebListe || []);
-      try { ev.dataTransfer.setData('text/plain', txt); ev.dataTransfer.setData('text', txt); ev.dataTransfer.effectAllowed = 'copyMove'; } catch (x) { }
-      S.ziehInfo = ['Start: Übergabeliste (' + (S.uebListe || []).length + '), ' + txt.length + ' Zeichen, Vorlage ' + (S.dxQuelle ? 'aus dem letzten Drop' : 'aus dem Widget') + ', ' + new Date().toLocaleTimeString()];
-    });
-    el.addEventListener('dragend', function (ev) {
-      var w = ''; try { w = ev.dataTransfer.dropEffect; } catch (x) { }
-      S.ziehInfo = (S.ziehInfo || []).concat(['Ende: dropEffect = ' + (w || '?')]);
-      status('Übergabeliste: ' + (w && w !== 'none' ? 'vom Ziel angenommen (' + w + ').' : 'vom Ziel nicht bestätigt. Bitte im Ziel nachsehen.'), !(w && w !== 'none')); diagnose();
-    });
-    h.appendChild(el); h.style.display = 'inline-flex';
+    el.addEventListener('dragstart', function (ev) { uebZiehStart(ev, 'Übergabeliste'); });
+    el.addEventListener('dragend', uebZiehEnde);
+    h.appendChild(el); h.style.display = 'inline-flex'; if (S.kugel) setTimeout(function () { kugelFlaeche(S.kugel); }, 0);
   }
   function dropEinrichten(z) {
     z.addEventListener('dragenter', function (ev) { ev.preventDefault(); z.style.background = '#e5f1f9'; });
@@ -2219,7 +2248,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 57, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 58, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
