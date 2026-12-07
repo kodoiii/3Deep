@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="119">
+<meta name="4deep-darstellung" content="121">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -77,6 +77,11 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #ueb .ul{overflow:auto;flex:1;min-height:30px;margin:4px 0;border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15)}#ueb .ul div{display:flex;gap:6px;padding:2px 0;cursor:pointer}#ueb .ul div:hover{background:rgba(255,255,255,.08)}#ueb .ul b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ueb .ul i{font-style:normal;opacity:.6;cursor:pointer}
 #ueb button.an{background:#2f6fd6;border-color:#7cc4ff}#ueb .ul div.gk{color:#bfe3ff;font-weight:600;border-bottom:1px solid rgba(255,255,255,.1)}#ueb .ul div.gk b{font-weight:600}
 #uebr{position:fixed;z-index:22;border:1.5px dashed #7cc4ff;background:rgba(61,155,255,.12);pointer-events:none;display:none}body.sammeln #cv{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 24 24' fill='none' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg stroke='%23102040' stroke-width='3.6'%3E%3Cpath d='M3 21h8M7 20 9 10l8-3M17 8l-3 3 1 3M17 8l3 3-1 3'/%3E%3C/g%3E%3Cg stroke='%237cc4ff' stroke-width='1.8'%3E%3Cpath d='M3 21h8M7 20 9 10l8-3M17 8l-3 3 1 3M17 8l3 3-1 3'/%3E%3C/g%3E%3Ccircle cx='9' cy='10' r='1.6' fill='%23fff'/%3E%3C/svg%3E") 23 19,copy}
+/* Version 121: DeepClean */
+#dc{position:fixed;left:282px;top:96px;width:350px;max-height:calc(100% - 190px);display:none;flex-direction:column;z-index:21;background:rgba(18,24,38,.86);border:1px solid rgba(255,255,255,.28);border-radius:12px;color:#fff;font-size:12px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25)}#dc h3{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center}#dc #dcx{cursor:pointer;opacity:.7}#dc .m{color:rgba(255,255,255,.65)}
+#dc .rg{margin:6px 0 2px}#dc .r{display:flex;align-items:center;gap:7px;padding:2px 4px;border-radius:6px;cursor:pointer}#dc .r:hover{background:rgba(255,255,255,.08)}#dc .r.an{background:rgba(61,155,255,.25)}#dc .r.leer{opacity:.6}#dc .r i{width:10px;height:10px;border-radius:50%;flex:none}#dc .r b{font-weight:400;flex:1}#dc .r span{font-weight:600}
+#dc .ul{overflow:auto;flex:1;min-height:30px;margin:4px 0;border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15)}#dc .ul div{display:flex;flex-direction:column;padding:2px 0;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.06)}#dc .ul div:hover{background:rgba(255,255,255,.08)}#dc .ul b{font-weight:600}
+#dc .kn{display:flex;flex-wrap:wrap;gap:4px;align-items:center}#dc button{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:8px;padding:2px 7px;font-size:11.5px;cursor:pointer}#dc button:disabled{opacity:.45;cursor:default}#dc input{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:1px 4px}
 /* Version 119 (Wunsch des Nutzers): Roboter-Greifarm statt Korb; im Sammelmodus greift er leise, beim Dazunehmen schnappt er zu */
 .greif{width:15px;height:15px;vertical-align:-3px;margin-right:3px;overflow:visible}.greif .f1,.greif .f2{transform-box:view-box;transform-origin:17px 8px}.greif .arm{transform-box:view-box;transform-origin:9px 10px}
 .greif.an .f1{animation:greifL 1.8s ease-in-out infinite}.greif.an .f2{animation:greifR 1.8s ease-in-out infinite}.greif.an .arm{animation:greifA 1.8s ease-in-out infinite}
@@ -144,7 +149,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
 </style>
 </head>
 <body>
-<canvas id="cv"></canvas><canvas id="nm"></canvas><canvas id="kugel" width="1" height="1"></canvas>
+<div id="dc"></div><canvas id="cv"></canvas><canvas id="nm"></canvas><canvas id="kugel" width="1" height="1"></canvas>
 <div id="leer"><span class="nurdemo">Datenraum wählen oder&nbsp;</span>JSON-Datei oder CRM-ZIP hierher ziehen …</div>
 <div class="pn" id="pn">
  <h1>3Deep</h1><div class="u">Datenraum in Raum und Zeit</div>
@@ -169,6 +174,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  <button id="chrb" style="display:none" title="Aktionen nach Datum mit Ergebnis, Zusammenfassung je Zeitraum">Chronik (Aktionen nach Zeit) …</button>
  <button id="lgbb" style="display:none" title="Lagebericht für die Geschäftsführung: je Firma Kennzahlen und die drei dringendsten Punkte der Handlungsliste; Klick auf die Firma = nur diese Firma zeigen, Klick auf einen Punkt = zum Beleg fliegen">Lagebericht (je Firma) …</button>
  <button id="fokb" style="display:none" title="Zurück zu allen Firmen (Layout Firmen-Skyline)">◀ Alle Firmen</button>
+ <button id="dcb" style="display:none" title="DeepClean: Datenpflege prüfen – verwaiste Teile, Dokumente ohne Bezug, lange in Arbeit, Freigabe-Widersprüche, alte Revisionen, Issues, Dubletten">🧹 DeepClean</button>
  <button id="masb" style="display:none" title="Handlungsliste: Signale mit Priorität, Rolle und Beleg; Klick springt zu den betroffenen Objekten">Handlungsliste (Maßnahmen) …</button>
  <details id="crmd" class="grp" style="display:none"><summary>CRM: Export und Optionen</summary>
  <div id="fkw"><button id="fkb" title="JSON mit allen berechneten Fakten und Freitexten für den KI-Agenten (docs/agent-kundenanalyse.md)">Fakten exportieren (für KI-Agent) …</button><div class="cb" title="Ohne Haken: Personen nur mit Nummer und Position, ihre Namen werden in allen Texten durch die Nummer ersetzt"><input type="checkbox" id="fkn"><span>mit Personennamen</span></div></div>
@@ -219,7 +225,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 119 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 121 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -544,7 +550,7 @@ const BALKEN=new T.BoxGeometry(1,1,1);BALKEN.translate(.5,0,0);
 
 // ---------- Zustand ----------
 let D=null;           // aktuelle Daten (Format wie datenraum3d.html)
-let N=[],E=[],TY={},byId={};
+let N=[],E=[],TY={},byId={};const DC={an:false,regel:null,hl:null,B:null,tage:90};   // Version 121: DeepClean
 let gruppen=[];       // je Form ein InstancedMesh
 let trompMesh=null,trompE=[],kantenMesh=null,balkenMesh=null,phasenMesh=null,kantenLinien=false,matAlle=true;const LINIEN_AB=15000;   // ab so vielen Beziehungen Linien statt Röhren
 let sel=-1,hov=-1,layout='netz',lauf=null;let relAus={},KUI=null;   /* Version 66: Beziehungsfilter, Linkchain der Oberfläche */
@@ -615,7 +621,7 @@ function laden(daten,opt){
  else N.forEach(n=>{if(n.alt)return;const k=n.nb.find(m=>m.alt);if(k)n.pos.copy(k.pos).add(V.set(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4));else n.pos.set((rnd()-.5)*20,(rnd()-.5)*20,(rnd()-.5)*20)});
  baueMeshes();legende();suFuellen(!!opt.behalten);
  const hatPos=N.some(n=>n.fest);
- axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('dmbm').style.display=N.filter(n=>n.ty==='folder').length>=2?'':'none';uebMalen();$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!(PROJ||lebenPlan(daten));$('lyplan').textContent=PROJ?'Projektplan (Phasen, kritischer Pfad)':'Bänder (Lebensdaten)';$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display='none';   /* Version 87 (Wunsch des CEO): Chronik nicht mehr anbieten, die Kundenreise reicht (Code bleibt) */if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
+ axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('dmbm').style.display=N.filter(n=>n.ty==='folder').length>=2?'':'none';dcLaden();uebMalen();$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!(PROJ||lebenPlan(daten));$('lyplan').textContent=PROJ?'Projektplan (Phasen, kritischer Pfad)':'Bänder (Lebensdaten)';$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display='none';   /* Version 87 (Wunsch des CEO): Chronik nicht mehr anbieten, die Kundenreise reicht (Code bleibt) */if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
  rvVorbereiten(daten);if(N.some(n=>n.o.shapeRev))baueMeshes();   /* Version 85: Form je Schritt gleich zum ersten Schritt */
  let ly=opt.behalten?layout:(daten.layout==='baum'||daten.layout==='kegel'||daten.layout==='klasse'?daten.layout:daten.layout==='achsen'&&AXP.length?'achsen':daten.layout==='plan'&&(PROJ||lebenPlan(daten))?'plan':daten.layout==='plan'||daten.zeitArt?'zeit':hatPos?'fest':'netz');
  if(!opt.behalten&&daten.skyline&&skyFirmen().length)ly='skyline';   // Version 36 (Wunsch des Nutzers): mit Firmen-Kennzahlen immer zuerst die Skyline
@@ -852,7 +858,7 @@ function baueMeshes(){
 const GLANZ_BIS=15000;let glanzAn=true;
 const STUFEN0={kristall:'freigegeben (Kristall)',glanz:'eingefroren (Eis)',roh:'in Arbeit (matt)',alt:'veraltet'};let STUFEN=Object.assign({},STUFEN0);   // Version 19: daten.stufenNamen überschreibt die Namen
 function reifeStufe(o){if(o.stufe&&STUFEN0[o.stufe])return o.stufe;   // Version 19: Stufe direkt (kristall, glanz, roh, alt)
-const z=String(o.state||(o.meta&&(o.meta.Reifegrad||o.meta.Status||o.meta.Maturity))||'').toLowerCase().trim();
+const z=String(o.state||(o.meta&&(o.meta.Reifegrad||o.meta.Status||o.meta.Maturity))||'').toLowerCase().replace(/_/g,' ').trim();   // Version 121: auch IN_WORK, OBSOLETE … (Rohwerte der Plattform)
  if(/^(released|freigegeben|release|approved)/.test(z))return'kristall';if(/^(frozen|eingefroren|freeze)/.test(z))return'glanz';
  if(/^(in work|inwork|work|in arbeit|private|wip|todo|running)/.test(z))return'roh';if(/^(obsolete|veraltet)/.test(z))return'alt';return'normal'}
 // Eiskristall-Textur (Version 14): heller, leicht bläulicher Grund mit weißen sechsarmigen Kristallen; wird mit der Objektfarbe multipliziert
@@ -1280,9 +1286,9 @@ function zeitAnwenden(){
 }
 function faerben(){
  const nah=new Set();if(sel>=0&&N[sel]){nah.add(N[sel]);N[sel].nb.forEach(m=>nah.add(m))}
- gruppen.forEach(g=>{g.liste.forEach((n,k)=>{TMP.copy(n.col);if(n.blass)TMP.lerp(HELL.set(0x3c4458),.5);if(sel>=0&&!nah.has(n))TMP.multiplyScalar(.28);if(N[sel]===n)TMP.lerp(HELL.set(0xff9f1c),.35);if(hov===n.i)TMP.lerp(HELL.set(0xffffff),.25);g.mesh.setColorAt(k,TMP)});g.mesh.instanceColor.needsUpdate=true});
+ gruppen.forEach(g=>{g.liste.forEach((n,k)=>{TMP.copy(n.col);if(n.blass)TMP.lerp(HELL.set(0x3c4458),.5);if(sel>=0&&!nah.has(n))TMP.multiplyScalar(.28);if(DC.hl){if(DC.hl.has(n))TMP.lerp(HELL.set(0xffc83d),.55);else TMP.multiplyScalar(.2)}if(N[sel]===n)TMP.lerp(HELL.set(0xff9f1c),.35);if(hov===n.i)TMP.lerp(HELL.set(0xffffff),.25);g.mesh.setColorAt(k,TMP)});g.mesh.instanceColor.needsUpdate=true});
  const fenK=hatZeit&&isFinite(tCur)?(tMax-tMin)*.04:0;
- if(kantenMesh){const C=kantenLinien?kantenMesh.geometry.attributes.color:null;E.forEach((k,i)=>{TMP.copy(k.col);if(layout==='plan'&&k.kp)TMP.copy(KRIT);if(sel>=0)TMP.multiplyScalar(k.a.i===sel||k.b.i===sel?1.6:.2);else if(fenK>0){const t=Math.max(isFinite(k.t0)?k.t0:-Infinity,isFinite(k.a.t0)?k.a.t0:-Infinity,isFinite(k.b.t0)?k.b.t0:-Infinity);if(t<=tCur&&tCur-t<fenK)TMP.lerp(GOLD,.85*(1-(tCur-t)/fenK))}if(C){C.setXYZ(2*i,TMP.r,TMP.g,TMP.b);C.setXYZ(2*i+1,TMP.r,TMP.g,TMP.b)}else{kantenMesh.setColorAt(i,TMP);if(trompMesh&&k.tj!=null)trompMesh.setColorAt(k.tj,TMP)}});if(trompMesh)trompMesh.instanceColor.needsUpdate=true;if(C)C.needsUpdate=true;else kantenMesh.instanceColor.needsUpdate=true}
+ if(kantenMesh){const C=kantenLinien?kantenMesh.geometry.attributes.color:null;E.forEach((k,i)=>{TMP.copy(k.col);if(layout==='plan'&&k.kp)TMP.copy(KRIT);if(sel>=0)TMP.multiplyScalar(k.a.i===sel||k.b.i===sel?1.6:.2);else if(fenK>0){const t=Math.max(isFinite(k.t0)?k.t0:-Infinity,isFinite(k.a.t0)?k.a.t0:-Infinity,isFinite(k.b.t0)?k.b.t0:-Infinity);if(t<=tCur&&tCur-t<fenK)TMP.lerp(GOLD,.85*(1-(tCur-t)/fenK))}if(DC.hl&&!(DC.hl.has(k.a)&&DC.hl.has(k.b)))TMP.multiplyScalar(.25);if(C){C.setXYZ(2*i,TMP.r,TMP.g,TMP.b);C.setXYZ(2*i+1,TMP.r,TMP.g,TMP.b)}else{kantenMesh.setColorAt(i,TMP);if(trompMesh&&k.tj!=null)trompMesh.setColorAt(k.tj,TMP)}});if(trompMesh)trompMesh.instanceColor.needsUpdate=true;if(C)C.needsUpdate=true;else kantenMesh.instanceColor.needsUpdate=true}
 }
 
 // ---------- Bild je Frame ----------
@@ -4430,6 +4436,69 @@ function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();if(!L
 function uebKetteKnoepfe(Z,R){const z=Z.filter(n=>n.o.dx).length,a=[...R.nodes].filter(n=>n.o.dx).length;if(!a)return'';return'<div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px">'+(z?'<button id="kuez">＋ Zielobjekte zur Übergabeliste ('+z+')</button>':'')+'<button id="kuea">＋ alle auf den Pfaden ('+a+')</button></div>'}
 function uebTyp(n){return(TY[n.ty]||{}).label||n.ty}
 function uebBg(n){const t=n.ty+' '+uebTyp(n);return n.ty==='asm'||istBaugruppe(n)&&!/\bpart\b|teil/i.test(t)}
+/* Version 121 (Wunsch des Nutzers): DeepClean – Prüfregeln für die Datenpflege, nur aus den geladenen Daten (Adapter oder JSON).
+   Tafel mit Sauberkeitsquote und Regeln (Ampel); Klick auf eine Regel hebt die Objekte hervor (Rest abgedunkelt), Liste mit Begründung, ＋ zur Übergabeliste, CSV.
+   Allgemein über daten.deepclean {tage (Standard 90), aus:[Regel-ids]}. Strukturlinks from = Kind, to = Eltern. */
+function dcArt(n){const l=((TY[n.ty]||{}).label||'')+' '+n.ty;
+ if(/issue/i.test(l))return'issue';if(/^person$|person|kontakt|mitglied|ressource/i.test(l))return'person';if(/^folder$|bookmark|workspace|ordner/i.test(l))return'ordner';
+ if(/^(dwg|spec|praes|doc|dok)$|dokument|document|zeichnung|drawing|spezifikation|specification/i.test(n.ty+' '+l))return'dok';
+ if(/^(asm|part)$|baugruppe|teil\b|part|product|produkt|vpmreference/i.test(n.ty+' '+l))return'prod';return''}
+function dcM(n,...k){const m=n.o.meta||{};for(const x of k){const v=m[x];if(v!=null&&String(v).trim()!=='')return String(v).trim()}return''}
+function dcTage(t){return Math.round((HEUTE-t)/864e5)}
+const DC_REGELN=[
+ {id:'verwaist',t:'Verwaiste Teile',e:'Teil oder Baugruppe in keiner Produktstruktur (weder Eltern noch Kinder)'},
+ {id:'dokfrei',t:'Dokumente ohne Bezug',e:'Dokument oder Zeichnung ohne Verbindung zu einem Objekt'},
+ {id:'arbeit',t:'Lange in Arbeit',e:'Reifegrad „in Arbeit“ und seit vielen Tagen nicht geändert'},
+ {id:'freigabe',t:'Freigabe-Widerspruch',e:'Freigegebene Baugruppe enthält nicht freigegebene Teile'},
+ {id:'altrev',t:'Alte Revision verbaut',e:'In der Struktur steckt eine Revision, zu der es eine neuere gibt'},
+ {id:'issuewer',t:'Issues ohne Zuständige',e:'Offenes Issue ohne zugewiesene Person'},
+ {id:'issuefrist',t:'Issues überfällig',e:'Offenes Issue mit Fälligkeit in der Vergangenheit'},
+ {id:'issuefrei',t:'Issues ohne Objekt',e:'Offenes Issue ohne betroffenes Objekt'},
+ {id:'dublette',t:'Dubletten-Verdacht',e:'Gleicher Name bei mehreren Objekten desselben Typs (keine Revisionen voneinander)'}];
+function dcPruefen(){const c=(D&&D.deepclean)||{},aus=new Set(c.aus||[]),tage=DC.tage=+c.tage>0&&!DC.tageGesetzt?+c.tage:DC.tage,B={};DC_REGELN.forEach(r=>B[r.id]=[]);
+ const art=new Map(N.map(n=>[n,dcArt(n)])),P=n=>art.get(n)==='prod';
+ const kinder=new Map(),eltern=new Map();E.forEach(k=>{if(k.syn||!k.hier||!P(k.a)||!P(k.b))return;(eltern.get(k.a)||eltern.set(k.a,[]).get(k.a)).push(k.b);(kinder.get(k.b)||kinder.set(k.b,[]).get(k.b)).push(k.a)});
+ const hatStruktur=eltern.size>0,f=(id,n,w)=>{if(!aus.has(id))B[id].push({n,w})};
+ const offen=n=>{const z=String(n.o.state||dcM(n,'Status','Zustand','State')).toLowerCase();return!/^(geschlossen|closed|done|erledigt|complete|abgeschlossen|resolved|cancel|storniert|beendet|finished|obsolete)/.test(z)};
+ N.forEach(n=>{const a=art.get(n);
+  if(a==='prod'&&hatStruktur&&!eltern.has(n)&&!kinder.has(n)&&!(n.kette&&n.kette.L.some(m=>eltern.has(m)||kinder.has(m))))f('verwaist',n,'in keiner Produktstruktur');
+  if(a==='dok'&&!n.nb.some(m=>{const b=art.get(m);return b!=='person'&&b!=='ordner'}))f('dokfrei',n,'mit keinem Objekt verbunden');
+  if(n.stufe==='roh'){let t=zeit(dcM(n,'Geändert','Modified','Zuletzt geändert'));if(!isFinite(t))t=n.t0;if(isFinite(t)&&dcTage(t)>tage)f('arbeit',n,'in Arbeit, seit '+dcTage(t)+' Tagen nicht geändert')}
+  if(a==='prod'&&n.stufe==='kristall'){const L=(kinder.get(n)||[]).filter(m=>m.stufe==='roh'||m.stufe==='glanz');if(L.length)f('freigabe',n,'freigegeben, enthält '+L.length+' nicht freigegebene: '+L.slice(0,3).map(m=>m.name+(m.rev?' '+m.rev:'')).join(', ')+(L.length>3?' …':''))}
+  if(a==='prod'&&n.kette&&eltern.has(n)){const L=n.kette.L,neu=L[L.length-1];if(neu!==n&&L.indexOf(n)<L.length-1)f('altrev',n,'Revision '+(n.rev||'?')+' verbaut in '+eltern.get(n).slice(0,2).map(m=>m.name).join(', ')+'; neuer: '+(neu.rev||neu.name))}
+  if(a==='issue'&&offen(n)){
+   if(!dcM(n,'Zugewiesen','Assignees','Zuständig','Verantwortlich'))f('issuewer',n,'offen, niemand zugewiesen');
+   const tf=zeit(dcM(n,'Fällig am','Geplantes Ende','Due Date','Fällig'));if(isFinite(tf)&&tf<HEUTE)f('issuefrist',n,'seit '+dcTage(tf)+' Tagen überfällig');
+   if(!n.nb.some(m=>{const b=art.get(m);return b!=='person'&&b!=='issue'&&b!=='ordner'}))f('issuefrei',n,'kein betroffenes Objekt')}});
+ const G=new Map();N.forEach(n=>{const a=art.get(n);if(a==='person'||!n.name)return;const k=n.ty+'|'+n.name.trim().toLowerCase();(G.get(k)||G.set(k,[]).get(k)).push(n)});
+ G.forEach(L=>{if(L.length<2)return;const fam=new Set(L.map(n=>n.kette?n.kette.L:n));if(fam.size<2)return;L.forEach(n=>f('dublette',n,L.length+'× „'+n.name+'“'+(n.rev?' (Rev. '+n.rev+')':'')))});
+ const basis=N.filter(n=>{const a=art.get(n);return a&&a!=='person'&&a!=='ordner'}),schmutz=new Set();Object.values(B).forEach(L=>L.forEach(x=>schmutz.add(x.n)));
+ DC.B=B;DC.aus=aus;DC.basis=basis.length;DC.schmutz=schmutz;DC.quote=basis.length?Math.round(100*(basis.length-[...schmutz].filter(n=>basis.includes(n)).length)/basis.length):100;
+ DC.anz=Object.fromEntries(DC_REGELN.map(r=>[r.id,new Set(B[r.id].map(x=>x.n)).size]));return B}
+function dcAmpel(id){const z=DC.anz[id]||0;return DC.aus.has(id)?'#59606e':!z?'#3fb950':z>=10||z>DC.basis*.1?'#f85149':'#d29922'}
+function dcLaden(){const b=$('dcb');if(b)b.style.display=N.some(n=>/^(prod|dok|issue)$/.test(dcArt(n)))?'':'none';if(D&&D.deepclean&&+D.deepclean.tage>0)DC.tageGesetzt=false;DC.regel=null;DC.hl=null;if(DC.an){dcPruefen();dcMalen()}}
+function dcOeffnen(an){DC.an=an;if(!an){DC.regel=null;DC.hl=null;$('dc').style.display='none';faerben();neu();return}dcPruefen();dcMalen()}
+function dcWahl(id){DC.regel=DC.regel===id?null:id;const L=DC.regel?(DC.regel==='alle'?[...DC.schmutz]:DC.B[DC.regel].map(x=>x.n)):null;DC.hl=L&&L.length?new Set(L):null;
+ if(DC.hl){const vis=L.filter(n=>n.sZiel>0);const z=heimZiel(vis.length?vis:L);if(z){nutzerSteuert();K.zZiel.copy(z.c);K.zDist=Math.max(z.d,abstand()*3);K.flug=true}}else heim();faerben();neu();dcMalen()}
+function dcEintraege(){if(!DC.regel)return[];if(DC.regel!=='alle')return DC.B[DC.regel];const m=new Map();DC_REGELN.forEach(r=>DC.B[r.id].forEach(x=>{const e=m.get(x.n);if(e)e.w+=' · '+r.t;else m.set(x.n,{n:x.n,w:r.t})}));return[...m.values()]}
+function dcMalen(){const el=$('dc');if(!DC.an){el.style.display='none';return}el.style.display='flex';const gesamt=DC.schmutz.size;
+ let h='<h3><span><b>🧹 DeepClean</b> <span class="m">'+DC.quote+' % sauber · '+gesamt+' Befund'+(gesamt===1?'':'e')+'</span></span><span id="dcx" title="Schließen">✕</span></h3>'+
+  '<div class="m">Geprüft: '+DC.basis+' Objekte (ohne Personen und Bookmarks) · Klick auf eine Regel = Objekte im Raum zeigen</div><div class="rg">';
+ DC_REGELN.forEach(r=>{const z=DC.anz[r.id]||0;h+='<div class="r'+(DC.regel===r.id?' an':'')+(z?'':' leer')+'" data-r="'+r.id+'" title="'+esc(r.e)+'"><i style="background:'+dcAmpel(r.id)+'"></i><b>'+esc(r.t)+(r.id==='arbeit'?' (&gt; '+DC.tage+' Tage)':'')+'</b><span>'+(DC.aus.has(r.id)?'aus':z)+'</span></div>'});
+ h+='<div class="r'+(DC.regel==='alle'?' an':'')+(gesamt?'':' leer')+'" data-r="alle"><i style="background:#7cc4ff"></i><b>Alle Befunde</b><span>'+gesamt+'</span></div></div>';
+ if(DC.regel){const L=dcEintraege(),ue=L.filter(x=>x.n.o.dx).map(x=>x.n);h+='<div class="ul">'+(L.length?L.slice(0,300).map(x=>'<div data-i="'+x.n.i+'"><b>'+esc(x.n.name)+(x.n.rev&&!/Rev/.test(x.w)?' '+esc(x.n.rev):'')+'</b><span class="m">'+esc(x.w)+'</span></div>').join('')+(L.length>300?'<div class="m">… und '+(L.length-300)+' weitere (CSV)</div>':''):'<div class="m">Keine Befunde – sauber.</div>')+'</div>'+
+  '<div class="kn"><button id="dcue"'+(ue.length?'':' disabled')+' title="'+(ue.length?'Betroffene Objekte in die Übergabeliste, z. B. zum Freigeben, Zuordnen oder Löschen in 3DEXPERIENCE':'Keine übergebbaren Objekte (ohne Plattform-Kennung)')+'">＋ zur Übergabeliste ('+ue.length+')</button><button id="dccsv">CSV</button>'+
+  (DC.regel==='arbeit'?'<label class="m">Tage <input id="dctg" type="number" min="1" value="'+DC.tage+'" style="width:52px"></label>':'')+'</div>'}
+ else h+='<div class="kn"><button id="dccsv">CSV (alle Befunde)</button></div>';
+ el.innerHTML=h;$('dcx').onclick=()=>dcOeffnen(false);el.querySelectorAll('.r[data-r]').forEach(d=>d.onclick=()=>dcWahl(d.dataset.r));
+ el.querySelectorAll('.ul div[data-i]').forEach(d=>{const n=N[+d.dataset.i];d.onclick=()=>suSpringen(n);d.onmouseenter=()=>uebHl(n.i);d.onmouseleave=()=>uebHl(-1)});
+ const u=$('dcue');if(u)u.onclick=()=>{uebDazu(dcEintraege().map(x=>x.n).filter(n=>n.o.dx),'DeepClean')};$('dccsv').onclick=dcCsv;
+ const tg=$('dctg');if(tg)tg.onchange=()=>{const v=+tg.value;if(v>0){DC.tage=v;DC.tageGesetzt=true;dcPruefen();dcWahl('arbeit');dcWahl('arbeit')}}}
+function dcCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',z=[['Regel','Name','Typ','Revision','Reifegrad','ID','Befund'].map(q).join(';')];
+ DC_REGELN.forEach(r=>{if(DC.regel&&DC.regel!=='alle'&&DC.regel!==r.id)return;DC.B[r.id].forEach(x=>{const n=x.n;z.push([r.t,n.name,(TY[n.ty]||{}).label||n.ty,n.rev||'',dcM(n,'Reifegrad','Maturity','Status'),n.o.dx?n.o.dx.objectId:n.id,x.w].map(q).join(';'))})});
+ const t='﻿'+z.join('\r\n'),name='DeepClean.csv';
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('dcb').onclick=()=>dcOeffnen(!DC.an);
 function uebRevFam(n){return n.kette&&n.kette.L.length>1?n.kette.L.filter(m=>m.o.dx):[]}
 function uebVergleich(n){const F=uebRevFam(n),i=F.indexOf(n);if(i<0||F.length<2)return null;return i>0?[F[i-1],n]:[n,F[1]]}
 function uebRevHinweise(L){const m=new Map();L.forEach(n=>{const k=n.kette&&n.kette.L.length>1?n.kette.L:null;if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(n)});
@@ -4973,6 +5042,7 @@ function jcHtml(){if($('jc'))return;const d=document.createElement('div');d.id='
  '<canvas id="jcc"></canvas><div id="jcneb"><span></span></div><canvas id="jcw"></canvas><div id="jcnam"></div>'+
  '<div id="jcp"><b>Jupcalc</b> <span class="m">Jupiter und seine Monde</span><span class="x" id="jcx" title="Schließen (Esc)">✕</span>'+
  '<div class="z"><input type="date" id="jcd"><input type="time" id="jct" step="1"><select id="jcz"><option value="lokal">Ortszeit</option><option value="ut">UT</option></select></div>'+
+ '<div class="z" id="jco" title="Beobachtungsort (nur in diesem Browser gespeichert): für Himmel, Horizont, Höhe von Jupiter und sichtbare Ereignisse. Beide Felder leer = ohne Ort (Himmel schwarz).">Ort: <label>Breite <input id="jcob" style="width:46px" placeholder="50">° N</label> <label>Länge <input id="jcol" style="width:46px" placeholder="10">° O</label></div>'+
  '<div class="z"><button id="jcm1" title="1 Stunde zurück">−1 h</button><button id="jcm2" title="10 Minuten zurück">−10 m</button><button id="jcpl" title="Abspielen/Anhalten (Leertaste)">⏸</button><button id="jcp2" title="10 Minuten vor">+10 m</button><button id="jcp1" title="1 Stunde vor">+1 h</button><button id="jcj" title="Jetzt">Jetzt</button></div>'+
  '<div class="z"><label>Tempo <select id="jcte"><option value="1">Echtzeit</option><option value="30">30 s/s</option><option value="60">1 min/s</option><option value="600">10 min/s</option><option value="3600">1 h/s</option><option value="21600">6 h/s</option><option value="86400">1 Tag/s</option></select></label></div>'+
  '<div class="z" id="jcan"><button data-a="fernrohr">Fernrohr</button><button data-a="raum">Raum</button><button data-a="wellen">Wellenlinien</button></div>'+
@@ -4982,7 +5052,7 @@ function jcHtml(){if($('jc'))return;const d=document.createElement('div');d.id='
  '<div class="z"><label>Mitte <select id="jczi"><option value="-1">Jupiter</option><option value="0">Io</option><option value="1">Europa</option><option value="2">Ganymed</option><option value="3">Kallisto</option></select></label></div>'+
  '<div class="z"><label><input type="checkbox" id="jcn" checked> Namen (Taste N)</label></div>'+
  '<details id="jcsm"><summary>SpaceMouse</summary><button id="jcsmc">SpaceMouse verbinden</button><div id="jcsmst" class="m">nicht verbunden</div><div class="m">Fernrohr: drücken/ziehen = Vergrößerung, links/rechts schieben = Bild verschieben (Mitte frei), drehen = Zeit vor/zurück. Raum: kippen/drehen = Blickrichtung, drücken/ziehen = Abstand. Wellenlinien: drehen = Zeit. Tasten wie im 4Deep-Bedienfeld (Fit = Einpassen, ← → Stationen).</div></details>'+
- '<details id="jco"><summary>Beobachtungsort</summary><div class="z"><label>Breite <input id="jcob" size="7" placeholder="z. B. 48.1"></label> <label>Länge Ost <input id="jcol" size="7" placeholder="z. B. 11.6"></label></div><div class="m">Nur in diesem Browser gespeichert. Für Höhe von Jupiter und sichtbare Ereignisse.</div></details>'+
+ 
  '<div id="jci" class="m"></div><div id="jcev"></div>'+
  '<div class="z" id="jcstw"><button id="jcs0">◀</button><select id="jcsl"></select><button id="jcs1">▶</button></div></div>'+
  '<div id="jctext"></div><div id="jcinfo"></div>';
@@ -5006,9 +5076,9 @@ function jcHtml(){if($('jc'))return;const d=document.createElement('div');d.id='
  $('jcd').onchange=zeitEin;$('jct').onchange=zeitEin;
  $('jcan').querySelectorAll('button').forEach(b=>b.onclick=()=>jcAnsicht(b.dataset.a));
  const ort=()=>{const b=parseFloat(($('jcob').value||'').replace(',','.')),l=parseFloat(($('jcol').value||'').replace(',','.'));JC.ort=isFinite(b)&&isFinite(l)&&Math.abs(b)<=90?{b,l}:null;
-  try{JC.ort?localStorage.setItem('jc_ort',JSON.stringify(JC.ort)):localStorage.removeItem('jc_ort')}catch(_){}JC.ev=null};
+  try{localStorage.setItem('jc_ort',JSON.stringify(JC.ort||'keiner'))}catch(_){}JC.ev=null};
  $('jcob').onchange=ort;$('jcol').onchange=ort;
- try{const o=JSON.parse(localStorage.getItem('jc_ort')||'null');if(o){JC.ort=o;$('jcob').value=o.b;$('jcol').value=o.l}const b=localStorage.getItem('jc_bild');if(b)JC.bild=b;JC.mont=localStorage.getItem('jc_mont')||'azimutal'}catch(_){}
+ try{const o=JSON.parse(localStorage.getItem('jc_ort')||'{"b":50,"l":10}');if(o&&o!=='keiner'){JC.ort=o;$('jcob').value=o.b;$('jcol').value=o.l}const b=localStorage.getItem('jc_bild');if(b)JC.bild=b;JC.mont=localStorage.getItem('jc_mont')||'azimutal'}catch(_){}
  $('jcsl').innerHTML='<option value="-1">Stationen …</option>'+JC_ST.map((s,i)=>'<option value="'+i+'">'+(i+1)+'. '+esc(s.titel)+'</option>').join('');
  $('jcsl').onchange=e=>jcStation(+e.target.value);$('jcs0').onclick=()=>jcStation(Math.max(0,JC.st-1));$('jcs1').onclick=()=>jcStation(Math.min(JC_ST.length-1,JC.st+1));
  const c=$('jcc');let drag=null;
