@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="121">
+<meta name="4deep-darstellung" content="122">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -225,7 +225,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 121 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 122 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1352,7 +1352,7 @@ function freieFlaeche(){const W=cv.clientWidth||innerWidth,H=cv.clientHeight||in
   [fr,us].forEach(el=>{if(sicht(el)){const r=el.getBoundingClientRect();if(r.height>0&&r.top>H*.55)y1=Math.min(y1,r.top-6)}});
   if(W>900&&(st.profil||sicht($('prof'))))x1=Math.min(x1,W-360)}}
  return{W,H,x0,x1,y0,y1}}
-function heim(){if(sim){heimNachSim=true}const z=heimZiel(null);if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true;neu()}
+function heim(){if(sim){heimNachSim=true}const z=heimZiel(null);if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;if(K.nick<.1||K.nick>1.1)K.zNick=Math.max(.1,Math.min(1.1,K.nick));K.flug=true;neu()}   // Version 122: von unten/steil oben zurück in normale Neigung
 // Version 28: Ziel für eine Liste von Objekten (mit Radius) oder alle sichtbaren samt Punktwolke
 function heimZiel(Z){const P=[];if(!Z&&(layout==='skyline'||layout==='reise')&&SKY)P.push(...SKY.ecken);if(!Z&&layout==='plan'&&PLAN)P.push(...PLAN.ecken);if(!Z&&layout==='klasse'&&KL)P.push(...KL.ecken);if(!Z&&layout==='achsen'&&AXINFO)P.push(...achsenEcken());if(Z){Z.forEach(n=>{const r=n.r*1.2;P.push(n.ziel);[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))})}else{N.forEach(n=>{if(n.sZiel>0&&!(layout==='plan'&&PLAN)){P.push(n.ziel);if(U&&n.r*n.sZiel>.01){const r=n.r*n.sZiel;[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))}}});if(WK.teile.length)P.push(...wkPunkte());if(U)schrift.children.forEach(sp=>{if(!sp.visible)return;const w=sp.scale.x,p=sp.position;P.push(p.clone().setX(p.x-sp.center.x*w),p.clone().setX(p.x+(1-sp.center.x)*w))});   /* Version 108: Typ-Schilder und Jahreszahlen nicht anschneiden */
  if(GEL){const F=FEST_F,G=GEL,x1=(G.x0+(G.nx-1)*G.dx)*F,z1=(G.z0+(G.nz-1)*G.dz)*F;[[G.x0*F,G.z0*F],[x1,G.z0*F],[G.x0*F,z1],[x1,z1]].forEach(q=>P.push(new T.Vector3(q[0],gelH(q[0],q[1]),q[1])))}}if(!P.length)return null;
@@ -2040,7 +2040,7 @@ const SM_TASTE={pli:['ArrowLeft','ArrowLeft'],pre:['ArrowRight','ArrowRight'],ph
 function smAktion(k){if(SM_TASTE[k]){taste(...SM_TASTE[k]);return}if(k==='panel'){$('pn').style.display=$('pn').style.display==='none'?'':'none';return}
  if(k==='auswahl'){const i=smZiel();waehle(i);if(i<0)schliesseProfil();return}
  if(k==='profil'){const i=smZiel();if(i>=0&&prof.i!==i){waehle(i);zeigeProfil(i)}else schliesseProfil();return}
- if(k==='fit'){if(typeof JC!=='undefined'&&JC.an)jcFit();else heim()}else if(k==='esc'){if(prof.i>=0)schliesseProfil();waehle(-1)}}
+ if(k==='fit'){SM.ruhe=performance.now()+900;if(typeof JC!=='undefined'&&JC.an)jcFit();else heim()}else if(k==='esc'){if(prof.i>=0)schliesseProfil();waehle(-1)}}
 function smReport(e){const id=e.reportId,dv=e.data,L=dv.byteLength,g=o=>dv.getInt16(o,true);
  if(id===1&&L>=6){SM.v[0]=g(0);SM.v[1]=g(2);SM.v[2]=g(4);if(L>=12){SM.v[3]=g(6);SM.v[4]=g(8);SM.v[5]=g(10)}}
  else if(id===2&&L>=6){SM.v[3]=g(0);SM.v[4]=g(2);SM.v[5]=g(4)}
@@ -2066,7 +2066,7 @@ function smTick(dt,jetzt){if(!SM.dev)return;const bm=k=>SM.map[k]!=null&&SM.btn.
  a[1]=Math.max(-1,Math.min(1,a[1]+(bm('zin')?.8:0)-(bm('zout')?.8:0)));
  if(jetzt-SM.tv>150&&$('smd').open){SM.tv=jetzt;$('smv').textContent=SM.v.map(v=>String(v).padStart(5)).join(' ')}
  if(bm('alt')){let m=0,k=-1;a.forEach((x,i)=>{if(Math.abs(x)>m){m=Math.abs(x);k=i}});a=a.map((x,i)=>i===k?x:0)}
- if(!a.some(x=>x))return;const f=SM.sens*(bm('shift')?3:1)*(bm('ctrl')?.3:1);nutzerSteuert();
+ if(!a.some(x=>x)||jetzt<(SM.ruhe||0))return;const f=SM.sens*(bm('shift')?3:1)*(bm('ctrl')?.3:1);nutzerSteuert();   /* Version 122: kurz nach Fit Wackeln der Kappe ignorieren */
  if(a[3]||a[4]||a[5]){K.gier-=(a[5]+a[4])*1.8*f*dt;K.nick=Math.max(-1.45,Math.min(1.45,K.nick-a[3]*1.5*f*dt))}
  if(a[0]||a[2]){const k=K.dist*.9*f*dt;V.setFromMatrixColumn(cam.matrix,0).multiplyScalar(a[0]*k);V2.setFromMatrixColumn(cam.matrix,1).multiplyScalar(-a[2]*k);K.ziel.add(V).add(V2)}
  if(a[1]){K.dist=Math.max(2,Math.min(8000,K.dist*Math.exp(-a[1]*1.6*f*dt)))}
@@ -4454,7 +4454,7 @@ const DC_REGELN=[
  {id:'issuewer',t:'Issues ohne Zuständige',e:'Offenes Issue ohne zugewiesene Person'},
  {id:'issuefrist',t:'Issues überfällig',e:'Offenes Issue mit Fälligkeit in der Vergangenheit'},
  {id:'issuefrei',t:'Issues ohne Objekt',e:'Offenes Issue ohne betroffenes Objekt'},
- {id:'dublette',t:'Dubletten-Verdacht',e:'Gleicher Name bei mehreren Objekten desselben Typs (keine Revisionen voneinander)'}];
+ {id:'dublette',t:'Dubletten-Verdacht',e:'Verschiedene Objekte (eigene ID) desselben Typs mit gleichem Titel, keine Revisionen voneinander. Mehrfach verbaute Teile (Instanzen) zählen nicht: sie sind ein Objekt.'}];
 function dcPruefen(){const c=(D&&D.deepclean)||{},aus=new Set(c.aus||[]),tage=DC.tage=+c.tage>0&&!DC.tageGesetzt?+c.tage:DC.tage,B={};DC_REGELN.forEach(r=>B[r.id]=[]);
  const art=new Map(N.map(n=>[n,dcArt(n)])),P=n=>art.get(n)==='prod';
  const kinder=new Map(),eltern=new Map();E.forEach(k=>{if(k.syn||!k.hier||!P(k.a)||!P(k.b))return;(eltern.get(k.a)||eltern.set(k.a,[]).get(k.a)).push(k.b);(kinder.get(k.b)||kinder.set(k.b,[]).get(k.b)).push(k.a)});
@@ -4471,7 +4471,7 @@ function dcPruefen(){const c=(D&&D.deepclean)||{},aus=new Set(c.aus||[]),tage=DC
    const tf=zeit(dcM(n,'Fällig am','Geplantes Ende','Due Date','Fällig'));if(isFinite(tf)&&tf<HEUTE)f('issuefrist',n,'seit '+dcTage(tf)+' Tagen überfällig');
    if(!n.nb.some(m=>{const b=art.get(m);return b!=='person'&&b!=='issue'&&b!=='ordner'}))f('issuefrei',n,'kein betroffenes Objekt')}});
  const G=new Map();N.forEach(n=>{const a=art.get(n);if(a==='person'||!n.name)return;const k=n.ty+'|'+n.name.trim().toLowerCase();(G.get(k)||G.set(k,[]).get(k)).push(n)});
- G.forEach(L=>{if(L.length<2)return;const fam=new Set(L.map(n=>n.kette?n.kette.L:n));if(fam.size<2)return;L.forEach(n=>f('dublette',n,L.length+'× „'+n.name+'“'+(n.rev?' (Rev. '+n.rev+')':'')))});
+ G.forEach(L=>{if(L.length<2)return;const fam=new Set(L.map(n=>n.kette?n.kette.L:n));if(fam.size<2)return;L.forEach(n=>{const k=dcM(n,'Name','Teilenummer'),el=eltern.get(n);f('dublette',n,L.length+' Objekte mit Titel „'+n.name+'“ · dieses'+(k&&k!==n.name?': '+k:'')+(n.rev?' Rev. '+n.rev:'')+(el?' · verbaut in '+el.slice(0,2).map(m=>m.name).join(', '):''))})});   // Version 122: Kennung und Einbauort, damit man echte Kopien von gewollten Varianten unterscheidet
  const basis=N.filter(n=>{const a=art.get(n);return a&&a!=='person'&&a!=='ordner'}),schmutz=new Set();Object.values(B).forEach(L=>L.forEach(x=>schmutz.add(x.n)));
  DC.B=B;DC.aus=aus;DC.basis=basis.length;DC.schmutz=schmutz;DC.quote=basis.length?Math.round(100*(basis.length-[...schmutz].filter(n=>basis.includes(n)).length)/basis.length):100;
  DC.anz=Object.fromEntries(DC_REGELN.map(r=>[r.id,new Set(B[r.id].map(x=>x.n)).size]));return B}
@@ -4535,11 +4535,15 @@ function uebPlus(m){const L=(m.ids||[]).map(id=>byId[id]).filter(n=>n&&n.o.dx);r
 document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('.uep');if(!u)return;e.stopPropagation();e.preventDefault();uebDazu(u.dataset.u.split('\u0001').map(id=>byId[id]),'Handlungsliste')},true);
 // Version 92 (Wunsch des Nutzers): Widget-Daten – Layout und Kamera je Datenraum (Name vom Adapter) und Layout im Browser merken (localStorage),
 // beim nächsten Start bzw. Layoutwechsel wiederherstellen: „mit genau der Ansicht starten, mit der ich 4Deep verlassen hatte“. Nur Daten vom Adapter, nicht Demos/Dateien.
+// Version 122 (Test des Nutzers: gemerkter Blick zeigte nach dem Laden ins Leere): nur speichern, wenn Objekte im Bild sind; nach dem Wiederherstellen
+// prüfen, sobald das Layout steht – ist nichts im Bild, Gesamtansicht.
+function blickSichtbar(){cam.updateMatrixWorld();let z=0;for(const n of N){if(n.sZiel<=0)continue;V.copy(n.pos).project(cam);if(V.z<1&&V.z>-1&&Math.abs(V.x)<1&&Math.abs(V.y)<1&&++z>2)break}return z}
+let BLICK_PRUEF=0;setInterval(()=>{if(!BLICK_PRUEF||sim||K.flug)return;if(Date.now()-BLICK_PRUEF>20000){BLICK_PRUEF=0;return}if(Date.now()-BLICK_PRUEF<1200)return;BLICK_PRUEF=0;if(N.length&&!blickSichtbar())heim()},400);
 function blickSchluessel(){return'4d_blick_'+layout+'|'+(WIDGET.name||'').slice(0,80)}
 function blickSpeichern(){if(!D||D!==WIDGET.daten||!N.length||DM.on||U||K.flug||heimSpaeter||heimNachSim||sim)return;
- const b=[K.ziel.x,K.ziel.y,K.ziel.z,K.gier,K.nick,K.dist].map(v=>+v.toFixed(3));if(!b.every(isFinite))return;const t=JSON.stringify(b),k=blickSchluessel();if(t===BLICK_LETZT)return;BLICK_LETZT=t;try{localStorage.setItem(k,t)}catch(_){}}
+ const b=[K.ziel.x,K.ziel.y,K.ziel.z,K.gier,K.nick,K.dist].map(v=>+v.toFixed(3));if(!b.every(isFinite))return;const t=JSON.stringify(b),k=blickSchluessel();if(t===BLICK_LETZT)return;if(!blickSichtbar())return;BLICK_LETZT=t;try{localStorage.setItem(k,t)}catch(_){}}
 function blickLaden(){let b=null;try{b=JSON.parse(localStorage.getItem(blickSchluessel())||'null')}catch(_){}if(!Array.isArray(b)||b.length!==6||!b.every(isFinite))return false;
- heimSpaeter=false;heimNachSim=false;K.flug=false;K.zGier=null;K.ziel.set(b[0],b[1],b[2]);K.zZiel.copy(K.ziel);K.gier=b[3];K.nick=b[4];K.dist=K.zDist=b[5];BLICK_LETZT=JSON.stringify(b);neu();return true}
+ heimSpaeter=false;heimNachSim=false;K.flug=false;K.zGier=null;K.ziel.set(b[0],b[1],b[2]);K.zZiel.copy(K.ziel);K.gier=b[3];K.nick=b[4];K.dist=K.zDist=b[5];BLICK_LETZT=JSON.stringify(b);BLICK_PRUEF=Date.now();neu();return true}
 setInterval(blickSpeichern,1500);addEventListener('pagehide',blickSpeichern);
 function dmAusblenden(M){N.forEach(n=>n.dmAus=!!M&&!M.has(n));zeitAnwenden()}
 // bestes Objekt nach gewichteten, normierten Kennzahlen (nur im aktuellen Kennzahlen-Diagramm sichtbare Objekte)
