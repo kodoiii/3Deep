@@ -1,4 +1,6 @@
-/* 3Deep-Widget, Adapter Version 56.
+/* 3Deep-Widget, Adapter Version 57.
+   Adapter 57 (Fehlermeldung des Nutzers, 7.12.2026): Häkchen „Revisionen“ tat still nichts, wenn kein einzelnes Physical Product per Drop geladen war.
+   Jetzt: Revisionen auch für ein Bookmark/eine Präsentation/einen Mehrfach-Drop mit genau einem Wurzelprodukt; sonst Hinweis in der Statuszeile und in der Diagnose.
    Adapter 56 (Wunsch des Nutzers): Issues bekommen im 4Deep-Widget ebenfalls das Feld dx {objectId (meta.ID), objectType (Typ, sonst „Issue“)} und lassen sich sammeln und herausziehen.
    Personen weiterhin ohne dx (nur Benutzername bekannt, keine Plattform-ID).
    Adapter 55 (Wunsch des Nutzers): Test-Griffe „⠿ 1 Objekt“ / „⠿ alle (n)“ aus Adapter 52 entfernt (stören in der Demo); die Vorlage aus dem letzten Drop wird weiter gemerkt.
@@ -2116,7 +2118,7 @@
       if (S.abbruch) throw new Error('abgebrochen');
       if (S.mitMk && b.art !== 'projekt' || b.art === 'markup') { erg.daten = await markupsErgaenzen(erg.daten, b.art === 'markup' ? b : null); if (S.abbruch) throw new Error('abgebrochen'); }   // Adapter 49
       if (S.mitHp && b.art !== 'projekt' || b.art === 'praesentation') { erg.daten = await praesentationenErgaenzen(erg.daten, b.art === 'praesentation' ? b : null); if (S.abbruch) throw new Error('abgebrochen'); }   // Adapter 48
-      if (b.art === 'produkt' && S.mitRev) { erg.daten = await revisionenErgaenzen(b.id, erg.daten); if (S.abbruch) throw new Error('abgebrochen'); }   // Adapter 47
+      if (S.mitRev) { var rw = revWurzel(b); if (rw.id) { erg.daten = await revisionenErgaenzen(rw.id, erg.daten); if (S.abbruch) throw new Error('abgebrochen'); } else { S.revInfo = [rw.grund]; erg.hinweise.push(rw.grund); } }   // Adapter 47, seit 57 auch mit einem Wurzelprodukt
       sende({ quelle: '3deep-adapter', daten: erg.daten, name: b.title || 'Daten', lauf: S.lauf, start: !S.zwischen, ergaenzen: S.zwischen, fertig: true });
       S.zwischen = true; S.gezeigt = S.lauf; S.letzte = erg.daten; S.vorn = '';
       letztesMerken(b);
@@ -2188,13 +2190,36 @@
     if (!S.laeuft) status('Einstellung geändert – lade „' + (S.zuletzt.title || S.zuletzt.id) + '“ nach …');
     S.neuUhr = setTimeout(function () { S.neuLaden = (S.neuLaden || 0) + 1; laden({ drop: S.zuletzt, nach: true }); }, S.neuVerzug);
   }
+  // Adapter 57: Produkt, dessen Revisionen verglichen werden – das per Drop geladene Physical Product oder das einzige Wurzelprodukt des geladenen Bookmarks
+  // (auch Präsentation, Mehrfach-Drop); sonst {grund} für Statuszeile und Diagnose
+  function revWurzel(b) {
+    if (!b) return { grund: 'Revisionen: nichts geladen.' };
+    if (b.art === 'produkt') return { id: b.id };
+    var name = '„' + (b.title || b.name || b.id) + '“', w = (S.wurzeln || []).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    if (b.art === 'bm' || b.art === 'praes' || b.art === 'mehrere' || !b.art) {
+      if (w.length === 1) return { id: w[0] };
+      if (!w.length) return { grund: 'Revisionen: ' + name + ' enthält kein Physical Product – bitte ein Produkt ins Drop-Feld ziehen.' };
+      return { grund: 'Revisionen gibt es nur für ein einzelnes Produkt: ' + name + ' enthält ' + w.length + ' Produkte – bitte das gewünschte Produkt ins Drop-Feld ziehen.' };
+    }
+    var arten = { projekt: 'ein Projekt', issue: 'ein Issue', person: 'eine Person', spec: 'ein Dokument', markup: 'ein Markup' };
+    return { grund: 'Revisionen gibt es nur für ein Physical Product – geladen ist ' + (arten[b.art] || b.art) + ' (' + name + '). Bitte ein Produkt ins Drop-Feld ziehen.' };
+  }
+  // Häkchen „Revisionen“ umgeschaltet: neu laden (nicht vereinigen), wenn ein Produkt dafür da ist bzw. vorher Revisionen geladen waren; sonst sofort Hinweis
+  function revHaekchen() {
+    if (!S.zuletzt) return;
+    var an = q('.td-rv').checked, rw = revWurzel(S.zuletzt), hatte = !!(S.letzte && S.letzte.revisionen);
+    if (an && !rw.id && !S.laeuft) { S.revInfo = [rw.grund]; status(rw.grund, true); diagnose(); return; }
+    if (!an && !hatte && !S.laeuft) return;
+    clearTimeout(S.neuUhr); if (!S.laeuft) status((an ? 'Lese die Revisionen von „' : 'Lade ohne Revisionen: „') + (S.zuletzt.title || S.zuletzt.id) + '“ …');
+    S.neuUhr = setTimeout(function () { laden({ drop: S.zuletzt }); }, S.neuVerzug);
+  }
   // „↻ Neu lesen“: Zwischenspeicher leeren und das zuletzt geladene Objekt frisch von der Plattform lesen (Bild bleibt stehen)
   function neuLesen() {
     if (!S.zuletzt) { var n0 = cacheLeeren(); status('Zwischenspeicher geleert (' + n0 + ' Einträge).'); diagnose(); return; }
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 56, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 57, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
@@ -2318,7 +2343,7 @@
     ['.td-dk', '.td-zg', '.td-ia', '.td-ag', '.td-mk', '.td-hp'].forEach(function (k) { q(k).addEventListener('change', haekchenGeaendert); });
     ['.td-dk', '.td-zg', '.td-ia', '.td-ag', '.td-mk', '.td-hp', '.td-rv'].forEach(function (k) { q(k).addEventListener('change', haekchenSpeichern); });   // Adapter 50
     q('.td-hs').onclick = haekchenStandard;
-    q('.td-rv').addEventListener('change', function () { if (S.zuletzt && S.zuletzt.art === 'produkt') { clearTimeout(S.neuUhr); S.neuUhr = setTimeout(function () { laden({ drop: S.zuletzt }); }, S.neuVerzug); } });   // Adapter 47: neu laden (nicht vereinigen)
+    q('.td-rv').addEventListener('change', revHaekchen);   // Adapter 47: neu laden (nicht vereinigen)
     S.frame = q('.td-fr');
     dropEinrichten(q('.td-dz'));
   }
