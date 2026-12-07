@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="122">
+<meta name="4deep-darstellung" content="123">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -72,6 +72,10 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #zt input{flex:1}#zt button{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:4px 10px;cursor:pointer;font:inherit}
 #zjahr{min-width:170px;text-align:right;font-weight:600;color:var(--ak)}
 /* Version 91 (Wunsch des Nutzers): Übergabeliste – Objekte sammeln und als 3DXContent in andere 3DEXPERIENCE-Apps ziehen */
+/* Version 123: Sammelkugel unten rechts (Übergabeliste) */
+#skugel{position:fixed;right:10px;bottom:44px;z-index:21;display:none;touch-action:none}#skzahl{position:fixed;right:10px;bottom:44px;width:auto;min-width:20px;z-index:22;display:none;pointer-events:none;color:#fff;font:700 13px system-ui,sans-serif;text-shadow:0 0 4px #000,0 0 2px #000;text-align:center}
+#skhin{position:fixed;z-index:22;pointer-events:none;background:rgba(18,24,38,.85);border:1px solid rgba(124,196,255,.5);color:#bfe3ff;font-size:12px;padding:3px 8px;border-radius:10px;opacity:0;transition:opacity .4s;white-space:nowrap}#skhin.an{opacity:1}
+.skflug{position:fixed;left:0;top:0;width:16px;height:16px;z-index:23;pointer-events:none;will-change:transform}
 #ueb{position:fixed;right:10px;bottom:44px;width:300px;max-height:46%;display:none;flex-direction:column;z-index:21;background:rgba(18,24,38,.82);border:1px solid rgba(255,255,255,.28);border-radius:12px;color:#fff;font-size:12px;padding:8px 10px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #ueb h3{margin:0 0 4px;font-size:13px;display:flex;justify-content:space-between;align-items:center}#ueb h3 span{cursor:pointer;opacity:.7}#ueb .m{color:rgba(255,255,255,.65)}
 #ueb .ul{overflow:auto;flex:1;min-height:30px;margin:4px 0;border-top:1px solid rgba(255,255,255,.15);border-bottom:1px solid rgba(255,255,255,.15)}#ueb .ul div{display:flex;gap:6px;padding:2px 0;cursor:pointer}#ueb .ul div:hover{background:rgba(255,255,255,.08)}#ueb .ul b{font-weight:400;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#ueb .ul i{font-style:normal;opacity:.6;cursor:pointer}
@@ -225,11 +229,11 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 122 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 123 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
-<div id="ueb"></div><div id="tip"></div><div id="such"><input id="q" type="text" placeholder="Suchen (Name, ID, Metadaten)" autocomplete="off" spellcheck="false" title="Enter = ersten Treffer anfliegen"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6.6" cy="6.6" r="4.8"/><path d="M10.2 10.2 14.5 14.5"/></svg><div id="qres"></div></div>
+<div id="ueb"></div><canvas id="skugel" width="1" height="1"></canvas><div id="skzahl"></div><div id="skhin"></div><div id="tip"></div><div id="such"><input id="q" type="text" placeholder="Suchen (Name, ID, Metadaten)" autocomplete="off" spellcheck="false" title="Enter = ersten Treffer anfliegen"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6.6" cy="6.6" r="4.8"/><path d="M10.2 10.2 14.5 14.5"/></svg><div id="qres"></div></div>
 <div id="legende"></div><div id="fin2"></div><div id="fin2tip"></div>
 <div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div><div class="pn" id="ufrag"></div>
 <div id="st"></div>
@@ -4404,7 +4408,7 @@ function uebInhalt(L){const u=(D&&D.uebergabe)||{},kopf=Object.assign({protocol:
 // an das Widget ({quelle:'3deep',uebergabe:{items}}, Adapter 54), der Griff liegt dann in der Leiste; lokal bleibt der Griff hier.
 let UEB_GEMELDET='';function uebMelden(L){if(window.parent===window)return;const items=L.map(n=>({objectId:n.o.dx.objectId,objectType:n.o.dx.objectType,displayName:n.name,displayType:(TY[n.ty]||{}).label||n.o.dx.objectType}));
  const t=JSON.stringify(items);if(t===UEB_GEMELDET)return;UEB_GEMELDET=t;try{parent.postMessage({quelle:'3deep',uebergabe:{items}},'*')}catch(_){}}
-function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();if(!L.length&&!N.some(n=>n.o.dx)){el.style.display='none';UEB.sm=false;document.body.classList.remove('sammeln');return}el.style.display='flex';
+function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();skAbgleich(L,N.some(n=>n.o.dx));if(!L.length&&!N.some(n=>n.o.dx)){el.style.display='none';UEB.sm=false;document.body.classList.remove('sammeln');return}el.style.display=SKG.liste?'flex':'none';
  const typen={};L.forEach(n=>{const t=uebTyp(n);typen[t]=(typen[t]||0)+1});const sv=uebSichtbar().filter(n=>!UEB.ids.includes(n.id)).length,ohne=N.filter(n=>!n.o.dx).length;
  const smK='<button id="uebsm" class="'+(UEB.sm?'an':'')+'" title="Sammelmodus (Taste S): Klick auf ein Objekt = in die Liste / heraus, Umschalt+Ziehen = Rechteck, alles darin dazu. Taste U = ausgewähltes Objekt dazu.">'+greifArm(greifK())+'Sammeln'+(UEB.sm?' an':'')+'</button>';
  const profAuf=$('prof').style.display==='block';if(UEB.zu||profAuf&&!UEB.auf){el.innerHTML='<h3>Übergabeliste ('+L.length+')'+(UEB.hinweis?' <span class="m" style="cursor:default">'+esc(UEB.hinweis)+'</span>':'')+(UEB.sm?' <span id="uebsm2" title="Sammelmodus aus (S)" style="color:#7cc4ff;opacity:1">'+greifArm(greifK())+'</span>':'')+' <span id="uebauf" title="aufklappen">▴</span></h3>';$('uebauf').onclick=()=>{UEB.zu=false;if($('prof').style.display==='block')UEB.auf=true;uebMalen()};const s2=$('uebsm2');if(s2)s2.onclick=()=>uebSammeln(false);return}
@@ -4412,14 +4416,14 @@ function uebMalen(){const el=$('ueb'),L=uebN();uebMelden(L);uebRingBauen();if(!L
  gr.forEach((A,t)=>{const zu=UEB.tzu.has(t);if(gr.size>1||zu)ul+='<div class="gk" data-t="'+esc(t)+'" title="Klick = ein-/ausklappen"><b>'+(zu?'▸ ':'▾ ')+esc(t)+' ('+A.length+')</b><i data-wt="'+esc(t)+'" title="alle '+esc(t)+' aus der Liste">✕</i></div>';
   if(!zu)A.forEach(n=>{if(z++<300)ul+='<div data-i="'+n.i+'"><b>'+esc(n.name)+'</b><span class="m">'+esc(n.rev?'Rev. '+n.rev:gr.size>1?'':t)+'</span><i data-w="'+n.i+'" title="aus der Liste">✕</i></div>'})});
  const rh=uebRevHinweise(L),nurBg=L.some(uebBg)&&L.some(n=>!uebBg(n));
- el.innerHTML='<h3>Übergabeliste ('+L.length+') <span id="uebzu" title="einklappen">▾</span></h3><div class="m">'+(Object.entries(typen).map(([t,c])=>c+' '+esc(t)).join(' · ')||'leer')+(UEB.hinweis?' · '+esc(UEB.hinweis):'')+'</div>'+
+ el.innerHTML='<h3>Übergabeliste ('+L.length+') <span id="uebzu" title="Liste schließen (zurück in die Sammelkugel; Rechtsklick auf die Kugel öffnet sie wieder)">✕</span></h3><div class="m">'+(Object.entries(typen).map(([t,c])=>c+' '+esc(t)).join(' · ')||'leer')+(UEB.hinweis?' · '+esc(UEB.hinweis):'')+'</div>'+
   (UEB.sm?'<div class="m" style="color:#bfe3ff">Sammelmodus: Klick auf ein Objekt = dazu / heraus · Umschalt+Ziehen = Rechteck · S = aus</div>':'')+
   rh.map(t=>'<div class="m rvh" style="color:#9fe0b0">⇄ '+esc(t)+'</div>').join('')+
   '<div class="ul">'+ul+(z>300?'<div class="m">… und '+(z-300)+' weitere</div>':'')+'</div>'+
   (L.length&&window.parent!==window?'<div class="m" style="margin:4px 0;color:#bfe3ff">Zum Herausziehen: Griff „⠿ Übergabeliste ('+L.length+')“ oben in der Widget-Leiste</div>':'')+(L.length&&window.parent===window?'<span class="zh" id="uebzh" draggable="true" title="In eine andere 3DEXPERIENCE-App ziehen (auch in einen anderen Tab: über den Tab-Reiter ziehen, kurz warten). Es wird nichts geändert.">⠿ '+L.length+' Objekt'+(L.length>1?'e':'')+' ziehen</span>':'')+
   '<div class="kn">'+smK+(sv?'<button id="uebsv" title="Alle gerade sichtbaren, übergebbaren Objekte (nach Filter, Linkchain, Zeitpunkt, Typenauswahl)">＋ alle sichtbaren ('+sv+')</button>':'')+(nurBg?'<button id="uebbg" title="Alle Objekte außer Baugruppen aus der Liste nehmen">nur Baugruppen behalten</button>':'')+(L.length?'<button id="uebid">IDs kopieren</button><button id="uebcsv">CSV</button><button id="uebleer">leeren</button>':'')+'</div>'+
   (ohne&&!L.length?'<div class="m" style="margin-top:4px">Objekte ohne Plattform-Kennung (Demo, CRM) sind nicht übergebbar.</div>':'');
- $('uebzu').onclick=()=>{UEB.zu=true;UEB.auf=false;uebMalen()};$('uebsm').onclick=()=>uebSammeln(!UEB.sm);
+ $('uebzu').onclick=()=>skListe(false);$('uebsm').onclick=()=>uebSammeln(!UEB.sm);
  el.querySelectorAll('.ul div.gk').forEach(d=>d.onclick=e=>{const w=e.target.dataset.wt,t=d.dataset.t;if(w!=null){UEB.ids=UEB.ids.filter(id=>{const n=byId[id];return!n||uebTyp(n)!==w});UEB.hinweis='';uebMalen();return}if(UEB.tzu.has(t))UEB.tzu.delete(t);else UEB.tzu.add(t);uebMalen()});
  el.querySelectorAll('.ul div[data-i]').forEach(d=>{d.onclick=e=>{const w=e.target.dataset.w;if(w!=null){uebHl(-1);uebWeg(N[+w]);return}suSpringen(N[+d.dataset.i]);if(perTouch()){const i=+d.dataset.i;uebHl(i);clearTimeout(uebHl.t);uebHl.t=setTimeout(()=>{if(UEB.hl===i)uebHl(-1)},2500)}};d.onmouseenter=()=>{if(!perTouch())uebHl(+d.dataset.i)};d.onmouseleave=()=>{if(!perTouch())uebHl(-1)}});
  const sv2=$('uebsv');if(sv2)sv2.onclick=()=>uebDazu(uebSichtbar(),'sichtbar');
@@ -4521,15 +4525,104 @@ const uebRing=(()=>{const g=new T.BufferGeometry(),mat=new T.ShaderMaterial({tra
 const UEB_BLAU=new T.Color(0x3d9bff),UEB_HELL=new T.Color(0xffffff);
 function uebRingBauen(){const M=uebRing,L=uebN();if(UEB.hl>=0&&N[UEB.hl]&&!L.includes(N[UEB.hl]))L.push(N[UEB.hl]);M.L=L;const n=L.length;
  if(M.n<n||!M.g.attributes.position){M.g.dispose();M.g=new T.BufferGeometry();const c=Math.max(16,n*2);['position',3,'gr',1,'puls',1,'farbe',3].forEach((x,i,arr)=>{if(i%2===0)M.g.setAttribute(x,new T.BufferAttribute(new Float32Array(c*arr[i+1]),arr[i+1]).setUsage(T.DynamicDrawUsage))});M.p.geometry=M.g;M.n=c}
- const F=M.g.attributes.farbe.array,U=M.g.attributes.puls.array;L.forEach((m,i)=>{const h=m.i===UEB.hl,c=h?UEB_HELL:UEB_BLAU;F[3*i]=c.r;F[3*i+1]=c.g;F[3*i+2]=c.b;U[i]=h?1:0});
+ const F=M.g.attributes.farbe.array,U=M.g.attributes.puls.array;const alleH=Date.now()<(UEB.leucht||0);L.forEach((m,i)=>{const h=m.i===UEB.hl||alleH,c=h?UEB_HELL:UEB_BLAU;F[3*i]=c.r;F[3*i+1]=c.g;F[3*i+2]=c.b;U[i]=h?1:0});
  M.g.setDrawRange(0,n);M.g.attributes.farbe.needsUpdate=M.g.attributes.puls.needsUpdate=true;M.p.visible=n>0;dirty=true}
 function uebRingSetzen(jetzt){const M=uebRing;if(!M.p.visible)return;const P=M.g.attributes.position.array,G=M.g.attributes.gr.array;
  M.L.forEach((m,i)=>{P[3*i]=m.pos.x;P[3*i+1]=m.pos.y;P[3*i+2]=m.pos.z;G[i]=m.s>.05?m.r*m.s*(m.i===UEB.hl?3.6:2.7):0});
  M.g.attributes.position.needsUpdate=M.g.attributes.gr.needsUpdate=true;M.mat.uniforms.sk.value=renderer.domElement.height*(ST.on&&ST.tb?.5:1)/(2*Math.tan(cam.fov*Math.PI/360));M.mat.uniforms.zt.value=jetzt/1000;
- if(UEB.hl>=0&&jetzt-(M.pt||0)>66){M.pt=jetzt;dirty=true}}
+ if((UEB.hl>=0||Date.now()<(UEB.leucht||0))&&jetzt-(M.pt||0)>66){M.pt=jetzt;dirty=true}}
 addEventListener('keydown',e=>{const tg=e.target;if(tg.tagName==='TEXTAREA'||tg.tagName==='SELECT'||(tg.tagName==='INPUT'&&!/range|checkbox|button|file/.test(tg.type))||tg.isContentEditable)return;
  if(e.ctrlKey||e.altKey||e.metaKey||e.repeat||DM.on||U||!N.some(n=>n.o.dx))return;
  if(e.code==='KeyS'){e.preventDefault();uebSammeln(!UEB.sm)}else if(e.code==='KeyU'&&sel>=0&&N[sel]){e.preventDefault();if(N[sel].o.dx)uebDazu([N[sel]],'Taste U');else{UEB.hinweis='nicht übergebbar (ohne Plattform-Kennung)';uebMalen()}}});
+// ---------- Version 123 (Wunsch des Nutzers): Sammelkugel – gesammelte Objekte fliegen als Kopie in eine kristalline Kugel unten rechts ----------
+// Die Originale bleiben im Raum. Bis 20 Objekte feste Größe, darüber wächst die Kugel weich, ab 40 nur noch Kristallsplitter in Typfarbe (Anzahl unter der Kugel).
+// Rechtsklick = Liste (#ueb), Klick auf den Aufhänger (Kappe + Öse wie bei einer Christbaumkugel) = Sammelmodus, Klick auf die Kugel = gesammelte Objekte leuchten im Raum auf (Touch: Tippen = Liste).
+// Eigene kleine three.js-Szene im Canvas #skugel (zweiter Renderer, Geometrien aus geo() geteilt); Abgleich mit UEB.ids in uebMalen, damit alle Wege (S, U, ＋, DeepClean, Suche …) gleich wirken.
+const SKG={on:false,r:null,sc:null,cam:null,kopien:new Map(),gr:1,W:0,raf:0,liste:false,nRef:null,blink:0,meshes:[],bau:true,tl:0,splitter:false};
+const SK_E=new T.Color(0x3d9bff),SK_BASIS=132,SK_FEST=20,SK_SYMBOL=40,SK_FLUG=560,SK_RI=.7;
+function skZiel(n){return n<=SK_FEST?1:n<=SK_SYMBOL?1+.45*(n-SK_FEST)/(SK_SYMBOL-SK_FEST):1.45+.3*(1-Math.exp(-(n-SK_SYMBOL)/150))}
+function skTextur(f){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');f(g);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
+function skAufbau(){if(SKG.r)return;const c=$('skugel');
+ SKG.r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:!TABLET,premultipliedAlpha:true});SKG.r.setPixelRatio(Math.min(PR_MAX,devicePixelRatio||1));SKG.r.outputEncoding=T.sRGBEncoding;SKG.r.setClearColor(0,0);
+ const sc=SKG.sc=new T.Scene(),cam=SKG.cam=new T.PerspectiveCamera(30,1,.1,50);cam.position.set(0,.2,5.3);cam.lookAt(0,.2,0);
+ sc.add(new T.AmbientLight(0xffffff,.75));const l1=new T.DirectionalLight(0xffffff,1.1);l1.position.set(-.45,.6,.65);sc.add(l1);const l2=new T.DirectionalLight(0xbfe3ff,.5);l2.position.set(.8,-.3,.4);sc.add(l2);
+ // Kristall: facettierte Glashülle (Rückseite zuerst, Vorderseite nach den Kopien), feine Facettenkanten, Randschein und Glanzpunkt
+ const ico=new T.IcosahedronGeometry(1,2);
+ const glas=o=>new T.MeshPhongMaterial({color:0xd6ecff,specular:0xffffff,shininess:110,flatShading:true,transparent:true,opacity:o.op,depthWrite:false,side:o.side,emissive:0x0b1a2c});
+ const hinten=new T.Mesh(ico,glas({op:.07,side:T.BackSide}));hinten.renderOrder=0;sc.add(hinten);
+ const vorn=new T.Mesh(ico,glas({op:.13,side:T.FrontSide}));vorn.renderOrder=5;sc.add(vorn);
+ const kanten=new T.LineSegments(new T.EdgesGeometry(ico,1),new T.LineBasicMaterial({color:0xe8f4ff,transparent:true,opacity:.16,depthWrite:false}));kanten.renderOrder=6;sc.add(kanten);
+ const rand=new T.Sprite(new T.SpriteMaterial({map:skTextur(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(190,225,255,0)');r.addColorStop(.72,'rgba(190,225,255,0.02)');r.addColorStop(.86,'rgba(210,236,255,0.30)');r.addColorStop(.9,'rgba(235,246,255,0.42)');r.addColorStop(.94,'rgba(150,190,230,0.22)');r.addColorStop(.97,'rgba(45,75,115,0.30)');r.addColorStop(1,'rgba(45,75,115,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}),transparent:true,depthWrite:false,depthTest:false}));
+ rand.scale.set(2.22,2.22,1);rand.renderOrder=7;sc.add(rand);
+ const glanz=new T.Sprite(new T.SpriteMaterial({map:skTextur(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,0.95)');r.addColorStop(.25,'rgba(255,255,255,0.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}),transparent:true,depthWrite:false,depthTest:false}));
+ glanz.position.set(-.42,.5,1.05);glanz.scale.set(.42,.3,1);glanz.renderOrder=8;sc.add(glanz);
+ // Aufhänger: Kappe (gerippt, kristallin) und Öse; leuchtet im Sammelmodus
+ const kap=new T.Group();kap.position.y=.97;sc.add(kap);
+ const kapMat=new T.MeshPhongMaterial({color:0xd6ecff,specular:0xffffff,shininess:120,flatShading:true,transparent:true,opacity:.42,depthWrite:false,emissive:0x0b1a2c});
+ const kg=new T.CylinderGeometry(.2,.25,.17,12,1);const k1=new T.Mesh(kg,kapMat);k1.position.y=.06;k1.renderOrder=9;kap.add(k1);
+ const kk=new T.LineSegments(new T.EdgesGeometry(kg),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.45,depthWrite:false}));kk.position.y=.06;kk.renderOrder=10;kap.add(kk);
+ const oese=new T.Mesh(new T.TorusGeometry(.1,.026,8,28),kapMat);oese.position.y=.25;oese.renderOrder=9;kap.add(oese);
+ SKG.teile={hinten,vorn,kanten,rand,glanz,kap,kapMat,kk};
+ SKG.inhalt=new T.Group();SKG.inhalt.rotation.x=.18;sc.add(SKG.inhalt);
+ c.addEventListener('contextmenu',e=>{e.preventDefault();skListe(!SKG.liste)});
+ c.addEventListener('click',e=>{const w=skWo(e);if(w==='kappe')uebSammeln(!UEB.sm);else if(w==='kugel'){if(perTouch())skListe(!SKG.liste);else skLeuchten()}});
+ c.addEventListener('pointermove',e=>{const w=skWo(e);c.style.cursor=w?'pointer':'default'});
+ c.addEventListener('dragstart',e=>{const L=uebN();if(!L.length||window.parent!==window){e.preventDefault();return}const txt=JSON.stringify(uebInhalt(L));try{e.dataTransfer.setData('text/plain',txt);e.dataTransfer.setData('text',txt);e.dataTransfer.effectAllowed='copyMove'}catch(_){}UEB.zieh=txt.length});
+ c.addEventListener('dragend',e=>{let w='';try{w=e.dataTransfer.dropEffect}catch(_){}UEB.hinweis=w&&w!=='none'?'vom Ziel angenommen':'Ziel hat nicht bestätigt – im Ziel nachsehen';uebMalen()})}
+// Bildschirmlage von Kugelmitte und Kappe (CSS-Pixel im Fenster)
+function skPunkt(x,y,z){const c=$('skugel').getBoundingClientRect(),v=new T.Vector3(x,y,z).project(SKG.cam);return{x:c.left+(v.x+1)/2*c.width,y:c.top+(1-v.y)/2*c.height}}
+function skWo(e){if(!SKG.cam)return'';const m=skPunkt(0,0,0),k=skPunkt(0,1.12,0),rand=skPunkt(1,0,0),R=Math.abs(rand.x-m.x),kr=R*.3;
+ if(Math.hypot(e.clientX-k.x,e.clientY-k.y)<kr)return'kappe';if(Math.hypot(e.clientX-m.x,e.clientY-m.y)<R*1.02)return'kugel';return''}
+function skListe(an){SKG.liste=!!an;if(an){UEB.zu=false;UEB.auf=$('prof').style.display==='block'}uebMalen()}
+function skLeuchten(){if(!UEB.ids.length){UEB.hinweis='leer – S drücken und Objekte anklicken';uebMalen();return}UEB.leucht=Date.now()+1800;uebRingBauen();clearTimeout(skLeuchten.t);skLeuchten.t=setTimeout(()=>{UEB.leucht=0;uebRingBauen()},1850)}
+function skTitel(n){return(n?n+(n===1?' Objekt':' Objekte')+' in der Übergabeliste':'Sammelkugel (Übergabeliste, leer)')+'\nRechtsklick = Liste · Klick auf den Aufhänger = Sammelmodus (S) · Klick auf die Kugel = im Raum zeigen'+(window.parent===window&&n?' · Ziehen = in eine andere 3DEXPERIENCE-App':'')}
+// Abgleich: neue Objekte fliegen hinein, entfernte verblassen; nach neuem Laden (andere Objekte) ohne Flug
+function skAbgleich(L,zeigen){const c=$('skugel'),zl=$('skzahl');SKG.on=zeigen;c.style.display=zl.style.display=zeigen?'block':'none';if(!zeigen){cancelAnimationFrame(SKG.raf);SKG.raf=0;return}
+ skAufbau();const jetzt=performance.now(),still=SKG.nRef!==N;SKG.nRef=N;const ids=new Set(L.map(n=>n.id));
+ SKG.kopien.forEach((k,id)=>{if(!ids.has(id)&&!k.weg){k.weg=jetzt+Math.min(400,SKG.kopien.size*12)*Math.random();SKG.bau=true}if(ids.has(id)&&k.weg){k.weg=0;k.da=jetzt}});
+ const neu=L.filter(n=>!SKG.kopien.has(n.id));let i=0;const sp=Math.min(22,360/Math.max(1,neu.length));
+ neu.forEach(n=>{const k={n,id:n.id,da:jetzt,weg:0,ph:Math.random()*6.3,ax:new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize()};
+  if(!still&&i<40){k.da=jetzt+SK_FLUG+i*sp;skFlug(n,i*sp)}else if(!still)k.da=jetzt+SK_FLUG+Math.min(40,i)*sp;i++;SKG.kopien.set(n.id,k);SKG.bau=true});
+ c.title=skTitel(L.length);zl.textContent=L.length?L.length+'':'';zl.title=c.title;c.draggable=window.parent===window&&L.length>0;
+ if(UEB.hinweis&&UEB.hinweis!==SKG.hin&&!SKG.liste){const hb=$('skhin');hb.textContent=UEB.hinweis;hb.style.bottom=(44+(SKG.W||SK_BASIS)*.45)+'px';hb.style.right=(14+(SKG.W||SK_BASIS))+'px';hb.classList.add('an');clearTimeout(skAbgleich.t);skAbgleich.t=setTimeout(()=>hb.classList.remove('an'),2600)}SKG.hin=UEB.hinweis;
+ c.classList.toggle('sm',UEB.sm);if(!SKG.raf)SKG.raf=requestAnimationFrame(skTick)}
+// Flug als Kopie: Startpunkt = Bildschirmlage des Originals (sonst oberhalb der Kugel), Bogen, ~0,56 s
+function skFlug(n,verz){const r=cv.getBoundingClientRect(),m=skPunkt(0,0,0);let x0,y0;cam.updateMatrixWorld();const v=n.pos.clone().project(cam);
+ let gr=18;if(sichtbar(n)&&n.s>.05&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1){x0=r.left+(v.x+1)/2*r.width;y0=r.top+(1-v.y)/2*r.height;
+  const e=n.pos.clone().addScaledVector(new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1),(n.r||1)*n.s).project(cam);gr=Math.max(18,Math.min(90,Math.abs(e.y-v.y)/2*r.height*2*.8))}else{x0=m.x-60;y0=m.y-220}
+ const d=document.createElement('div'),col='#'+(n.col&&n.col.getHexString?n.col.getHexString():'7cc4ff'),eckig=/box|bar|book|folder|zettel|klemmbrett|cube|wuerfel/.test(n.form);d.className='skflug';
+ d.style.background='radial-gradient(circle at 35% 30%,#fff 0,'+col+' 38%,'+col+' 70%,rgba(0,0,0,.25) 100%)';d.style.boxShadow='0 0 10px '+col+',0 0 2px #fff';d.style.borderRadius=eckig?'3px':'50%';
+ d.style.width=d.style.height=gr+'px';document.body.appendChild(d);const dx=m.x-x0,dy=m.y-y0,hub=-Math.min(170,40+Math.hypot(dx,dy)*.28),s1=12/gr;
+ const P=[0,.25,.5,.75,1].map(t=>{const b=4*t*(1-t);return{transform:'translate('+(x0+dx*t-gr/2)+'px,'+(y0+dy*t+hub*b-gr/2)+'px) scale('+(1+(s1-1)*t*t)+') rotate('+(t*220)+'deg)',opacity:t<.92?1:.4}});
+ if(!d.animate){d.remove();return}const a=d.animate(P,{duration:SK_FLUG,delay:verz,easing:'cubic-bezier(.45,.05,.55,.95)',fill:'both'});SKG.flug=(SKG.flug||0)+1;
+ a.onfinish=()=>{d.remove();SKG.flug--;SKG.blink=performance.now()}}
+// Platz in der Kugel: Spirale im Volumen (gleichmäßig), Größe nach Anzahl
+function skSlot(i,n,out){const gold=Math.PI*(3-Math.sqrt(5)),r=SK_RI*Math.cbrt((i+.5)/n),y=1-2*(i+.5)/n,q=Math.sqrt(Math.max(0,1-y*y)),a=i*gold;return out.set(Math.cos(a)*q*r,y*r,Math.sin(a)*q*r)}
+function skBauen(){SKG.meshes.forEach(m=>{SKG.inhalt.remove(m);m.dispose()});SKG.meshes=[];const K=[...SKG.kopien.values()],n=K.filter(k=>!k.weg).length||1;SKG.splitter=K.length>SK_SYMBOL;SKG.bau=false;
+ const gruppen=new Map();K.forEach(k=>{const f=SKG.splitter?'~splitter':(k.n.tex?'kugel':k.n.form);if(!gruppen.has(f))gruppen.set(f,[]);gruppen.get(f).push(k)});
+ K.forEach((k,i)=>{k.slot=skSlot(i,K.length,new T.Vector3())});
+ gruppen.forEach((L,f)=>{let g;if(f==='~splitter')g=SKG.splitterGeo||(SKG.splitterGeo=new T.OctahedronGeometry(1,0));else if(f==='kugel')g=SKG.kugelGeo||(SKG.kugelGeo=new T.SphereGeometry(1,16,12));else g=geo(f,true);
+  if(!g.boundingSphere)g.computeBoundingSphere();const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.35,metalness:.1,flatShading:f==='~splitter',vertexColors:!!g.attributes.color});
+  const m=new T.InstancedMesh(g,mat,L.length);m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);m.renderOrder=2;m.userData.L=L;m.userData.gr=(g.boundingSphere&&g.boundingSphere.radius)||1;
+  L.forEach((k,j)=>m.setColorAt(j,k.n.col||UEB_BLAU));SKG.inhalt.add(m);SKG.meshes.push(m)})}
+const _skM=new T.Matrix4(),_skQ=new T.Quaternion(),_skS=new T.Vector3(),_skP=new T.Vector3();
+function skTick(jetzt){SKG.raf=0;if(!SKG.on)return;if(document.hidden){SKG.raf=requestAnimationFrame(skTick);return}
+ if(TABLET&&jetzt-SKG.tl<30){SKG.raf=requestAnimationFrame(skTick);return}const dt=Math.min(.1,(jetzt-(SKG.tl||jetzt))/1000);SKG.tl=jetzt;
+ // aufgeräumte Kopien entfernen
+ let weg=false;SKG.kopien.forEach((k,id)=>{if(k.weg&&jetzt-k.weg>380){SKG.kopien.delete(id);weg=true}});if(weg)SKG.bau=true;if(SKG.bau)skBauen();
+ const K=[...SKG.kopien.values()],aktiv=K.filter(k=>!k.weg).length,ziel=skZiel(aktiv);SKG.gr+=(ziel-SKG.gr)*Math.min(1,dt*3);
+ const W=Math.round(SK_BASIS*SKG.gr/2)*2,c=$('skugel');if(W!==SKG.W){SKG.W=W;SKG.r.setSize(W,W,true);c.style.width=c.style.height=W+'px';const zl=$('skzahl');zl.style.width=W+'px';zl.style.bottom=(44+W*.035)+'px'}
+ const ueb=$('ueb');if(ueb.style.display!=='none')ueb.style.bottom=(44+W+4)+'px';
+ const groesse=(SKG.splitter?.5:.52)/Math.cbrt(Math.max(1,K.length))*(SKG.splitter?.75:1),t=jetzt/1000;
+ SKG.inhalt.rotation.y=t*.22;
+ SKG.meshes.forEach(m=>{const gr=m.userData.gr;m.userData.L.forEach((k,j)=>{let f=1;
+   if(jetzt<k.da)f=0;else{const a=Math.min(1,(jetzt-k.da)/260),s1=1.70158;f=1+(s1+1)*Math.pow(a-1,3)+s1*Math.pow(a-1,2)}
+   const p=_skP.copy(k.slot);if(k.weg){const a=Math.min(1,Math.max(0,(jetzt-k.weg)/360));f*=1-a;p.multiplyScalar(1+a*.8);p.y+=a*.5}
+   p.y+=Math.sin(t*.9+k.ph)*.025;_skQ.setFromAxisAngle(k.ax,t*.6+k.ph);const s=Math.max(1e-4,groesse*f/gr);_skS.set(s,s,s);_skM.compose(p,_skQ,_skS);m.setMatrixAt(j,_skM)});m.instanceMatrix.needsUpdate=true});
+ // Sammelmodus: Aufhänger leuchtet blau und pulsiert; Ankunft: kurzes Aufblitzen der Hülle
+ const T_=SKG.teile,an=UEB.sm,pu=an?.55+.45*Math.sin(t*4):0;T_.kapMat.emissive.setHex(0x0b1a2c).lerp(SK_E,pu);T_.kapMat.opacity=an?.75:.42;T_.kk.material.color.setHex(an?0x9fd4ff:0xffffff);
+ const bl=Math.max(0,1-(jetzt-SKG.blink)/300);T_.vorn.material.opacity=.13+.12*bl;T_.rand.material.opacity=.85+.15*bl;T_.kanten.material.opacity=.16+.2*bl;
+ SKG.r.render(SKG.sc,SKG.cam);SKG.raf=requestAnimationFrame(skTick)}
 // „＋“ in Zeilen der Handlungsliste und des Lageberichts: betroffene, übergebbare Objekte dazu
 function uebPlus(m){const L=(m.ids||[]).map(id=>byId[id]).filter(n=>n&&n.o.dx);return L.length?'<span class="uep" data-u="'+esc(L.map(n=>n.id).join('\u0001'))+'" title="'+L.length+' betroffene Objekt'+(L.length>1?'e':'')+' zur Übergabeliste">＋</span>':''}
 document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('.uep');if(!u)return;e.stopPropagation();e.preventDefault();uebDazu(u.dataset.u.split('\u0001').map(id=>byId[id]),'Handlungsliste')},true);
