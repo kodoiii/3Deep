@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="125">
+<meta name="4deep-darstellung" content="126">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -229,7 +229,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 125 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 126 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -4558,13 +4558,16 @@ function skAufbau(){if(SKG.r)return;const c=$('skugel');
  rand.scale.set(2.22,2.22,1);rand.renderOrder=7;sc.add(rand);
  const glanz=new T.Sprite(new T.SpriteMaterial({map:skTextur(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,255,255,0.95)');r.addColorStop(.25,'rgba(255,255,255,0.35)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}),transparent:true,depthWrite:false,depthTest:false}));
  glanz.position.set(-.42,.5,1.05);glanz.scale.set(.42,.3,1);glanz.renderOrder=8;sc.add(glanz);
- SKG.teile={hinten,vorn,kanten,rand,glanz};
+ /* Version 126: blauer Leuchtschein im Sammelmodus (Ring hinter dem Rand, auch auf hellem Grund blau) */
+ const schein=new T.Sprite(new T.SpriteMaterial({map:skTextur(g=>{const r=g.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(30,130,255,0)');r.addColorStop(.7,'rgba(30,130,255,0.06)');r.addColorStop(.8,'rgba(30,130,255,0.85)');r.addColorStop(.86,'rgba(40,140,255,0.55)');r.addColorStop(.94,'rgba(40,140,255,0.15)');r.addColorStop(1,'rgba(40,140,255,0)');g.fillStyle=r;g.fillRect(0,0,128,128)}),transparent:true,depthWrite:false,depthTest:false,opacity:0}));
+ schein.scale.set(2.46,2.46,1);schein.renderOrder=-1;sc.add(schein);
+ SKG.teile={hinten,vorn,kanten,rand,glanz,schein};
  SKG.inhalt=new T.Group();SKG.inhalt.rotation.x=.18;sc.add(SKG.inhalt);
  c.addEventListener('contextmenu',e=>{e.preventDefault();skListe(!SKG.liste)});
  c.addEventListener('click',e=>{if(skWo(e)!=='kugel')return;if(perTouch())skListe(!SKG.liste);else uebSammeln(!UEB.sm)});
  c.addEventListener('pointermove',e=>{const w=skWo(e);c.style.cursor=w?'pointer':'default';if(!perTouch()&&e.pointerType!=='touch')skLeuchten(w==='kugel')});c.addEventListener('pointerleave',()=>skLeuchten(false));
- c.addEventListener('dragstart',e=>{const L=uebN();if(!L.length||window.parent!==window){e.preventDefault();return}const txt=JSON.stringify(uebInhalt(L));try{e.dataTransfer.setData('text/plain',txt);e.dataTransfer.setData('text',txt);e.dataTransfer.effectAllowed='copyMove'}catch(_){}UEB.zieh=txt.length});
- c.addEventListener('dragend',e=>{let w='';try{w=e.dataTransfer.dropEffect}catch(_){}UEB.hinweis=w&&w!=='none'?'vom Ziel angenommen':'Ziel hat nicht bestätigt – im Ziel nachsehen';uebMalen()})}
+ c.addEventListener('dragstart',e=>{const L=uebN();if(!L.length||window.parent!==window){e.preventDefault();return}skZiehbild(e,e.clientX,e.clientY);skFern('zieht');const txt=JSON.stringify(uebInhalt(L));try{e.dataTransfer.setData('text/plain',txt);e.dataTransfer.setData('text',txt);e.dataTransfer.effectAllowed='copyMove'}catch(_){}UEB.zieh=txt.length});
+ c.addEventListener('dragend',e=>{skFern('zurueck');let w='';try{w=e.dataTransfer.dropEffect}catch(_){}UEB.hinweis=w&&w!=='none'?'vom Ziel angenommen':'Ziel hat nicht bestätigt – im Ziel nachsehen';uebMalen()})}
 // Bildschirmlage von Kugelmitte und Kappe (CSS-Pixel im Fenster)
 function skPunkt(x,y,z){const c=$('skugel').getBoundingClientRect(),v=new T.Vector3(x,y,z).project(SKG.cam);return{x:c.left+(v.x+1)/2*c.width,y:c.top+(1-v.y)/2*c.height}}
 function skWo(e){if(!SKG.cam)return'';const m=skPunkt(0,0,0),rand=skPunkt(1,0,0),R=Math.abs(rand.x-m.x);
@@ -4585,9 +4588,17 @@ function skAbgleich(L,zeigen){const c=$('skugel'),zl=$('skzahl');SKG.on=zeigen;c
 // Version 125 (Wunsch des Nutzers, Adapter 58): eingebettet meldet 4Deep Lage und Größe der Kugel; das Widget legt eine unsichtbare Ziehfläche darüber, damit die Kugel
 // direkt in eine andere App bzw. einen anderen Dashboard-Reiter gezogen werden kann (Ziehen aus dem iframe schaltet keinen Reiter um, Adapter 54). Klick, Rechtsklick und
 // Maus darüber kommen als {quelle:'3deep-adapter',kugel:'klick'|'rechts'|'ueber'|'weg'} zurück.
-function skMelden(){if(window.parent===window)return;let k=null;if(SKG.on&&SKG.cam){const m=skPunkt(0,0,0),r=skPunkt(1,0,0);k={x:Math.round(m.x),y:Math.round(m.y),d:Math.round(Math.abs(r.x-m.x)*2.1),titel:$('skugel').title+'\nZiehen = Objekte in eine andere App übergeben (anderer Reiter: über den Reiter ziehen, kurz warten)'}}
+function skMelden(){if(window.parent===window)return;let k=null;if(SKG.on&&SKG.cam){const m=skPunkt(0,0,0),r=skPunkt(1,0,0),cb=$('skugel').getBoundingClientRect();k={x:Math.round(m.x),y:Math.round(m.y),d:Math.round(Math.abs(r.x-m.x)*2.1),bx:Math.round(cb.left),by:Math.round(cb.top),titel:$('skugel').title+'\nZiehen = Objekte in eine andere App übergeben (anderer Reiter: über den Reiter ziehen, kurz warten)'}}
  const s=JSON.stringify(k);if(s===SKG.gemeldet)return;SKG.gemeldet=s;try{window.parent.postMessage({quelle:'3deep',kugel:k},'*')}catch(_){}}
-function skFern(a){if(!SKG.on)return;if(a==='klick'){if(perTouch())skListe(!SKG.liste);else uebSammeln(!UEB.sm)}else if(a==='rechts')skListe(!SKG.liste);else if(a==='ueber')skLeuchten(true);else if(a==='weg')skLeuchten(false)}
+// Version 126 (Wunsch des Nutzers): Kugel „klebt“ beim Ziehen an der Maus – Ziehbild = Schnappschuss der Kugel (darf den Frame verlassen, folgt bis zum Reiter);
+// die Kugel im Raum wird währenddessen blass. Eingebettet schickt 4Deep den Schnappschuss ans Widget ({quelle:'3deep',kugelBild:dataURL}), höchstens alle 1,5 s bzw. bei neuer Anzahl.
+function skSchnapp(){const c=$('skugel'),W=SKG.W||SK_BASIS;let b=SKG.bildC;if(!b){b=SKG.bildC=document.createElement('canvas');b.style.cssText='position:fixed;left:-9999px;top:0;pointer-events:none';document.body.appendChild(b)}
+ if(b.width!==W){b.width=b.height=W}const g=b.getContext('2d');g.clearRect(0,0,W,W);g.drawImage(c,0,0,W,W);return b}
+function skBildMelden(jetzt){if(SKG.zieht)return;const n=SKG.kopien.size;if(n===SKG.bildN&&jetzt-(SKG.bildT||0)<1500)return;if(jetzt-(SKG.bildT||0)<400)return;SKG.bildN=n;SKG.bildT=jetzt;
+ const b=skSchnapp();if(window.parent!==window&&SKG.on){try{window.parent.postMessage({quelle:'3deep',kugelBild:b.toDataURL('image/png')},'*')}catch(_){}}}
+function skZiehbild(e,x,y){try{const b=SKG.bildC||skSchnapp(),r=$('skugel').getBoundingClientRect();e.dataTransfer.setDragImage(b,Math.round(x-r.left),Math.round(y-r.top))}catch(_){}}
+function skFern(a){if(!SKG.on)return;if(a==='zieht'||a==='zurueck'){SKG.zieht=a==='zieht';const c=$('skugel'),z=$('skzahl');c.style.transition=z.style.transition='opacity .25s';c.style.opacity=z.style.opacity=SKG.zieht?.18:1;if(SKG.zieht)skLeuchten(false);return}
+ if(a==='klick'){if(perTouch())skListe(!SKG.liste);else uebSammeln(!UEB.sm)}else if(a==='rechts')skListe(!SKG.liste);else if(a==='ueber')skLeuchten(true);else if(a==='weg')skLeuchten(false)}
 // Flug als Kopie: Startpunkt = Bildschirmlage des Originals (sonst oberhalb der Kugel), Bogen, ~0,56 s
 function skFlug(n,verz){const r=cv.getBoundingClientRect(),m=skPunkt(0,0,0);let x0,y0;cam.updateMatrixWorld();const v=n.pos.clone().project(cam);
  let gr=18;if(sichtbar(n)&&n.s>.05&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1){x0=r.left+(v.x+1)/2*r.width;y0=r.top+(1-v.y)/2*r.height;
@@ -4623,9 +4634,9 @@ function skTick(jetzt){SKG.raf=0;if(!SKG.on)return;if(document.hidden){SKG.raf=r
    p.y+=Math.sin(t*.9+k.ph)*.025;_skQ.setFromAxisAngle(k.ax,t*.6+k.ph);const s=Math.max(1e-4,groesse*f/gr);_skS.set(s,s,s);_skM.compose(p,_skQ,_skS);m.setMatrixAt(j,_skM)});m.instanceMatrix.needsUpdate=true});
  // Sammelmodus: Rand und Facettenkanten blau, pulsierend; Ankunft: kurzes Aufblitzen der Hülle
  const T_=SKG.teile,an=UEB.sm,pu=an?.6+.4*Math.sin(t*4):0,bl=Math.max(0,1-(jetzt-SKG.blink)/300);
- T_.rand.material.color.setRGB(1-.7*pu,1-.35*pu,1);T_.kanten.material.color.setRGB(1-.6*pu,1-.25*pu,1);
- T_.vorn.material.opacity=.13+.12*bl+.06*pu;T_.rand.material.opacity=Math.min(1,.85+.15*bl+.15*pu);T_.kanten.material.opacity=.16+.2*bl+.3*pu;
- SKG.r.render(SKG.sc,SKG.cam);skMelden();SKG.raf=requestAnimationFrame(skTick)}
+ T_.rand.material.color.setRGB(1-.82*pu,1-.42*pu,1);T_.kanten.material.color.setRGB(1-.8*pu,1-.38*pu,1);T_.schein.material.opacity=an?.45+.55*Math.max(0,Math.sin(t*4)):0;T_.vorn.material.color.setRGB(.84-.4*pu,.93-.2*pu,1);
+ T_.vorn.material.opacity=.13+.12*bl+.06*pu;T_.rand.material.opacity=Math.min(1,.85+.15*bl+.15*pu);T_.kanten.material.opacity=.16+.2*bl+.5*pu;
+ SKG.r.render(SKG.sc,SKG.cam);skBildMelden(jetzt);skMelden();SKG.raf=requestAnimationFrame(skTick)}
 // „＋“ in Zeilen der Handlungsliste und des Lageberichts: betroffene, übergebbare Objekte dazu
 function uebPlus(m){const L=(m.ids||[]).map(id=>byId[id]).filter(n=>n&&n.o.dx);return L.length?'<span class="uep" data-u="'+esc(L.map(n=>n.id).join('\u0001'))+'" title="'+L.length+' betroffene Objekt'+(L.length>1?'e':'')+' zur Übergabeliste">＋</span>':''}
 document.addEventListener('click',e=>{const u=e.target.closest&&e.target.closest('.uep');if(!u)return;e.stopPropagation();e.preventDefault();uebDazu(u.dataset.u.split('\u0001').map(id=>byId[id]),'Handlungsliste')},true);

@@ -1,4 +1,6 @@
-/* 3Deep-Widget, Adapter Version 58.
+/* 3Deep-Widget, Adapter Version 59.
+   Adapter 59 (Wunsch des Nutzers, 7.12.2026): Sammelkugel „klebt“ beim Ziehen an der Maus – Ziehbild = Schnappschuss der Kugel ({quelle:'3deep', kugelBild:dataURL}),
+   es folgt der Maus auch aus dem Frame heraus bis zum Reiter; währenddessen meldet der Adapter 'zieht'/'zurueck', damit 4Deep die Kugel blass zeigt.
    Adapter 58 (Wunsch des Nutzers, 7.12.2026): Sammelkugel der 4Deep-Darstellung direkt in eine andere App bzw. einen anderen Reiter ziehen. 4Deep meldet die Lage der Kugel,
    der Adapter legt eine unsichtbare runde Ziehfläche darüber (Ziehen beginnt im Widget-Dokument wie beim Griff der Leiste); Klick, Rechtsklick, Maus darüber gehen an 4Deep zurück.
    Adapter 57 (Fehlermeldung des Nutzers, 7.12.2026): Häkchen „Revisionen“ tat still nichts, wenn kein einzelnes Physical Product per Drop geladen war.
@@ -1883,6 +1885,7 @@
     if (m.download) { download(m.download, m.name); return; }
     if (m.uebergabe) { uebergabeGriff(m.uebergabe); return; }   // Adapter 54
     if (m.kugel !== undefined) { kugelFlaeche(m.kugel); return; }   // Adapter 58
+    if (typeof m.kugelBild === 'string' && /^data:image\/png;base64,/.test(m.kugelBild)) { var bi = new Image(); bi.onload = function () { S.kugelImg = bi; }; bi.src = m.kugelBild; return; }   // Adapter 59
     if (m.bereit) { S.bereit = true; if (S.wartend) sende(S.wartend); }  // Adapter 31: keine Steuerungsvorgabe mehr, die Darstellung bleibt bei CATIA (Wunsch des Nutzers)
   });
 
@@ -2017,8 +2020,13 @@
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); an('rechts'); });
       el.addEventListener('mouseenter', function () { an('ueber'); });
       el.addEventListener('mouseleave', function () { an('weg'); });
-      el.addEventListener('dragstart', function (ev) { if (!(S.uebListe || []).length) { ev.preventDefault(); return; } an('weg'); uebZiehStart(ev, 'Sammelkugel'); });
-      el.addEventListener('dragend', uebZiehEnde);
+      el.addEventListener('dragstart', function (ev) {
+        if (!(S.uebListe || []).length) { ev.preventDefault(); return; }
+        an('weg'); uebZiehStart(ev, 'Sammelkugel');
+        if (S.kugelImg && S.kugel && S.frame) { var fr = S.frame.getBoundingClientRect(); try { ev.dataTransfer.setDragImage(S.kugelImg, Math.round(ev.clientX - fr.left - (+S.kugel.bx || 0)), Math.round(ev.clientY - fr.top - (+S.kugel.by || 0))); } catch (x) { } }   // Adapter 59
+        an('zieht');
+      });
+      el.addEventListener('dragend', function (ev) { an('zurueck'); uebZiehEnde(ev); });
       document.body.appendChild(el);
       window.addEventListener('resize', function () { kugelFlaeche(S.kugel); });
       if (window.ResizeObserver) new ResizeObserver(function () { kugelFlaeche(S.kugel); }).observe(S.frame);
@@ -2248,7 +2256,7 @@
     clearTimeout(S.neuUhr); laden({ drop: S.zuletzt, nach: true, frisch: true });
   }
   function diagnoseText() {
-    var z = ['3Deep-Widget Diagnose (Adapter 58, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
+    var z = ['3Deep-Widget Diagnose (Adapter 59, Darstellung ' + DARSTELLUNG + '), ' + new Date().toLocaleString('de-DE'), 'Modus: ' + (S.live ? 'live im 3DDashboard' : 'Testmodus (Beispieldaten)'),
       '3DSpace: ' + (S.space || '-') + (S.spaceQuelle ? ' (' + S.spaceQuelle + ')' : ''), 'Rahmen: ' + window.location.href.replace(/token=[^&]*/, 'token=…').slice(0, 300), 'Tenant: ' + (S.tenant || '-'), 'Security Context: ' + (S.ctx || '-') + (S.ctxZahl ? ' (automatisch gewählt, ' + S.ctxZahl + ' verfügbar)' : ''), 'Darstellung: ' + S.viewerUrl + (S.bereit ? ' (bereit)' : ' (noch nicht gemeldet)'), ''];
     z.push('Häkchen (gemerkt, Adapter 50): ' + (S.haekchenGemerkt ? Object.keys(HAEKCHEN_STANDARD).map(function (k) { return k.slice(3) + (S.haekchenGemerkt[k] ? ' an' : ' aus'); }).join(', ') : 'nichts gemerkt (Voreinstellung)'));
     z.push('Zuletzt geöffnet (gemerkt, wird beim Öffnen geladen): ' + (S.letztesGemerkt ? (S.letztesGemerkt.title || '-') + ' [' + S.letztesGemerkt.id + '], ' + (S.letztesGemerkt.art || 'bm') : '-'));
