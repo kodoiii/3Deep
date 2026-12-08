@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="128">
+<meta name="4deep-darstellung" content="129">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -234,7 +234,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 128 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 129 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1927,7 +1927,7 @@ function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;const L=abstand(
  SKY.info.forEach(I=>{marke(firmenName(I.f),R.xa-L*6,I.f.r*2+L*1.2,I.zb,hh*1.2,'#10203c').center.set(.5,.5);marke('Umsatz '+eur(I.u),R.xa-L*6,I.f.r*2+L*.45,I.zb,hh*.75,'#2a3b5c').center.set(.5,.5);
   R.typen.forEach((t,r)=>marke((TY[t]||{}).label||t,R.xa-L*.3,L*.05,I.zs+L*.6+r*R.sp,hh*.75,'#4a5a75').center.set(1,.5))});
  SKY.sammel.forEach(g=>{marke(g.txt,g.x,g.h+L*.5,g.z,hh*.85,'#1f6b38').center.set(.5,.5)});
- legendeOben(esc('Kundenreise · je Firma eine Bahn · Säulen = Umsatz je Quartal · Spuren = Objekte am Datum'+((D.skyline.reiseOhne||[]).length?' (ohne '+D.skyline.reiseOhne.map(t=>(TY[t]||{}).label||t).join(', ')+')':'')+' · ⚠ = Hinweise der Handlungsliste'+(R.t2?' · vorn: Batches der gewählten Billing Sheets (Höhe = Arbeitszeit; glänzend = abgerechnet, matt = noch nicht abgerechnet, Frost = nicht abrechenbar)':'')));if(R.t2)reiseTeppich2Beschriften(R,L,hh)}
+ legendeOben(esc('Kundenreise · je Firma eine Bahn · Säulen = Umsatz je Quartal · Spuren = Objekte am Datum'+((D.skyline.reiseOhne||[]).length?' (ohne '+D.skyline.reiseOhne.map(t=>(TY[t]||{}).label||t).join(', ')+')':'')+' · ⚠ = Hinweise der Handlungsliste'+(R.t2?' · vorn: Batches der gewählten Billing Sheets (Höhe = Arbeitszeit'+(BSW.offen?', nur noch nicht abgerechnet':'')+')':'')));if(R.t2)reiseTeppich2Beschriften(R,L,hh)}
 // ---------- Version 127 (Wunsch des Nutzers): Kundenreise mit zweitem Teppich für Billing Sheets ----------
 // Feld oben links („Billing Sheets“) bzw. Knopf in der Profilkarte eines Billing Sheets: gewählte Billing Sheets zeigen ihre einzelnen Batches (daten.bsBatches, beim CRM-Import gemerkt)
 // auf einem zweiten Teppich vor den Firmenbahnen, gleiche Zeitachse. Eine Spur je Ersteller (Ressource), Säule je Batch (Höhe = Arbeitszeit, unten abrechenbar in der Farbe des
@@ -1939,33 +1939,29 @@ const bswH=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1})+' h',bswD=t=>i
 function bswKandidaten(F){const B=D&&D.bsBatches;if(!B)return[];const fs=new Set(F||(SKY&&SKY.F)||[]);
  return N.filter(n=>n.ty==='tBS'&&B[n.id]&&B[n.id].L.length&&(!fs.size||fs.has(firmaVon(n)))).sort((a,b)=>(firmenName(firmaVon(a))||'').localeCompare(firmenName(firmaVon(b))||'')||(a.t0||0)-(b.t0||0))}
 function bswAuswahl(F){return bswKandidaten(F).filter(n=>BSW.sel.has(n.id)).map(n=>({n,r:D.bsBatches[n.id],farbe:bswFarbe(n.id)}))}
+function bswOffen(x){return x.h>.005&&!x.re}   // noch nicht abgerechnet: abrechenbare Stunden ohne Rechnung
 function bswHaupt(x){const k=Object.keys(x.wer);return k.sort((a,b)=>x.wer[b]-x.wer[a])[0]||'ohne Ersteller'}
 function bswTipp(x){const nb=x.aw-x.h;return x.nr+' · '+bswD(x.t)+' · '+bswH(x.aw)+' Arbeitszeit'+(nb>.005?' ('+bswH(x.h)+' abrechenbar)':'')+' · '+Object.keys(x.wer).join(', ')+(x.re?' · abgerechnet in '+x.re:' · noch nicht abgerechnet')+' · '+x.bs}
 // Aufbau im Layout „Kundenreise“ (aus reise()): liefert die hintere/vordere Kante des Teppichs
 function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*Bz+Bz/2+L*2.2,alle=[];
- BT.forEach(b=>b.r.L.forEach(x=>{x.bs=b.r.nr;alle.push({x,b})}));
+ BT.forEach(b=>b.r.L.forEach(x=>{x.bs=x.bs||b.r.nr;if(!BSW.offen||bswOffen(x))alle.push({x,b})}));if(!alle.length)return null;   /* Version 129: Häkchen „nur noch nicht abgerechnet“ */
  const P=new Map();alle.forEach(({x})=>{const h=bswHaupt(x);if(!P.has(h))P.set(h,{name:h,aw:0,h:0,n:0});const p=P.get(h);p.aw+=x.aw;p.h+=x.h;p.n++});
  let rows=[...P.values()].sort((a,b)=>b.aw-a.aw);if(rows.length>12){const rest={name:'weitere ('+(rows.length-11)+')',aw:0,h:0,n:0,weitere:new Set()};rows.slice(11).forEach(r=>{rest.aw+=r.aw;rest.h+=r.h;rest.n+=r.n;rest.weitere.add(r.name)});rows=rows.slice(0,11).concat(rest)}
  const rowOf=x=>{const h=bswHaupt(x);let i=rows.findIndex(r=>r.name===h);if(i<0)i=rows.length-1;return i};
  const sp2=L*2,zSaeule=z0+L*1.6,zTreppe=z0+L*.7,zr0=z0+L*3.4,z1=zr0+rows.length*sp2+L*.6;
  const bo=new T.Mesh(new T.BoxGeometry(xe-xa+L*2,L*.06,z1-z0),new T.MeshStandardMaterial({color:0xd6ecec,roughness:.9}));bo.position.set((xa+xe)/2,.03,(z0+z1)/2);bo.receiveShadow=true;skyG.add(bo);
  rows.forEach((r,i)=>{if(i%2)return;const st=new T.Mesh(new T.BoxGeometry(xe-xa+L*2,L*.02,sp2),new T.MeshBasicMaterial({color:0xc4e2e2}));st.position.set((xa+xe)/2,L*.065,zr0+i*sp2+sp2/2);skyG.add(st)});
- // Version 128 (Wunsch des Nutzers): Säulen je Batch in drei Oberflächen – unten abrechenbar in der Farbe des Billing Sheets, glänzend = abgerechnet, matt = noch nicht
- // abgerechnet; oben Frost (durchscheinend, hell) = nicht abrechenbar. Feste Höhe: 8 h = L*3,6 (längere Nachweise bis 16 h, darüber gekappt), damit kurze Nachweise unterscheidbar sind.
- const hS=L*3.6/8,bw=Math.max(L*.18,Math.min(L*.55,Q*.16)),m4=new T.Matrix4(),St={},C=new T.Color(),teile={glanz:[],matt:[],frost:[]};
- alle.forEach(({x,b})=>{const aw=Math.max(x.aw,x.h),hg=Math.max(L*.1,Math.min(aw,16)*hS),ha=aw>0?hg*x.h/aw:0,r=rowOf(x),px=isFinite(x.t)?xT(x.t):xa+L*.4,key=r+':'+Math.round(px/(bw*1.15)),k=St[key]=(St[key]||0)+1,
-   pz=zr0+r*sp2+sp2/2+((k-1)%3-1)*bw*1.15;
-  if(ha>1e-4)teile[x.re?'glanz':'matt'].push({x,sx:bw,sy:ha,py:L*.07+ha/2,px,pz,col:b.farbe});
-  if(hg-ha>1e-4)teile.frost.push({x,sx:bw*.96,sy:hg-ha,py:L*.07+ha+(hg-ha)/2,px,pz,col:b.farbe})});
- const MAT={glanz:()=>new T.MeshPhysicalMaterial({color:0xffffff,roughness:.12,metalness:.15,clearcoat:1,clearcoatRoughness:.05}),matt:()=>new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0}),
-  frost:()=>new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,metalness:0,transparent:true,opacity:.5,depthWrite:false})};
- Object.keys(teile).forEach(art=>{const T2=teile[art];if(!T2.length)return;const M=new T.InstancedMesh(new T.BoxGeometry(1,1,1),MAT[art](),T2.length),ba=[];M.frustumCulled=false;M.castShadow=art!=='frost';if(art==='frost')M.renderOrder=3;
-  T2.forEach((t,j)=>{m4.makeScale(t.sx,t.sy,t.sx);m4.setPosition(t.px,t.py,t.pz);M.setMatrixAt(j,m4);C.set(t.col);if(art==='matt')C.offsetHSL(0,-.12,-.04);if(art==='frost')C.lerp(new T.Color(0xffffff),.55);M.setColorAt(j,C);ba[j]=t.x});
-  skyG.add(M);SKY.koerper.push({m:M,ba})});
+ // Version 129 (Wunsch des Nutzers: Oberflächen-Effekte verwirrend): je Batch ein schlichter Block in der Farbe des Billing Sheets, Höhe = Arbeitszeit, ohne Unterschied nach Status.
+ // Feste Höhe: 8 h = L*3,6 (längere Nachweise bis 16 h, darüber gekappt). Offenes zeigt das Häkchen „nur noch nicht abgerechnet“ (BSW.offen).
+ const hS=L*3.6/8,bw=Math.max(L*.18,Math.min(L*.55,Q*.16)),m4=new T.Matrix4(),St={},C=new T.Color(),ba=[],M=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.45}),alle.length);
+ M.frustumCulled=false;M.castShadow=true;
+ alle.forEach(({x,b},j)=>{const aw=Math.max(x.aw,x.h),hg=Math.max(L*.1,Math.min(aw,16)*hS),r=rowOf(x),px=isFinite(x.t)?xT(x.t):xa+L*.4,key=r+':'+Math.round(px/(bw*1.15)),k=St[key]=(St[key]||0)+1,
+   pz=zr0+r*sp2+sp2/2+((k-1)%3-1)*bw*1.15;m4.makeScale(bw,hg,bw);m4.setPosition(px,L*.07+hg/2,pz);M.setMatrixAt(j,m4);M.setColorAt(j,C.set(b.farbe));ba[j]=x});
+ skyG.add(M);SKY.koerper.push({m:M,ba});
  // hinten: Arbeitszeit je Quartal (Säulen) und aufgelaufene Arbeitszeit als Treppe gegen die Sollstunden
  const qs=new Array(nq).fill(0);alle.forEach(({x})=>{if(isFinite(x.t)){const q=quartal(x.t)-q0;if(q>=0&&q<nq)qs[q]+=x.aw}});const qmax=Math.max(1e-9,...qs),Hq=L*3,sq=[];
  qs.forEach((v,j)=>{if(!(v>0))return;const h=Math.max(L*.12,v/qmax*Hq),m=new T.Mesh(new T.BoxGeometry(Q*.6,h,L*.6),new T.MeshStandardMaterial({color:0x17a2a2,roughness:.4,transparent:true,opacity:.8}));m.position.set(xa+(j+.5)*Q,h/2,zSaeule);m.castShadow=true;skyG.add(m);sq.push({x:xa+(j+.5)*Q,h,txt:bswH(v)})});
- const soll=BT.every(b=>b.r.soll>0)?BT.reduce((a,b)=>a+b.r.soll,0):0,sum=alle.reduce((a,{x})=>a+x.aw,0),sumH=alle.reduce((a,{x})=>a+x.h,0),Ht=L*4.2,ymax=Math.max(sum,soll)||1,yT=v=>L*.1+v/ymax*Ht;
+ const soll=!BSW.offen&&BT.every(b=>b.r.soll>0)?BT.reduce((a,b)=>a+b.r.soll,0):0,sum=alle.reduce((a,{x})=>a+x.aw,0),sumH=alle.reduce((a,{x})=>a+x.h,0),Ht=L*4.2,ymax=Math.max(sum,soll)||1,yT=v=>L*.1+v/ymax*Ht;
  const zeitL=alle.filter(a=>isFinite(a.x.t)).sort((a,b)=>a.x.t-b.x.t),seg=[];let cum=0,xv=xa;zeitL.forEach(({x})=>{const px=xT(x.t);seg.push([xv,cum,px,cum]);seg.push([px,cum,px,cum+x.aw]);cum+=x.aw;xv=px});seg.push([xv,cum,xe,cum]);
  const dk=L*.07,TM=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x0b5f63}),seg.length);TM.frustumCulled=false;
  seg.forEach(([xa1,y1,xb,y2],j)=>{const ya=yT(y1),yb=yT(y2);m4.makeScale(Math.max(dk,Math.abs(xb-xa1)+dk),Math.max(dk,Math.abs(yb-ya)+dk),dk);m4.setPosition((xa1+xb)/2,(ya+yb)/2,zTreppe);TM.setMatrixAt(j,m4)});skyG.add(TM);
@@ -1973,32 +1969,32 @@ function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*B
  const wand=new T.Mesh(new T.PlaneGeometry(xe-xa,Ht+L*.4),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide}));wand.position.set((xa+xe)/2,(Ht+L*.4)/2,zTreppe-L*.15);skyG.add(wand);
  SKY.ecken.push(new T.Vector3(xa-L*8,0,z0),new T.Vector3(xe+L,Ht,z1));
  const xs=alle.map(a=>isFinite(a.x.t)?xT(a.x.t):xa+L*.4),xMin=Math.min(...xs),xMax=Math.max(...xs);
- return{z0,z1,rows,sp2,zr0,zSaeule,zTreppe,sq,soll,sum,sumH,cumY:yT(sum),sollY:yT(soll),BT,n:alle.length,xMin,xMax,Ht}}
-function reiseTeppich2Beschriften(R,L,hh){const t=R.t2,tit=t.BT.length===1?'Billing Sheet '+t.BT[0].r.nr+(t.BT[0].r.titel?' · '+t.BT[0].r.titel:''):t.BT.length+' Billing Sheets',xl=Math.max(R.xa,t.xMin-L*1.2),zt=t.z1+L*3.4;
+ return{offen:!!BSW.offen,z0,z1,rows,sp2,zr0,zSaeule,zTreppe,sq,soll,sum,sumH,cumY:yT(sum),sollY:yT(soll),BT,n:alle.length,xMin,xMax,Ht}}
+function reiseTeppich2Beschriften(R,L,hh){const t=R.t2,tit=(t.BT.length===1?'Billing Sheet '+t.BT[0].r.nr+(t.BT[0].r.titel?' · '+t.BT[0].r.titel:''):t.BT.length+' Billing Sheets')+(t.offen?' · nur noch nicht abgerechnet':''),xl=Math.max(R.xa,t.xMin-L*1.2),zt=t.z1+L*3.4;
  marke(tit,xl,L*1.5,zt,hh*1.15,'#0b5f63').center.set(1,.5);
  marke(t.n+' Batches · '+bswH(t.sum)+' Arbeitszeit · '+bswH(t.sumH)+' abrechenbar'+(t.soll>0?' · Soll '+bswH(t.soll)+' ('+Math.round(t.sum/t.soll*100)+' %)':''),xl,L*.5,zt,hh*.8,'#2a3b5c').center.set(1,.5);
  t.rows.forEach((r,i)=>marke(r.name+' · '+bswH(r.aw)+' · '+r.n,t.xMax+L*1.4,hh*.55,t.zr0+i*t.sp2+t.sp2/2,hh*.95,'#1d4a4c').center.set(0,.5));   /* Version 128: rechts neben den Batches (links verdeckte das Feld die Namen), ganz über dem Boden */
  const st=Math.max(1,Math.ceil(t.sq.length/16));t.sq.forEach((g,j)=>{if(j%st===0)marke(g.txt,g.x,g.h+L*.4,t.zSaeule,hh*.7,'#0b5f63').center.set(.5,.5)});
- marke('aufgelaufen '+bswH(t.sum),Math.max(R.xe,t.xMax+L*12)+L*.4,t.cumY,t.zTreppe,hh*.8,'#0b5f63').center.set(0,.5);
+ marke((t.offen?'offen ':'aufgelaufen ')+bswH(t.sum),Math.max(R.xe,t.xMax+L*12)+L*.4,t.cumY,t.zTreppe,hh*.8,'#0b5f63').center.set(0,.5);
  if(t.soll>0)marke('Soll '+bswH(t.soll),Math.max(R.xe,t.xMax+L*12)+L*.4,t.sollY+(Math.abs(t.sollY-t.cumY)<L*.6?L*.6:0),t.zTreppe,hh*.8,'#c2255c').center.set(0,.5)}
 // Feld „Billing Sheets“ (nur in der Kundenreise mit CRM-Daten): Auswahl und Statistik
 function bswZeigen(){const el=$('bsw');if(!el)return;const K=layout==='reise'&&SKY&&SKY.F?bswKandidaten(SKY.F):[];if(!K.length){el.style.display='none';return}
  const B=D.bsBatches,mehrF=new Set(K.map(firmaVon)).size>1,A=bswAuswahl(SKY.F),fa=new Map(A.map(a=>[a.n.id,a.farbe]));let h='<div class="k" id="bswk" title="Auf- und zuklappen">'+(BSW.zu?'▸':'▾')+' Billing Sheets <small>'+(A.length?A.length+' gewählt · zweiter Teppich vorn':'wählen → Batches auf einem zweiten Teppich')+'</small></div>';
  if(!BSW.zu){let fz=null;h+='<div class="l">';K.forEach(n=>{const r=B[n.id],f=firmenName(firmaVon(n));if(mehrF&&f!==fz){fz=f;h+='<div class="f">'+esc(f||'ohne Firma')+'</div>'}
    const aw=r.L.reduce((a,x)=>a+x.aw,0);h+='<label><input type="checkbox" data-bs="'+esc(n.id)+'"'+(BSW.sel.has(n.id)?' checked':'')+'><i style="background:'+bswFarbe(n.id)+(fa.get(n.id)?'':';opacity:.35')+'"></i>'+esc(r.nr)+(r.titel?' · '+esc(r.titel.slice(0,40)):'')+' <small>'+bswH(aw)+' · '+r.L.length+'</small></label>'});
-  h+='</div>'+(A.length?'<div class="b"><button id="bswn">keine</button>'+(K.length>1?'<button id="bswa">alle</button>':'')+'</div>'+'<div class="m" style="opacity:.75;margin:2px 0 4px">Säule: glänzend = abgerechnet · matt = noch nicht abgerechnet · Frost (oben) = nicht abrechenbar · Rechtsklick = Profilkarte</div>'+bswStatistik(A):(K.length>1?'<div class="b"><button id="bswa">alle</button></div>':''))}
+  h+='</div>'+(A.length?'<div class="b"><button id="bswn">keine</button>'+(K.length>1?'<button id="bswa">alle</button>':'')+'</div>'+'<label style="margin:2px 0 4px"><input type="checkbox" id="bswo"'+(BSW.offen?' checked':'')+'>nur noch nicht abgerechnet <small>(offen: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswOffen).reduce((u,x)=>u+x.h,0),0))+')</small></label><div class="m" style="opacity:.7;margin:0 0 4px">Säule = ein Zeitnachweis, Höhe = Arbeitszeit · Rechtsklick = Profilkarte</div>'+bswStatistik(A):(K.length>1?'<div class="b"><button id="bswa">alle</button></div>':''))}
  el.innerHTML=h;el.style.display='block';$('bswk').onclick=()=>{BSW.zu=!BSW.zu;bswZeigen()};
  el.querySelectorAll('input[data-bs]').forEach(c=>c.onchange=()=>{if(c.checked)BSW.sel.add(c.dataset.bs);else BSW.sel.delete(c.dataset.bs);bswNeu()});
- const kn=$('bswn'),ka=$('bswa');if(kn)kn.onclick=()=>{BSW.sel.clear();bswNeu()};if(ka)ka.onclick=()=>{K.forEach(n=>BSW.sel.add(n.id));bswNeu()}}
+ const ko=$('bswo');if(ko)ko.onchange=()=>{BSW.offen=ko.checked;bswNeu()};const kn=$('bswn'),ka=$('bswa');if(kn)kn.onclick=()=>{BSW.sel.clear();bswNeu()};if(ka)ka.onclick=()=>{K.forEach(n=>BSW.sel.add(n.id));bswNeu()}}
 function bswNeu(){setzeLayout('reise',false);bswKamera()}
 // Kamera auf den zweiten Teppich (Zeitraum der Batches, mit Beschriftung links und dem Rand der letzten Firmenbahn); ohne Auswahl Gesamtansicht
 function bswKamera(){const R=SKY&&SKY.reise,t=R&&R.t2;if(!t){heim();return}const L=abstand(),W=t.xMax-t.xMin+L*17,P=[new T.Vector3(Math.max(R.xa-L*6,t.xMin-L*12-(innerWidth>900?W*.3:0)),0,t.z0-L*3),new T.Vector3(t.xMax+L*5,t.Ht,t.z1+L*2.5),new T.Vector3(t.xMin,t.Ht,t.z0)];
  nutzerSteuert();K.gier=-.12;K.nick=.55;const z=heimZiel(P.map(q=>({ziel:q,r:L*.5})));if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true;neu()}
-function bswStatistik(A){const L=[];A.forEach(a=>a.r.L.forEach(x=>L.push(x)));if(!L.length)return'';const aw=L.reduce((s,x)=>s+x.aw,0),hb=L.reduce((s,x)=>s+x.h,0),abg=L.filter(x=>x.re).reduce((s,x)=>s+x.h,0),ts=L.map(x=>x.t).filter(isFinite).sort((a,b)=>a-b);
+function bswStatistik(A){const L=[];A.forEach(a=>a.r.L.forEach(x=>{if(!BSW.offen||bswOffen(x))L.push(x)}));if(!L.length)return'';const aw=L.reduce((s,x)=>s+x.aw,0),hb=L.reduce((s,x)=>s+x.h,0),abg=L.filter(x=>x.re).reduce((s,x)=>s+x.h,0),ts=L.map(x=>x.t).filter(isFinite).sort((a,b)=>a-b);
  const W={},PR={},KU={};L.forEach(x=>{const s=Object.values(x.wer).reduce((a,b)=>a+b,0)||1;Object.keys(x.wer).forEach(k=>{const w=W[k]=W[k]||{aw:0,h:0,n:0};w.aw+=x.aw*x.wer[k]/s;w.h+=x.h*x.wer[k]/s;w.n++});if(x.pruefer)PR[x.pruefer]=(PR[x.pruefer]||0)+1;x.kunde.forEach(k=>KU[k]=(KU[k]||0)+1)});
  const tr=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>',pc=(x,g)=>g>0?' ('+Math.round(x/g*100)+' %)':'';
- let h='<div class="s"><table>'+tr('Batches',L.length+' · Ø '+bswH(aw/L.length))+tr('Arbeitszeit',bswH(aw))+tr('abrechenbar',bswH(hb)+pc(hb,aw))+(aw-hb>.005?tr('nicht abrechenbar',bswH(aw-hb)+pc(aw-hb,aw)):'')+tr('davon abgerechnet',bswH(abg)+' · offen '+bswH(Math.max(0,hb-abg)))+tr('Zeitraum',ts.length?bswD(ts[0])+' – '+bswD(ts[ts.length-1]):'–');
- A.forEach(a=>{const s=a.r.L.reduce((q,x)=>q+x.aw,0);if(a.r.soll>0||A.length>1)h+=tr('<i style="background:'+a.farbe+'"></i>'+esc(a.r.nr),bswH(s)+(a.r.soll>0?' von '+bswH(a.r.soll)+' Soll ('+Math.round(s/a.r.soll*100)+' %)':'')+(isFinite(a.r.satz)?' · '+eur(a.r.L.reduce((q,x)=>q+x.h,0)*a.r.satz):''))});
+ let h='<div class="s"><table>'+tr('Batches',L.length+' · Ø '+bswH(aw/L.length))+tr('Arbeitszeit',bswH(aw))+tr('abrechenbar',bswH(hb)+pc(hb,aw))+(aw-hb>.005?tr('nicht abrechenbar',bswH(aw-hb)+pc(aw-hb,aw)):'')+(BSW.offen?tr('noch nicht abgerechnet',bswH(hb)):tr('davon abgerechnet',bswH(abg)+' · offen '+bswH(Math.max(0,hb-abg))))+tr('Zeitraum',ts.length?bswD(ts[0])+' – '+bswD(ts[ts.length-1]):'–');
+ A.forEach(a=>{const La=a.r.L.filter(x=>!BSW.offen||bswOffen(x)),s=La.reduce((q,x)=>q+x.aw,0);if(a.r.soll>0||A.length>1)h+=tr('<i style="background:'+a.farbe+'"></i>'+esc(a.r.nr),bswH(s)+(a.r.soll>0&&!BSW.offen?' von '+bswH(a.r.soll)+' Soll ('+Math.round(s/a.r.soll*100)+' %)':'')+(isFinite(a.r.satz)?' · '+eur(La.reduce((q,x)=>q+x.h,0)*a.r.satz):''))});
  h+='</table><div class="u">Angelegt von (Ersteller)</div><table>'+Object.keys(W).sort((a,b)=>W[b].aw-W[a].aw).map(k=>tr(esc(k),bswH(W[k].aw)+pc(W[k].aw,aw)+' · '+W[k].n+' Batches')).join('')+'</table>';
  const pk=Object.keys(PR).sort((a,b)=>PR[b]-PR[a]),kk=Object.keys(KU).sort((a,b)=>KU[b]-KU[a]);
  if(pk.length)h+='<div class="u">Prüfer</div><table>'+pk.slice(0,5).map(k=>tr(esc(k),PR[k]+' Batches')).join('')+'</table>';
@@ -2153,7 +2149,7 @@ function smAktion(k){if(SM_TASTE[k]){taste(...SM_TASTE[k]);return}if(k==='panel'
  if(k==='auswahl'){const i=smZiel();waehle(i);if(i<0)schliesseProfil();return}
  if(k==='profil'){const i=smZiel();if(i>=0&&prof.i!==i){waehle(i);zeigeProfil(i)}else schliesseProfil();return}
  if(k==='fit'){SM.ruhe=performance.now()+900;if(typeof JC!=='undefined'&&JC.an)jcFit();else heim()}else if(k==='esc'){if(prof.i>=0)schliesseProfil();waehle(-1)}}
-function smReport(e){const id=e.reportId,dv=e.data,L=dv.byteLength,g=o=>dv.getInt16(o,true);
+function smReport(e){if(!SM.erst){SM.erst=true;smS('Verbunden: '+((SM.dev&&SM.dev.productName)||'SpaceMouse')+' · Bewegung empfangen')}const id=e.reportId,dv=e.data,L=dv.byteLength,g=o=>dv.getInt16(o,true);
  if(id===1&&L>=6){SM.v[0]=g(0);SM.v[1]=g(2);SM.v[2]=g(4);if(L>=12){SM.v[3]=g(6);SM.v[4]=g(8);SM.v[5]=g(10)}}
  else if(id===2&&L>=6){SM.v[3]=g(0);SM.v[4]=g(2);SM.v[5]=g(4)}
  else if(id===3){const jetzt=new Set();for(let b=0;b<L;b++)for(let k=0;k<8;k++)if(dv.getUint8(b)>>k&1)jetzt.add(b*8+k);
@@ -2163,10 +2159,13 @@ function smReport(e){const id=e.reportId,dv=e.data,L=dv.byteLength,g=o=>dv.getIn
 // Version 60: Mehrachsen-Schnittstelle (Usage Page 1, Usage 8) bevorzugen; schon freigegebene Geräte beim Start und beim Einstecken ohne Rückfrage verbinden.
 // Die Freigabe merkt der Browser nur für Webadressen (https, localhost); bei einer lokalen Datei (file://) fragt er nach jedem Neustart erneut.
 const smPasst=x=>(x.vendorId===0x256f||x.vendorId===0x046d)&&(x.collections||[]).some(c=>c.usagePage===1&&c.usage===8);
-async function smAuto(){try{const ds=(await navigator.hid.getDevices()).filter(x=>x.vendorId===0x256f||x.vendorId===0x046d&&smPasst(x));ds.sort((a,b)=>smPasst(b)-smPasst(a));
+// Version 129 (Test des Nutzers unter localhost: nach Neustart keine Reaktion): Diagnose in der Statuszeile (freigegebene Geräte, Öffnen, erste Bewegung), zweiter Versuch nach 1,5 s
+async function smAuto(nochmal){try{const alle=await navigator.hid.getDevices(),ds=alle.filter(x=>x.vendorId===0x256f||x.vendorId===0x046d&&smPasst(x));ds.sort((a,b)=>smPasst(b)-smPasst(a));
+ if(ds.length)smS('Freigegeben: '+ds.length+' Schnittstelle(n) '+(ds[0].productName||'')+' · öffne …');
  for(const d of ds){if(SM.dev)return;await smOpen(d);if(SM.dev)return}
- if(!ds.length&&location.protocol==='file:')smS('nicht verbunden · Bei einer lokalen Datei fragt der Browser nach jedem Neustart einmal nach („SpaceMouse verbinden“).')}catch(_){}}
-async function smOpen(d){try{if(!d.opened)await d.open();SM.dev=d;d.oninputreport=smReport;smS('Verbunden: '+(d.productName||'SpaceMouse'));$('smc').textContent='Neu verbinden'}catch(x){smS('Öffnen fehlgeschlagen: '+x.message+' – 3DxWare-Treiber beenden und erneut versuchen.')}}
+ if(!ds.length){if(!nochmal){setTimeout(()=>{if(!SM.dev)smAuto(true)},1500);return}
+  smS(location.protocol==='file:'?'nicht verbunden · Bei einer lokalen Datei fragt der Browser nach jedem Neustart einmal nach („SpaceMouse verbinden“).':'nicht verbunden · Für diese Adresse ('+location.host+') ist keine Freigabe gespeichert ('+alle.length+' HID-Geräte freigegeben). Einmal „SpaceMouse verbinden“.')}}catch(x){smS('Automatisch verbinden fehlgeschlagen: '+x.message)}}
+async function smOpen(d){try{if(!d.opened)await d.open();SM.dev=d;SM.erst=false;d.oninputreport=smReport;smS('Verbunden: '+(d.productName||'SpaceMouse')+' · warte auf Bewegung … (bewegt sich nichts: 3DxWare-Treiber beenden, Seite neu laden)');$('smc').textContent='Neu verbinden'}catch(x){smS('Öffnen fehlgeschlagen: '+x.message+' – 3DxWare-Treiber beenden und erneut versuchen.')}}
 $('smc').onclick=async()=>{$('smc').blur();if(!navigator.hid){smS('WebHID wird von diesem Browser nicht unterstützt (Chrome oder Edge verwenden).');return}if(!smErlaubt()){smS(SM_GESPERRT);return}
  try{const ds=await navigator.hid.requestDevice({filters:[{vendorId:0x256f,usagePage:1,usage:8},{vendorId:0x046d,usagePage:1,usage:8}]});if(ds.length)await smOpen(ds.find(smPasst)||ds[0]);else smS('Kein Gerät ausgewählt.')}catch(x){smS('Fehler: '+x.message+(/permission|policy|secur|allow/i.test(x.message)?' – '+SM_GESPERRT:''))}};
 try{if(!navigator.hid)smS('WebHID nicht verfügbar (Chrome oder Edge verwenden).');else if(!smErlaubt())smS(SM_GESPERRT);else{smAuto();navigator.hid.addEventListener('connect',()=>{if(!SM.dev)setTimeout(smAuto,300)});
