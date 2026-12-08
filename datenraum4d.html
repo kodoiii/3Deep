@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="130">
+<meta name="4deep-darstellung" content="131">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -234,7 +234,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 130 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 131 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -312,7 +312,7 @@ let kontextWeg=false;
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();kontextWeg=true;const l=$('leer');l.style.display='';l.textContent='Grafik kurz unterbrochen (Grafikkontext verloren) – wird wiederhergestellt …'});
 cv.addEventListener('webglcontextrestored',()=>{kontextWeg=false;HIMMEL.needsUpdate=true;umgebung();if(N.length){baueMeshes();leucht.n=-1;marker.n=0;markerBauen();zeitAnwenden()}$('leer').style.display=N.length?'none':'';$('leer').textContent='Datenraum wählen oder JSON-Datei hierher ziehen …';matAlle=true;neu()});
 const hemi=new T.HemisphereLight(0xe4eeff,0x55688a,0.6);scene.add(hemi);
-const sonne=new T.DirectionalLight(0xffffff,1.1);sonne.castShadow=true;sonne.shadow.mapSize.set(2048,2048);sonne.shadow.bias=-0.0005;scene.add(sonne,sonne.target);
+const sonne=new T.DirectionalLight(0xffffff,1.1);sonne.castShadow=true;sonne.shadow.mapSize.set(TABLET?2048:4096,TABLET?2048:4096);sonne.shadow.bias=-0.0005;scene.add(sonne,sonne.target);
 const gegen=new T.DirectionalLight(0xff8a3d,0);scene.add(gegen,gegen.target);   // Version 27: warmes Gegenlicht (Alien-Tech)
 const boden=new T.Mesh(new T.CircleGeometry(1,64),new T.ShadowMaterial({opacity:.22}));boden.rotation.x=-Math.PI/2;boden.receiveShadow=true;scene.add(boden);
 // Version 27: Cockpit-Bodenplatten mit Fugen und glimmenden Punkten (Alien-Tech)
@@ -1186,6 +1186,9 @@ function marke(text,x,y,z,h,farbe,schild){const c=document.createElement('canvas
  const sp=new T.Sprite(new T.SpriteMaterial({map:t,transparent:true,depthWrite:false,depthTest:!schild,fog:false}));if(schild)sp.renderOrder=8;sp.scale.set(h*w/60,h,1);sp.position.set(x,y,z);sp.center.set(0,.5);if(schild)sp.userData.deckel={h,a:w/60};schrift.add(sp);return sp}
 /* Version 108 (Rückmeldung des Nutzers: Legende der Könige zu groß): Schilder höchstens 26 px hoch, egal wie nah die Kamera ist */
 const SD_V=new T.Vector3();function deckelSetzen(sp,max,min){sp.userData.deckel={h:sp.scale.y,a:sp.scale.x/sp.scale.y,max,min};return sp}   // Version 112: min = Mindestgröße in Pixeln (lesbar auch aus der Ferne)
+/* V131: Schriften mit userData.entw dürfen sich nicht überdecken – die nähere gewinnt, verdeckte werden ausgeblendet (bei jeder Kamerastellung) */
+const EW_V=new T.Vector3();function entwirren(){const S=[];for(const sp of schrift.children)if(sp.userData.entw)S.push(sp);if(!S.length)return;cam.updateMatrixWorld();const W=cv.clientWidth||innerWidth,H=cv.clientHeight||innerHeight,k=H/(2*Math.tan(cam.fov*Math.PI/360)),R=[];
+ S.map(sp=>{const z=-EW_V.copy(sp.position).applyMatrix4(cam.matrixWorldInverse).z;EW_V.copy(sp.position).project(cam);const h=sp.scale.y*k/Math.max(z,1e-3),w=sp.scale.x*k/Math.max(z,1e-3),x=(EW_V.x+1)/2*W-w*sp.center.x,y=(1-EW_V.y)/2*H-h*(1-sp.center.y);return{sp,z,r:[x,y,x+w,y+h]}}).sort((a,b)=>a.z-b.z).forEach(o=>{const a=o.r,p=2,frei=o.z>0&&!R.some(b=>a[0]<b[2]+p&&a[2]>b[0]-p&&a[1]<b[3]+p&&a[3]>b[1]-p);o.sp.visible=frei;if(frei)R.push(a)})}
 function schildDeckel(){if(!schrift.children.length)return;cam.updateMatrixWorld();const H=cv.clientHeight||innerHeight,k=H/(2*Math.tan(cam.fov*Math.PI/360));for(const sp of schrift.children){const d=sp.userData.deckel;if(!d)continue;const z=Math.max(1e-3,SD_V.copy(sp.position).applyMatrix4(cam.matrixWorldInverse).z*-1),h=Math.max(Math.min(d.h,(d.max||26)*z/k),(d.min||0)*z/k);if(Math.abs(sp.scale.y-h)>h*.01)sp.scale.set(h*d.a,h,1)}}
 // ---------- Version 20: Layout „Kennzahlen (Achsen)“ wie 3Deep: daten.axes [{name,x,y,z,xlog,ylog,zlog,xinv,yinv,zinv,note}], Werte aus meta ----------
 // rechts = x, oben = y, vorne (zum Betrachter) = z; Objekte ohne alle gewählten Werte werden ausgeblendet
@@ -1339,9 +1342,16 @@ function bodenSetzen(){
  sonne.position.set(c.x+r*.6,c.y+r*1.6,c.z+r*.8);if(SONNE_DIR)sonne.position.copy(c).addScaledVector(SONNE_DIR,r*1.8);sonne.target.position.copy(c);let rs=r;   /* Version 84: daten.sonne = Richtung zur Sonne */
  if(GEL){const G=GEL,F=FEST_F;rs=Math.max(r,Math.hypot((G.nx-1)*G.dx,(G.nz-1)*G.dz)*F*.5);boden.visible=gitter.visible=platten.visible=false}if(WIESE&&TL.dir)sonne.position.copy(c).addScaledVector(TL.dir,rs*2.2);   // Version 29: Sonne nach Uhrzeit, Schatten über das ganze Gelände
  const sc=sonne.shadow.camera;sc.left=sc.bottom=-rs*1.3;sc.right=sc.top=rs*1.3;sc.near=.5;sc.far=rs*5;sc.updateProjectionMatrix();
+ /* V131 (Wunsch des Nutzers): Skyline/Kundenreise – Schatten auf Teppich und Boden wie im 3D-Spiel: Boden auf Teppichhöhe, Sonne tief von links (leicht hinten), Schatten fallen sichtbar nach rechts vorn, Schattenkamera eng um alle Körper (scharfe, weiche Kanten) */
+ if((layout==='skyline'||layout==='reise')&&SKY&&skyG&&skyG.children.length&&!GEL&&!WIESE){const B=new T.Box3().setFromObject(skyG);N.forEach(n=>{if(!n.skyAus)B.expandByPoint(n.ziel)});const cs=B.getCenter(new T.Vector3()),gr=B.getSize(new T.Vector3()),R=Math.max(5,Math.hypot(gr.x,gr.z)/2,gr.y);
+  boden.position.set(cs.x,.002,cs.z);boden.scale.setScalar(R*3);platten.position.set(cs.x,-.02,cs.z);platten.scale.setScalar(R*3);gitter.position.set(cs.x,-.01,cs.z);gitter.scale.setScalar(R*3);
+  const dir=(SONNE_DIR||new T.Vector3(-.95,.8,-.3)).clone().normalize();sonne.position.copy(cs).addScaledVector(dir,R*2.5);sonne.target.position.copy(cs);sonne.target.updateMatrixWorld();
+  const q=new T.Matrix4().lookAt(sonne.position,cs,new T.Vector3(0,1,0)).invert(),E=[];for(let i=0;i<8;i++)E.push(new T.Vector3(i&1?B.max.x:B.min.x,i&2?B.max.y:0,i&4?B.max.z:B.min.z).sub(sonne.position).applyMatrix4(q));
+  const ex=Math.max(...E.map(v=>Math.abs(v.x)))*1.04,ey=Math.max(...E.map(v=>Math.abs(v.y)))*1.04,dz=E.map(v=>-v.z);sc.left=-ex;sc.right=ex;sc.bottom=-ey;sc.top=ey;sc.near=Math.max(.1,Math.min(...dz)*.9);sc.far=Math.max(...dz)*1.1;sc.updateProjectionMatrix();
+  sonne.shadow.bias=-.0002;sonne.shadow.normalBias=R*.0006;renderer.shadowMap.needsUpdate=true;/* Spiel-Licht: kräftigere, leicht warme Sonne, weniger Himmelslicht → deutliche Schatten */const FS=FARBSCHEMATA[SCHEMA]||{};if(FS.sonne&&FS.hemi){sonne.color.set(FS.sonne[0]);/* V131: ohne warmen Ton (Gelb wirkte orange) */sonne.intensity=FS.sonne[1]*1.45;hemi.intensity=FS.hemi[2]*1.05;boden.material.opacity=Math.min(.45,(FS.schatten||.22)*1.6);SKY_LICHT=true}}else{sonne.shadow.bias=-0.0005;sonne.shadow.normalBias=0;if(SKY_LICHT){SKY_LICHT=false;schemaAnwenden(SCHEMA)}}
  scene.fog.near=r*5;scene.fog.far=r*16;if(GEL){const du=TL.dunst||0;scene.fog.near=rs*(4-2.6*du);scene.fog.far=rs*(14-8*du)}zeitEbene.position.y=c.y;zeitEbene.position.z=c.z;heuteEbene.position.y=c.y;heuteEbene.position.z=c.z;welt={c,r};
 }
-let welt={c:new T.Vector3(),r:30};
+let welt={c:new T.Vector3(),r:30},SKY_LICHT=false;
 
 // ---------- Kamera (Steuerung wie CATIA in datenraum3d.html) ----------
 const K={ziel:new T.Vector3(),gier:-.6,nick:.45,dist:80,zZiel:new T.Vector3(),zDist:80,flug:false,zGier:null,zNick:null};
@@ -1932,9 +1942,9 @@ function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;const L=abstand(
 // Feld oben links („Billing Sheets“) bzw. Knopf in der Profilkarte eines Billing Sheets: gewählte Billing Sheets zeigen ihre einzelnen Batches (daten.bsBatches, beim CRM-Import gemerkt)
 // auf einem zweiten Teppich vor den Firmenbahnen, gleiche Zeitachse. Eine Spur je Ersteller (Ressource), Säule je Batch (Höhe = Arbeitszeit, unten abrechenbar in der Farbe des
 // Billing Sheets, oben grau = nicht abrechenbar), hinten Arbeitszeit je Quartal und Treppe „aufgelaufen“ gegen Sollstunden (rot). Statistik im Feld.
-const BSW={sel:new Set(),zu:false},BSW_FARBEN=['#17a2a2','#e8590c','#7048e8','#2f9e44','#d6336c','#1c7ed6','#c99a00','#5c7cfa','#a61e4d','#0b7285','#862e9c','#5c940d'];
+const BSW={sel:new Set(),zu:false},BSW_FARBEN=['#1c7ed6','#e3c41a','#7048e8','#17a2a2','#e8590c','#2f9e44','#d6336c','#5c7cfa','#a61e4d','#0b7285','#862e9c','#5c940d']/* V131 (Wunsch des Nutzers): die drei Billing Sheets mit den meisten Stunden hellblau, gelb, flieder */;
 // Version 128 (Wunsch des Nutzers): Farbe je Billing Sheet fest (Platz in der Liste aller Billing Sheets der Daten, nach Nummer), ändert sich nicht mit der Auswahl
-function bswFarbe(id){const B=D&&D.bsBatches;if(!B)return BSW_FARBEN[0];if(BSW.ord!==B){BSW.ord=B;BSW.idx=new Map(Object.keys(B).sort((a,b)=>String(B[a].nr).localeCompare(String(B[b].nr))||a.localeCompare(b)).map((k,i)=>[k,i]))}return BSW_FARBEN[(BSW.idx.get(id)||0)%BSW_FARBEN.length]}
+function bswFarbe(id){const B=D&&D.bsBatches;if(!B)return BSW_FARBEN[0];if(BSW.ord!==B){BSW.ord=B;const sw=k=>B[k].L.reduce((q,x)=>q+(x.aw||0),0);BSW.idx=new Map(Object.keys(B).sort((a,b)=>sw(b)-sw(a)||String(B[a].nr).localeCompare(String(B[b].nr))||a.localeCompare(b)).map((k,i)=>[k,i]))}return BSW_FARBEN[(BSW.idx.get(id)||0)%BSW_FARBEN.length]}
 const bswH=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1})+' h',bswD=t=>isFinite(t)?new Date(t).toLocaleDateString('de-DE'):'ohne Datum';
 function bswKandidaten(F){const B=D&&D.bsBatches;if(!B)return[];const fs=new Set(F||(SKY&&SKY.F)||[]);
  return N.filter(n=>n.ty==='tBS'&&B[n.id]&&B[n.id].L.length&&(!fs.size||fs.has(firmaVon(n)))).sort((a,b)=>(firmenName(firmaVon(a))||'').localeCompare(firmenName(firmaVon(b))||'')||(a.t0||0)-(b.t0||0))}
@@ -1954,7 +1964,7 @@ function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*B
  // Version 129 (Wunsch des Nutzers: Oberflächen-Effekte verwirrend): je Batch ein schlichter Block in der Farbe des Billing Sheets, Höhe = Arbeitszeit, ohne Unterschied nach Status.
  // Feste Höhe: 8 h = L*3,6 (längere Nachweise bis 16 h, darüber gekappt). Offenes zeigt das Häkchen „nur noch nicht abgerechnet“ (BSW.offen).
  const hS=L*3.6/8,bw=Math.max(L*.18,Math.min(L*.55,Q*.16)),m4=new T.Matrix4(),St={},C=new T.Color(),ba=[],M=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xffffff,roughness:.45}),alle.length);
- M.frustumCulled=false;M.castShadow=true;
+ M.frustumCulled=false;M.castShadow=M.receiveShadow=true;
  alle.forEach(({x,b},j)=>{const aw=Math.max(x.aw,x.h),hg=Math.max(L*.1,Math.min(aw,16)*hS),r=rowOf(x),px=isFinite(x.t)?xT(x.t):xa+L*.4,key=r+':'+Math.round(px/(bw*1.15)),k=St[key]=(St[key]||0)+1,
    pz=zr0+r*sp2+sp2/2+((k-1)%3-1)*bw*1.15;m4.makeScale(bw,hg,bw);m4.setPosition(px,L*.07+hg/2,pz);M.setMatrixAt(j,m4);M.setColorAt(j,C.set(b.farbe));ba[j]=x});
  skyG.add(M);SKY.koerper.push({m:M,ba});
@@ -1969,11 +1979,14 @@ function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*B
  const wand=new T.Mesh(new T.PlaneGeometry(xe-xa,Ht+L*.4),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide}));wand.position.set((xa+xe)/2,(Ht+L*.4)/2,zTreppe-L*.15);skyG.add(wand);
  SKY.ecken.push(new T.Vector3(xa-L*8,0,z0),new T.Vector3(xe+L,Ht,z1));
  const xs=alle.map(a=>isFinite(a.x.t)?xT(a.x.t):xa+L*.4),xMin=Math.min(...xs),xMax=Math.max(...xs);
+ /* V131 (Wunsch des Nutzers): je Zeile eine Personenfigur rechts neben den Batches, Kürzel und Stunden darüber */
+ {const g0=geo('bust'),bb=(g0.boundingBox||(g0.computeBoundingBox(),g0.boundingBox)),fs=L*.95/Math.max(.01,bb.max.y-bb.min.y),pc=(TY.tRS||TY.tPE||{}).color||'#8a9099';
+  rows.forEach((r,i)=>{const m=new T.Mesh(g0.clone(),new T.MeshStandardMaterial({color:r.weitere?'#b8c0cc':pc,roughness:.5,metalness:.05}));m.scale.setScalar(fs);m.position.set(xMax+L*2.2,L*.07-bb.min.y*fs,zr0+i*sp2+sp2/2);m.castShadow=m.receiveShadow=true;skyG.add(m);r.fy=L*.07+L*.95});}
  return{offen:!!BSW.offen,z0,z1,rows,sp2,zr0,zSaeule,zTreppe,sq,soll,sum,sumH,cumY:yT(sum),sollY:yT(soll),BT,n:alle.length,xMin,xMax,Ht}}
 function reiseTeppich2Beschriften(R,L,hh){const t=R.t2,tit=(t.BT.length===1?'Billing Sheet '+t.BT[0].r.nr+(t.BT[0].r.titel?' · '+t.BT[0].r.titel:''):t.BT.length+' Billing Sheets')+(t.offen?' · nur noch nicht abgerechnet':''),xl=Math.max(R.xa,t.xMin-L*1.2),zt=t.z1+L*3.4;
  marke(tit,xl,L*1.5,zt,hh*1.15,'#0b5f63').center.set(1,.5);
  marke(t.n+' Batches · '+bswH(t.sum)+' Arbeitszeit · '+bswH(t.sumH)+' abrechenbar'+(t.soll>0?' · Soll '+bswH(t.soll)+' ('+Math.round(t.sum/t.soll*100)+' %)':''),xl,L*.5,zt,hh*.8,'#2a3b5c').center.set(1,.5);
- t.rows.forEach((r,i)=>marke(r.name+' · '+bswH(r.aw)+' · '+r.n,t.xMax+L*1.4,hh*.55,t.zr0+i*t.sp2+t.sp2/2,hh*.95,'#1d4a4c').center.set(0,.5));   /* Version 128: rechts neben den Batches (links verdeckte das Feld die Namen), ganz über dem Boden */
+ t.rows.forEach((r,i)=>{const sp=marke(r.name+' · '+bswH(r.aw),t.xMax+L*2.2,(r.fy||L*1.2)+L*.25,t.zr0+i*t.sp2+t.sp2/2,hh*.95,'#1d4a4c');sp.center.set(.5,0);sp.userData.entw=1;deckelSetzen(sp,22,12)});   /* V131: über der Personenfigur; entwirren() blendet verdeckte Schriften aus */   /* Version 128: rechts neben den Batches (links verdeckte das Feld die Namen), ganz über dem Boden */
  const st=Math.max(1,Math.ceil(t.sq.length/16));t.sq.forEach((g,j)=>{if(j%st===0)marke(g.txt,g.x,g.h+L*.4,t.zSaeule,hh*.7,'#0b5f63').center.set(.5,.5)});
  marke((t.offen?'offen ':'aufgelaufen ')+bswH(t.sum),Math.max(R.xe,t.xMax+L*12)+L*.4,t.cumY,t.zTreppe,hh*.8,'#0b5f63').center.set(0,.5);
  if(t.soll>0)marke('Soll '+bswH(t.soll),Math.max(R.xe,t.xMax+L*12)+L*.4,t.sollY+(Math.abs(t.sollY-t.cumY)<L*.6?L*.6:0),t.zTreppe,hh*.8,'#c2255c').center.set(0,.5)}
@@ -2185,7 +2198,7 @@ function smTick(dt,jetzt){if(!SM.dev)return;const bm=k=>SM.map[k]!=null&&SM.btn.
 // ---------- 3D-TV (wie datenraum3d.html): Side-by-Side / Top-and-Bottom, je Auge halbe Breite bzw. Höhe (gestaucht, der Fernseher zieht es wieder auseinander) ----------
 const ST={on:false,tb:false,tausch:false,tiefe:1,ebene:1,fs:false,msg:'',msgT:0,cams:null,leer:false};
 const stereo=new T.StereoCamera();let PCAM=cam;
-function zeichnen(){schildDeckel();boegenTick();if(SP.p)SP.p.material.uniforms.pr.value=renderer.getPixelRatio();if(!ST.on){renderer.render(scene,cam);return}
+function zeichnen(){schildDeckel();entwirren();boegenTick();if(SP.p)SP.p.material.uniforms.pr.value=renderer.getPixelRatio();if(!ST.on){renderer.render(scene,cam);return}
  cam.updateMatrixWorld();cam.focus=Math.max(1,K.dist*ST.ebene);stereo.eyeSep=K.dist/40*ST.tiefe;stereo.update(cam);   // Nullebene (Bildschirm) im Abstand Drehpunkt × Ebene
  const A=ST.tausch?[stereo.cameraR,stereo.cameraL]:[stereo.cameraL,stereo.cameraR],w=cv.clientWidth,h=cv.clientHeight;A.forEach(c=>c.matrixWorldInverse.copy(c.matrixWorld).invert());ST.cams=A;
  renderer.setScissorTest(true);renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;   // Schatten nur einmal je Bild berechnen
