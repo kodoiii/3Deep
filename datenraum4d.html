@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="126">
+<meta name="4deep-darstellung" content="128">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -49,6 +49,11 @@ html.stereo .pn,html.stereo #st,html.stereo #tip,html.stereo #prof,html.stereo #
 #such svg{position:absolute;right:11px;top:7px;width:15px;height:15px;pointer-events:none;opacity:.75}
 #qres{margin-top:4px;border-radius:10px;background:rgba(18,24,38,.36);color:#fff;font-size:12.5px;overflow:hidden}#qres:empty{display:none}
 #qres .it{padding:4px 12px;cursor:pointer}#qres .it:hover{background:rgba(255,255,255,.14)}#qres .m{color:rgba(255,255,255,.65);padding:4px 12px}#qres .it .m{padding:0}
+#bsw{position:fixed;bottom:14px;left:280px;width:340px;max-height:calc(100vh - 150px);overflow:auto;display:none;z-index:4;background:var(--pn);border:1px solid var(--rand);border-radius:8px;padding:6px 10px;font-size:12px;line-height:1.4;color:var(--tx);backdrop-filter:blur(6px)}
+#bsw .k{font-weight:600;cursor:pointer;user-select:none}#bsw .k small{font-weight:400;opacity:.7;margin-left:4px}
+#bsw .l{margin-top:4px}#bsw .f{font-weight:600;opacity:.8;margin-top:4px}#bsw label{display:flex;gap:5px;align-items:center;cursor:pointer;padding:1px 0}#bsw label small{opacity:.65;margin-left:auto;white-space:nowrap}
+#bsw i{display:inline-block;width:9px;height:9px;border-radius:2px;flex:none}#bsw .b{display:flex;gap:6px;margin:5px 0}#bsw .s{border-top:1px solid var(--rand);margin-top:4px;padding-top:4px}
+#bsw table{width:100%;border-collapse:collapse}#bsw td{padding:1px 3px;vertical-align:top}#bsw td:first-child{opacity:.75;white-space:nowrap}#bsw .u{font-weight:600;margin-top:6px}
 #legende{position:fixed;top:10px;left:280px;right:10px;margin:0 auto;width:fit-content;max-width:calc(100% - 300px);display:none;z-index:4;background:var(--pn);border:1px solid var(--rand);border-radius:8px;padding:5px 12px;font-size:12.5px;line-height:1.45;color:var(--tx);text-align:center;pointer-events:none;backdrop-filter:blur(6px)}#legende b{color:#e0b040}html.stereo #legende{display:none!important}
 #pn .rvz{display:flex;gap:4px;align-items:center}#pn .rvz button{width:auto;margin:0;padding:3px 9px}#pn .rvz input{flex:1;min-width:0}#wkt,#fbt{margin-top:4px}
 #fbt span{display:block;height:8px;border-radius:4px;margin-bottom:2px}#fbt b{font-weight:400;font-size:10.5px}#fbt b+b{float:right}
@@ -146,7 +151,7 @@ body.tablet #ufr button{background:rgba(22,33,58,.85);text-shadow:none}
 #tblase{position:fixed;z-index:90;max-width:min(440px,90vw);background:rgba(10,18,32,.94);border:1px solid #3b5a8a;color:#e6eefc;padding:8px 11px;border-radius:9px;font:13px/1.4 system-ui,sans-serif;white-space:pre-wrap;display:none;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.5)}
 body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea):not(select){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #tip{position:fixed;pointer-events:none;background:rgba(0,0,0,.75);padding:3px 7px;border-radius:5px;font-size:12px;display:none;white-space:nowrap}
-#st{position:fixed;right:10px;bottom:10px;color:var(--tx);background:var(--pn);border-radius:6px;padding:3px 8px;font-size:11px;text-align:right}
+#st{position:fixed;right:10px;bottom:10px;color:#fff;background:rgba(18,24,38,.30);border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:3px 9px;font-size:11px;text-align:right;box-shadow:0 2px 10px rgba(0,0,0,.12)}   /* Version 128: halbtransparent wie das Suchfeld */
 #hint{color:var(--mu);font-size:10.5px;line-height:1.4;margin-top:8px;border-top:1px solid var(--rand);padding-top:6px}
 #leer{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:var(--mu);font-size:15px}
 #mas .p{font-weight:700;border-radius:4px;text-align:center;padding:0 3px;height:fit-content}#mas .p1{background:#7a1d1d;color:#ffd6d1}#mas .p2{background:#6b4a10;color:#ffe2a8}#mas .p3{background:#2a3550;color:#c9d5ee}#mas .ev .w{grid-column:2;color:var(--mu);font-size:11px}#mas .ev{grid-template-columns:30px 1fr}#pn details.grp{margin-top:8px;border-top:1px solid var(--rand);padding-top:4px}#pn details.grp>summary{cursor:pointer;color:var(--mu);font-weight:600;padding:3px 0}#pn #finb{border:1px solid #c9a227;color:#ffd970;font-weight:600}#pn #masb{border:1px solid #e57373;color:#ffb3b3;font-weight:600}#pn #lgbb{border:1px solid #5fa8e8;color:#bfe0ff;font-weight:600}#pn #fokb{border:1px solid #5fa8e8;color:#bfe0ff}#mas .fi{color:#fff}#mas .lf{margin:10px 0 2px;padding:5px 7px;border-radius:5px;background:rgba(95,168,232,.14);cursor:pointer}#mas .lf b{color:#fff}#mas .lf .k{display:block;color:var(--mu);font-size:11px}#mas .lf:hover{background:rgba(95,168,232,.28)}#mas .ki{background:#1d4d7a;color:#d6ecff;border-radius:3px;padding:0 4px;font-size:10px;font-weight:700}#mas .nok{color:#ff6b5e}#fkw .cb{margin-top:2px}
@@ -229,12 +234,12 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 126 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 128 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
 <div id="ueb"></div><canvas id="skugel" width="1" height="1"></canvas><div id="skzahl"></div><div id="skhin"></div><div id="tip"></div><div id="such"><input id="q" type="text" placeholder="Suchen (Name, ID, Metadaten)" autocomplete="off" spellcheck="false" title="Enter = ersten Treffer anfliegen"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6.6" cy="6.6" r="4.8"/><path d="M10.2 10.2 14.5 14.5"/></svg><div id="qres"></div></div>
-<div id="legende"></div><div id="fin2"></div><div id="fin2tip"></div>
+<div id="bsw"></div><div id="legende"></div><div id="fin2"></div><div id="fin2tip"></div>
 <div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div><div class="pn" id="ufrag"></div>
 <div id="st"></div>
 
@@ -296,7 +301,7 @@ const FARBSCHEMATA={
  alienhell:{name:'Alien-Tech (hell, Porzellan)',himmel:[[0,'#bfc5cb'],[.35,'#dfdfdc'],[.47,'#efede8'],[.5,'#f5f3ef'],[.55,'#e6e3dd'],[.75,'#d0d0cc'],[1,'#aeb4ba']],nebel:'#e6e3dd',hemi:['#fffaf3','#6c727c',.55],sonne:['#fff3e6',1.2],belicht:.9,gitter:['#b98a63','#c8c5be'],schatten:.3,farbe:{mix:'#ece5d9',anteil:.14,sat:1.15,hell:.82},
   bokeh:{n:200,hell:true,amber:'255,170,100',cyan:'110,190,235',anteilCyan:.35,rippe:'rgba(120,125,135,.22)',rippeLicht:'rgba(255,255,255,.5)'},gegen:['#ffb070',.8],platten:'hell',oberflaeche:'bio',rohr:'rippe'},
  abendrot:{name:'Abendrot',himmel:[[0,'#272048'],[.28,'#6e3a66'],[.44,'#d8735a'],[.5,'#f4ad6a'],[.56,'#bb6450'],[.75,'#4f3450'],[1,'#221c30']],nebel:'#c97f66',hemi:['#ffd0a6','#33243a',.5],sonne:['#ffbe80',1.45],belicht:.95,gitter:['#7d4b5c','#a06a7c'],schatten:.35,farbe:{mix:'#ff5a2a',anteil:.1,sat:1.25,hell:1}}};
-let SCHEMA='atlas';try{const v=localStorage.getItem('4d_farbschema');if(v&&FARBSCHEMATA[v])SCHEMA=v}catch(_){}
+let SCHEMA='himmel';try{const v=localStorage.getItem('4d_hintergrund');if(v&&FARBSCHEMATA[v])SCHEMA=v}catch(_){}   /* Version 128 (Wunsch des Nutzers): Voreinstellung immer Himmel wie 3Deep; gespeichert wird nur eine eigene Wahl im Menü (neuer Schlüssel, der alte wurde beim Start ungefragt geschrieben) */
 himmelMalen(FARBSCHEMATA[SCHEMA].himmel,FARBSCHEMATA[SCHEMA].bokeh)
 function umgebung(){try{const pm=new T.PMREMGenerator(renderer);if(scene.environment)scene.environment.dispose();scene.environment=pm.fromEquirectangular(HIMMEL).texture;pm.dispose()}catch(e){}}
 renderer.setClearColor(FARBSCHEMATA[SCHEMA].nebel,1);   // falls der Himmel einmal nicht gezeichnet wird: hell statt schwarz
@@ -965,7 +970,7 @@ function setzeLayout(ly,kamera){
  $('zt').style.display=hatZeit&&ly!=='skyline'&&ly!=='reise'?'flex':'none';$('atw').style.display=ly==='attr'?'':'none';
  {const pr=TABLET?1:ly==='skyline'?Math.min(3,(devicePixelRatio||1)*2):Math.min(devicePixelRatio,2);if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr)}   // Version 51: Skyline (erster Eindruck) mit doppelter Auflösung gerendert = glattere Kanten   // Version 50: Zeitleiste in der Skyline ausgeblendet (Unruhe)
  if(kamera&&ly==='fest'&&D&&D.ansicht&&isFinite(+D.ansicht.gier)&&isFinite(+D.ansicht.nick)){K.gier=+D.ansicht.gier;K.nick=+D.ansicht.nick}   // Version 95: Blickrichtung aus den Daten (ansicht:{gier,nick})
- bodenSetzen();beschriften();heuteSetzen();axZeigen();if(N.length)zeitAnwenden();if(kamera)heimSpaeter=true;neu();
+ bodenSetzen();beschriften();heuteSetzen();axZeigen();if(N.length)zeitAnwenden();if(kamera)heimSpaeter=true;bswZeigen();neu();
 }
 // Kräfte-Layout als reine Funktion über Zahlenfelder (Float32Array, Zahlen-Gitter mit Hash), läuft im Web Worker
 // (inline per Blob, auch per file://) oder ersatzweise im Hauptthread. P: 3n Lagen, YF: feste Höhe (NaN = frei), KA: 2m Enden, KW: m Gewichte.
@@ -1399,7 +1404,7 @@ function tastenNeu(e){const m=e.buttons|0,alt=maske;maske=m;tasten[0]=!!(m&1);ta
   if((los&2)&&zoomModus==='bereit'){zoomModus=bewegtMaus<4?true:false}
   if(bewegtMaus<4&&(los&1)&&!(m&6)&&!(alt&6)&&UEB.sm&&!DM.on){const i=treffer(e);if(i>=0&&N[i].o.dx){uebUmschalten(N[i]);return}}
   if(bewegtMaus<4&&(los&1)&&!(m&6)&&!(alt&6)){const i=treffer(e),sk=skyKlick(e,i),k=i<0&&!sk?trefferK(e):null;waehle(i);if(i!==prof.i)schliesseProfil();if(k)zeigeProfilE(k,e.clientX,e.clientY)}   // Klick links = Auswahl mit Detailfeld
-  if(bewegtMaus<4&&(los&2)&&!(alt&4)){const i=treffer(e);if(i>=0){waehle(i);zeigeProfil(i)}else{const k=trefferK(e);if(k)zeigeProfilE(k,e.clientX,e.clientY);else schliesseProfil()}}   // Rechtsklick = Profilkarte am Objekt (wie 3Deep)
+  if(bewegtMaus<4&&(los&2)&&!(alt&4)){const i=treffer(e),bsk=i<0&&layout==='reise'&&SKY?skyKoerper(e):null;if(bsk&&bsk.ba&&bsk.ba[bsk.iid]){bswProfilKarte(bsk.ba[bsk.iid],e.clientX,e.clientY);return}if(i>=0){waehle(i);zeigeProfil(i)}else{const k=trefferK(e);if(k)zeigeProfilE(k,e.clientX,e.clientY);else schliesseProfil()}}   // Rechtsklick = Profilkarte am Objekt (wie 3Deep)
   if(los&4)zoomModus=false;
   if(!m)zug=null}
 }
@@ -1496,7 +1501,7 @@ function treffer(e){const r=cv.getBoundingClientRect();mausV.set((e.clientX-r.le
  return best}
 let hoverZeit=0;
 function hover(e){const jetzt=performance.now();if(jetzt-hoverZeit<40)return;hoverZeit=jetzt;const n=treffer(e);if(n!==hov){hov=n;faerben();neu()}
- const tip=$('tip');if(n>=0){const o=N[n];tip.textContent=o.name+' · '+((TY[o.ty]||{}).label||o.ty)+(isFinite(o.t0)?' · '+zeitText(o.t0)+(isFinite(o.t1)?' – '+zeitText(o.t1):''):'');tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else{const sk=(layout==='reise'||layout==='skyline')&&SKY?skyKoerper(e):null;if(sk&&sk.warn){tip.textContent=sk.mas?'P'+sk.mas.prio+' · '+(sk.mas.signal?sk.mas.signal+' · ':'')+String(sk.mas.text||'').slice(0,90)+' · Klick = Details':'Hinweise der Handlungsliste · Klick = Lagebericht dieser Firma';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}const k=trefferK(e);if(k){tip.textContent=kLabel(k)+': '+k.a.name+(k.dir?' → ':' – ')+k.b.name+' · Rechtsklick = Details';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else tip.style.display='none'}}
+ const tip=$('tip');if(n>=0){const o=N[n];tip.textContent=o.name+' · '+((TY[o.ty]||{}).label||o.ty)+(isFinite(o.t0)?' · '+zeitText(o.t0)+(isFinite(o.t1)?' – '+zeitText(o.t1):''):'');tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else{const sk=(layout==='reise'||layout==='skyline')&&SKY?skyKoerper(e):null;if(sk&&sk.ba&&sk.ba[sk.iid]){tip.textContent=bswTipp(sk.ba[sk.iid]);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}if(sk&&sk.warn){tip.textContent=sk.mas?'P'+sk.mas.prio+' · '+(sk.mas.signal?sk.mas.signal+' · ':'')+String(sk.mas.text||'').slice(0,90)+' · Klick = Details':'Hinweise der Handlungsliste · Klick = Lagebericht dieser Firma';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}const k=trefferK(e);if(k){tip.textContent=kLabel(k)+': '+k.a.name+(k.dir?' → ':' – ')+k.b.name+' · Rechtsklick = Details';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else tip.style.display='none'}}
 // Version 30 (Wunsch des Nutzers): Infos zu Beziehungen wie 3Deep: Maus über der Beziehung = Kurzinfo, Klick/Rechtsklick = Profilkarte der Beziehung
 const kLabel=k=>String(k.e.label||(((D&&D.relTypes)||{})[k.e.type]||{}).label||k.e.type||'Beziehung');
 function kSicht(k){return $('kanten').checked&&layout!=='reise'&&k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!k.revAus&&!(GEL&&k.dir)&&!(isFinite(k.t0)&&k.t0>tCur)}
@@ -1542,11 +1547,11 @@ function profilAttr(n){const o=n.o,RT=(D&&D.relTypes)||{},meta=o.meta||{};
  return A.slice(0,56)}
 function zeigeProfil(i){prof.i=i;
  const n=N[i],o=n.o,el=$('prof'),A=profilAttr(n);
- el.innerHTML='<span class="x" id="pfx">✕</span><h2><i style="background:#'+n.col.getHexString()+'"></i>'+esc(n.name)+'</h2><div class="ty">Profilkarte · '+esc((TY[n.ty]||{}).label||n.ty)+' · '+A.length+' Attribute</div>'+uebProfil(n)+'<table>'+
+ el.innerHTML='<span class="x" id="pfx">✕</span><h2><i style="background:#'+n.col.getHexString()+'"></i>'+esc(n.name)+'</h2><div class="ty">Profilkarte · '+esc((TY[n.ty]||{}).label||n.ty)+' · '+A.length+' Attribute</div>'+uebProfil(n)+bswProfil(n)+'<table>'+
   A.map(a=>'<tr><td>'+esc(a[0])+'</td><td>'+esc(a[1])+'</td></tr>').join('')+'</table>'+bezListe(n)+ausProfil(n)+(o.dl&&window.parent!==window?'<button id="pdl">⬇ Datei herunterladen</button>':'');
  el.style.display='block';$('pfx').onclick=()=>{schliesseProfil();waehle(-1)};el.onclick=e=>{ausKlick(e)};
  const dz=el.querySelector('details');if(dz)dz.ontoggle=()=>{prof.auf=dz.open;profLage()};
- el.querySelectorAll('.it').forEach(e2=>e2.onclick=()=>{const j=+e2.dataset.i;waehle(j);zeigeProfil(j);nutzerSteuert();K.zZiel.copy(N[j].pos);K.flug=true;neu()});const b=$('pdl');if(b)b.onclick=()=>parent.postMessage({quelle:'3deep',download:o.dl,name:n.name},'*');uebProfilKnoepfe(n);uebMalen();
+ el.querySelectorAll('.it').forEach(e2=>e2.onclick=()=>{const j=+e2.dataset.i;waehle(j);zeigeProfil(j);nutzerSteuert();K.zZiel.copy(N[j].pos);K.flug=true;neu()});const b=$('pdl');if(b)b.onclick=()=>parent.postMessage({quelle:'3deep',download:o.dl,name:n.name},'*');uebProfilKnoepfe(n);bswKnopf(n);uebMalen();
  // Vorschaubild bzw. Text (o.img / o.imgText wie 3Deep) schwebt links oben an der Karte
  const pb=$('profb');pb.innerHTML='';pb.style.display='none';
  if(typeof o.imgText==='string'&&o.imgText.trim()){pb.innerHTML='<div class="txt">'+esc(o.imgText.trim().slice(0,500))+'</div>';pb.style.display='block'}
@@ -1863,6 +1868,15 @@ function skyBlock(L,f,x,z){const C=Array.isArray(D.skyline.anteile)?D.skyline.an
    if(t.n&&!typAus[t.n.ty]&&t.n.skyAus){const n=t.n;if(n.r0==null)n.r0=n.r;n.r=L*.7;n.skyAus=false;n.ziel.set(x+w/2,ym,z+w/2+L*.9)}
    B.teile.push({y:ym,txt:(t.n?crmKurz(t.n):'weitere ('+t.anz+')')+' · '+t.h.toLocaleString('de-DE',{maximumFractionDigits:1})+' h · '+Math.round(t.h/S*100)+' %'});y+=h});
   B.top=Math.max(y,yf+L*.7);SKY.ecken.push(new T.Vector3(x-w,0,z-w),new T.Vector3(x+w+L*9,B.top+L*2.5,z+w));xa=x+w+L*10.5});   /* Version 69 (Wunsch des Nutzers): Aufwandstürme näher zusammen (vorher L*15) */
+ // Version 128 (Wunsch des Nutzers): dritter Turm = Summe der Zeitnachweise (Batches) der Firma: unten nicht abrechenbar (Frost, hell), darüber abgerechnet (dunkelgrün, glänzend),
+ // oben noch nicht abgerechnet (hellgrün, matt). Quelle daten.bsBatches (Batches mit Billing Sheet).
+ {const BB=D.bsBatches;let nab=0,abg=0,off=0;if(BB)N.forEach(n=>{if(n.ty!=='tBS'||!BB[n.id]||firmaVon(n)!==f)return;BB[n.id].L.forEach(q=>{nab+=Math.max(0,q.aw-q.h);if(q.re)abg+=q.h;else off+=q.h})});
+  const S=nab+abg+off;if(S>0){const Hb=L*7,w=L*2.2,x=xa;let y=0,yf=-1e9;const B={x,z,Hb,S,w,titel:'Zeitnachweise (Summe)',teile:[]};SKY.bloecke.push(B);
+   [['nicht abrechenbar',nab,'#cfe9d4','frost'],['abgerechnet',abg,'#2b8a3e','glanz'],['nicht abgerechnet',off,'#8ce99a','matt']].forEach(([name,v,col,art])=>{if(!(v>0))return;const h=Math.max(L*.12,v/S*Hb);
+    const mat=art==='glanz'?new T.MeshPhysicalMaterial({color:col,roughness:.15,metalness:.1,clearcoat:1,clearcoatRoughness:.05}):art==='frost'?new T.MeshPhysicalMaterial({color:col,roughness:.85,transparent:true,opacity:.6}):new T.MeshStandardMaterial({color:col,roughness:1});
+    const m=new T.Mesh(new T.BoxGeometry(w,h*.96,w),mat);m.position.set(x,y+h/2,z);m.castShadow=art!=='frost';m.receiveShadow=true;skyG.add(m);const ym=Math.max(y+h/2,yf+L*1.6);yf=ym;
+    B.teile.push({y:ym,txt:name+' · '+v.toLocaleString('de-DE',{maximumFractionDigits:1})+' h · '+Math.round(v/S*100)+' %'});y+=h});
+   B.top=Math.max(y,yf+L*.7);SKY.ecken.push(new T.Vector3(x-w,0,z-w),new T.Vector3(x+w+L*9,B.top+L*2.5,z+w))}}
  SKY.block=SKY.bloecke[0]||null}
 function crmKurz(n){const t=String(n.name||'');return t.includes(' · ')?t.split(' · ').slice(1).join(' · '):t}
 function skyBuehneBeschriften(L,hh){const S=SKY.buehne;if(!S)return;   // Überschrift „Aufgeklappt …“ seit Version 53 in der Legende oben (überlappte Sammelkörper-Beschriftung)
@@ -1871,7 +1885,7 @@ function skyBuehneBeschriften(L,hh){const S=SKY.buehne;if(!S)return;   // Übers
  SKY.sammel.forEach(g=>{marke(g.txt,g.x,g.h+L*.9,g.z,hh*.8,'#10203c').center.set(.5,.5)});
  (SKY.bloecke||[]).forEach(K=>{marke(K.titel+' · '+Math.round(K.S).toLocaleString('de-DE')+' h',K.x,K.top+L*1.6,K.z,hh*1.0,'#10203c').center.set(.5,.5);
   K.teile.forEach(t=>marke(t.txt,K.x+K.w/2+L*1.0,t.y,K.z+K.w/2+L*.9,hh*.9,'#10203c').center.set(0,.5))})}
-function skyKoerper(e){if(!SKY||!SKY.koerper.length||!skyG.visible)return null;treffer(e);const hit=ray.intersectObjects(SKY.koerper.map(k=>k.m),false)[0];return hit?Object.assign({d:hit.distance},SKY.koerper.find(k=>k.m===hit.object)):null}
+function skyKoerper(e){if(!SKY||!SKY.koerper.length||!skyG.visible)return null;treffer(e);const hit=ray.intersectObjects(SKY.koerper.map(k=>k.m),false)[0];return hit?Object.assign({d:hit.distance,iid:hit.instanceId},SKY.koerper.find(k=>k.m===hit.object)):null}
 function skyKlick(e,i){if(layout==='reise'&&SKY&&i<0){const sk=skyKoerper(e);if(sk&&sk.mas){$('chr').style.display='none';hinweisZeigen(sk.mas);return true}return false}
  if(layout!=='skyline'||!SKY)return false;const sw=skyKoerper(e),sk=i<0||(sw&&sw.warn&&sw.d<ray.ray.origin.distanceTo(N[i].pos)-N[i].r*.5)?sw:null;if(sk&&sk.warn){clearTimeout(SKY_KL);$('chr').style.display='none';lageberichtZeigen(sk.f);return true}const f=i>=0&&SKY.F.includes(N[i])?N[i]:sk&&!sk.typ?sk.f:null,geh=!!f&&(i>=0||!!(sk&&sk.geb));
  if(!f&&!(sk&&sk.typ))return false;clearTimeout(SKY_KL);
@@ -1879,7 +1893,7 @@ function skyKlick(e,i){if(layout==='reise'&&SKY&&i<0){const sk=skyKoerper(e);if(
   if(f){SKY_AUF=SKY_AUF.f===f?{f:null,offen:new Set()}:{f,offen:new Set()}}else{const o=SKY_AUF.offen;o.has(sk.typ)?o.delete(sk.typ):o.add(sk.typ)}
   setzeLayout('skyline',false);if(SKY_AUF.f&&SKY.buehne){const P=[];const Ls=abstand();SKY.sammel.forEach(g=>P.push(new T.Vector3(g.x,g.h+Ls,g.z),new T.Vector3(g.x,0,g.z+Ls*1.3),new T.Vector3(g.x-Ls*1.3,0,g.z),new T.Vector3(g.x+Ls*1.3,0,g.z)));N.forEach(n=>{if(!n.skyAus&&!SKY.F.includes(n))P.push(n.ziel)});P.push(new T.Vector3(SKY.buehne.I.x,SKY.buehne.I.h,SKY.buehne.I.z));(SKY.bloecke||[]).forEach(B=>P.push(new T.Vector3(B.x-B.w,0,B.z),new T.Vector3(B.x+B.w+Ls*7,B.top+Ls*2,B.z)));   /* Version 69: Aufwandstürme rechts mit im Bild */
    // Version 53 (Wunsch des CEO): beim Aufklappen gerade von vorn (Turm hinten, Sammelkörper davor mittig); Drehung auf kürzestem Weg
-   const GZ=-.32,g0=K.gier,g1=g0-Math.round(g0/(2*Math.PI))*2*Math.PI;K.gier=GZ;const z=heimZiel(P.map(p=>({ziel:p,r:abstand()})));K.gier=g0;if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.zGier=g0-g1+GZ;K.flug=true}   /* Version 69 (Wunsch des Nutzers): leicht schräg statt gerade von vorn */}else heim();neu()},260);return true}
+   const zt=!!(sk&&sk.typ&&SKY_AUF.offen.has(sk.typ)&&(SKY.bloecke||[]).length),GZ=zt?-.12:-.32,g0=K.gier;if(zt){K.nick=.2;K.zNick=.2}const g1=g0-Math.round(g0/(2*Math.PI))*2*Math.PI;K.gier=GZ;const z=heimZiel(P.map(p=>({ziel:p,r:abstand()})));K.gier=g0;if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.zGier=g0-g1+GZ;K.flug=true}   /* Version 69 (Wunsch des Nutzers): leicht schräg statt gerade von vorn */}else heim();neu()},260);return true}
 // ---------- Version 35 (Vorschlag C für den CEO): Kundenreise ----------
 // Layout „Kundenreise“: je Firma eine Bahn über die Zeit (links alt, rechts neu, Quartale). Hinten Säulen = Umsatz je Quartal (Typ daten.skyline.umsatzTyp, Feld „Betrag“),
 // auf der Bahn die Objekte der Firma als Ereignisse an ihrem Datum (eine Spur je Typ), Fähnchen = Punkte der Handlungsliste mit Datum. Mit „Firma öffnen“ nur diese Firma.
@@ -1889,6 +1903,7 @@ function reise(L){while(skyG.children.length){const c=skyG.children.pop();c.geom
  N.forEach(n=>{n.skyAus=true;n.ziel.copy(n.pos)});if(!F.length){skyG.visible=false;return}
  const ohne=Array.isArray(c.reiseOhne)?c.reiseOhne:[],O=new Map();N.forEach(n=>{const f=firmaVon(n);if(f&&f!==n&&F.includes(f)&&isFinite(n.t0)&&!typAus[n.ty]&&!ohne.includes(n.ty)){if(!O.has(f))O.set(f,[]);O.get(f).push(n)}});
  let q0=Infinity,q1=-Infinity;O.forEach(L2=>L2.forEach(n=>{const q=quartal(n.t0);if(q<q0)q0=q;if(q>q1)q1=q}));if(!isFinite(q0)){q0=q1=quartal(Date.now())}
+ const BT=bswAuswahl(F);BT.forEach(b=>b.r.L.forEach(x=>{if(isFinite(x.t)){const q=quartal(x.t);if(q<q0)q0=q;if(q>q1)q1=q}}));   /* Version 127: zweiter Teppich */
  const nq=q1-q0+1,Q=L*Math.max(2.5,Math.min(5,40/nq)),xT=t=>((t-qStart(q0))/(qStart(q1+1)-qStart(q0))-.5)*nq*Q,M=masListe();
  const typen=[];O.forEach(L2=>L2.forEach(n=>{if(!typen.includes(n.ty))typen.push(n.ty)}));const ord=sammelTypen();typen.sort((a,b)=>((ord.indexOf(a)+1)||99)-((ord.indexOf(b)+1)||99));
  const sp=L*1.3,Bz=Math.max(L*6,typen.length*sp+L*3),umQ=F.map(f=>{const u=new Array(nq).fill(0);(O.get(f)||[]).forEach(n=>{if(n.ty===uT){const v=feld(n);if(isFinite(v))u[quartal(n.t0)-q0]+=v}});return u}),umax=Math.max(1e-9,...umQ.flat()),Hm=L*7;
@@ -1901,17 +1916,110 @@ function reise(L){while(skyG.children.length){const c=skyG.children.pop();c.geom
    const ws=warnSchild(m.prio,0,L*.5);ws.position.set(x,L*.95,zs-L*.2);skyG.add(ws);SKY.koerper.push({m:ws,f,warn:true,mas:m})});   // Version 43: Klick = Hinweis mit Begründung   // Version 42: Warnschild wie in der Skyline
   SKY.info.push({f,zb,zs,u:umQ[k].reduce((a,b)=>a+b,0)});SKY.ecken.push(new T.Vector3(xa-L*8,0,zb-Bz/2),new T.Vector3(xe+L,Hm,zb+Bz/2))});
  // Version 49 (Frage des Nutzers: Zeitachse bei Schrägsicht schwer abzulesen): Quartalslinien quer über alle Bahnen (Jahre kräftiger), orange Linie „heute“
- const zA=-Bz/2,zE=(F.length-1)*Bz+Bz/2,zM=(zA+zE)/2,zL=zE-zA,strich=(x,b,col,y)=>{const m=new T.Mesh(new T.BoxGeometry(b,L*.02,zL),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.9}));m.position.set(x,y,zM);skyG.add(m)};
+ const T2=BT.length?reiseTeppich2(BT,{Bz,F,xa,xe,xT,q0,nq,Q,L}):null;
+ const zA=-Bz/2,zE=T2?T2.z1:(F.length-1)*Bz+Bz/2,zM=(zA+zE)/2,zL=zE-zA,strich=(x,b,col,y)=>{const m=new T.Mesh(new T.BoxGeometry(b,L*.02,zL),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.9}));m.position.set(x,y,zM);skyG.add(m)};
  for(let j=0;j<=nq;j++){const jahr=(q0+j)%4===0;strich(xa+j*Q,L*(jahr?.09:.035),jahr?0x7d8aa0:0xb9c2d0,L*.07)}
  const jetzt=Date.now(),heute=jetzt>=qStart(q0)&&jetzt<qStart(q1+1)?xT(jetzt):null;if(heute!=null)strich(heute,L*.14,0xd9480f,L*.08);
- SKY.reise={q0,nq,Q,xa,xe,typen,sp,Bz,heute,zA,zE};skyG.visible=true}
-function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;const L=abstand(),hh=L*.55,zl=(SKY.F.length-1)*R.Bz+R.Bz/2+L*.4,st=Math.max(1,Math.ceil(R.nq/24));
+ SKY.reise={q0,nq,Q,xa,xe,typen,sp,Bz,heute,zA,zE,t2:T2};skyG.visible=true}
+function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;const L=abstand(),hh=L*.55,zl=R.zE+L*.4,st=Math.max(1,Math.ceil(R.nq/24));
  for(let j=0;j<R.nq;j+=st){const x=R.xa+(j+.5)*R.Q;marke(qName(R.q0+j),x,L*.05,zl+L*.6,hh*.75,'#2a3b5c').center.set(.5,.5);marke(qName(R.q0+j),x,L*.05,R.zA-L*.9,hh*.75,'#2a3b5c').center.set(.5,.5)}   // Version 49: auch an der hinteren Kante
  if(R.heute!=null){marke('heute',R.heute,L*.05,zl+L*1.6,hh*.85,'#c46a00').center.set(.5,.5);marke('heute',R.heute,L*.05,R.zA-L*1.9,hh*.85,'#c46a00').center.set(.5,.5)}
  SKY.info.forEach(I=>{marke(firmenName(I.f),R.xa-L*6,I.f.r*2+L*1.2,I.zb,hh*1.2,'#10203c').center.set(.5,.5);marke('Umsatz '+eur(I.u),R.xa-L*6,I.f.r*2+L*.45,I.zb,hh*.75,'#2a3b5c').center.set(.5,.5);
   R.typen.forEach((t,r)=>marke((TY[t]||{}).label||t,R.xa-L*.3,L*.05,I.zs+L*.6+r*R.sp,hh*.75,'#4a5a75').center.set(1,.5))});
  SKY.sammel.forEach(g=>{marke(g.txt,g.x,g.h+L*.5,g.z,hh*.85,'#1f6b38').center.set(.5,.5)});
- legendeOben(esc('Kundenreise · je Firma eine Bahn · Säulen = Umsatz je Quartal · Spuren = Objekte am Datum'+((D.skyline.reiseOhne||[]).length?' (ohne '+D.skyline.reiseOhne.map(t=>(TY[t]||{}).label||t).join(', ')+')':'')+' · ⚠ = Hinweise der Handlungsliste'))}
+ legendeOben(esc('Kundenreise · je Firma eine Bahn · Säulen = Umsatz je Quartal · Spuren = Objekte am Datum'+((D.skyline.reiseOhne||[]).length?' (ohne '+D.skyline.reiseOhne.map(t=>(TY[t]||{}).label||t).join(', ')+')':'')+' · ⚠ = Hinweise der Handlungsliste'+(R.t2?' · vorn: Batches der gewählten Billing Sheets (Höhe = Arbeitszeit; glänzend = abgerechnet, matt = noch nicht abgerechnet, Frost = nicht abrechenbar)':'')));if(R.t2)reiseTeppich2Beschriften(R,L,hh)}
+// ---------- Version 127 (Wunsch des Nutzers): Kundenreise mit zweitem Teppich für Billing Sheets ----------
+// Feld oben links („Billing Sheets“) bzw. Knopf in der Profilkarte eines Billing Sheets: gewählte Billing Sheets zeigen ihre einzelnen Batches (daten.bsBatches, beim CRM-Import gemerkt)
+// auf einem zweiten Teppich vor den Firmenbahnen, gleiche Zeitachse. Eine Spur je Ersteller (Ressource), Säule je Batch (Höhe = Arbeitszeit, unten abrechenbar in der Farbe des
+// Billing Sheets, oben grau = nicht abrechenbar), hinten Arbeitszeit je Quartal und Treppe „aufgelaufen“ gegen Sollstunden (rot). Statistik im Feld.
+const BSW={sel:new Set(),zu:false},BSW_FARBEN=['#17a2a2','#e8590c','#7048e8','#2f9e44','#d6336c','#1c7ed6','#c99a00','#5c7cfa','#a61e4d','#0b7285','#862e9c','#5c940d'];
+// Version 128 (Wunsch des Nutzers): Farbe je Billing Sheet fest (Platz in der Liste aller Billing Sheets der Daten, nach Nummer), ändert sich nicht mit der Auswahl
+function bswFarbe(id){const B=D&&D.bsBatches;if(!B)return BSW_FARBEN[0];if(BSW.ord!==B){BSW.ord=B;BSW.idx=new Map(Object.keys(B).sort((a,b)=>String(B[a].nr).localeCompare(String(B[b].nr))||a.localeCompare(b)).map((k,i)=>[k,i]))}return BSW_FARBEN[(BSW.idx.get(id)||0)%BSW_FARBEN.length]}
+const bswH=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1})+' h',bswD=t=>isFinite(t)?new Date(t).toLocaleDateString('de-DE'):'ohne Datum';
+function bswKandidaten(F){const B=D&&D.bsBatches;if(!B)return[];const fs=new Set(F||(SKY&&SKY.F)||[]);
+ return N.filter(n=>n.ty==='tBS'&&B[n.id]&&B[n.id].L.length&&(!fs.size||fs.has(firmaVon(n)))).sort((a,b)=>(firmenName(firmaVon(a))||'').localeCompare(firmenName(firmaVon(b))||'')||(a.t0||0)-(b.t0||0))}
+function bswAuswahl(F){return bswKandidaten(F).filter(n=>BSW.sel.has(n.id)).map(n=>({n,r:D.bsBatches[n.id],farbe:bswFarbe(n.id)}))}
+function bswHaupt(x){const k=Object.keys(x.wer);return k.sort((a,b)=>x.wer[b]-x.wer[a])[0]||'ohne Ersteller'}
+function bswTipp(x){const nb=x.aw-x.h;return x.nr+' · '+bswD(x.t)+' · '+bswH(x.aw)+' Arbeitszeit'+(nb>.005?' ('+bswH(x.h)+' abrechenbar)':'')+' · '+Object.keys(x.wer).join(', ')+(x.re?' · abgerechnet in '+x.re:' · noch nicht abgerechnet')+' · '+x.bs}
+// Aufbau im Layout „Kundenreise“ (aus reise()): liefert die hintere/vordere Kante des Teppichs
+function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*Bz+Bz/2+L*2.2,alle=[];
+ BT.forEach(b=>b.r.L.forEach(x=>{x.bs=b.r.nr;alle.push({x,b})}));
+ const P=new Map();alle.forEach(({x})=>{const h=bswHaupt(x);if(!P.has(h))P.set(h,{name:h,aw:0,h:0,n:0});const p=P.get(h);p.aw+=x.aw;p.h+=x.h;p.n++});
+ let rows=[...P.values()].sort((a,b)=>b.aw-a.aw);if(rows.length>12){const rest={name:'weitere ('+(rows.length-11)+')',aw:0,h:0,n:0,weitere:new Set()};rows.slice(11).forEach(r=>{rest.aw+=r.aw;rest.h+=r.h;rest.n+=r.n;rest.weitere.add(r.name)});rows=rows.slice(0,11).concat(rest)}
+ const rowOf=x=>{const h=bswHaupt(x);let i=rows.findIndex(r=>r.name===h);if(i<0)i=rows.length-1;return i};
+ const sp2=L*2,zSaeule=z0+L*1.6,zTreppe=z0+L*.7,zr0=z0+L*3.4,z1=zr0+rows.length*sp2+L*.6;
+ const bo=new T.Mesh(new T.BoxGeometry(xe-xa+L*2,L*.06,z1-z0),new T.MeshStandardMaterial({color:0xd6ecec,roughness:.9}));bo.position.set((xa+xe)/2,.03,(z0+z1)/2);bo.receiveShadow=true;skyG.add(bo);
+ rows.forEach((r,i)=>{if(i%2)return;const st=new T.Mesh(new T.BoxGeometry(xe-xa+L*2,L*.02,sp2),new T.MeshBasicMaterial({color:0xc4e2e2}));st.position.set((xa+xe)/2,L*.065,zr0+i*sp2+sp2/2);skyG.add(st)});
+ // Version 128 (Wunsch des Nutzers): Säulen je Batch in drei Oberflächen – unten abrechenbar in der Farbe des Billing Sheets, glänzend = abgerechnet, matt = noch nicht
+ // abgerechnet; oben Frost (durchscheinend, hell) = nicht abrechenbar. Feste Höhe: 8 h = L*3,6 (längere Nachweise bis 16 h, darüber gekappt), damit kurze Nachweise unterscheidbar sind.
+ const hS=L*3.6/8,bw=Math.max(L*.18,Math.min(L*.55,Q*.16)),m4=new T.Matrix4(),St={},C=new T.Color(),teile={glanz:[],matt:[],frost:[]};
+ alle.forEach(({x,b})=>{const aw=Math.max(x.aw,x.h),hg=Math.max(L*.1,Math.min(aw,16)*hS),ha=aw>0?hg*x.h/aw:0,r=rowOf(x),px=isFinite(x.t)?xT(x.t):xa+L*.4,key=r+':'+Math.round(px/(bw*1.15)),k=St[key]=(St[key]||0)+1,
+   pz=zr0+r*sp2+sp2/2+((k-1)%3-1)*bw*1.15;
+  if(ha>1e-4)teile[x.re?'glanz':'matt'].push({x,sx:bw,sy:ha,py:L*.07+ha/2,px,pz,col:b.farbe});
+  if(hg-ha>1e-4)teile.frost.push({x,sx:bw*.96,sy:hg-ha,py:L*.07+ha+(hg-ha)/2,px,pz,col:b.farbe})});
+ const MAT={glanz:()=>new T.MeshPhysicalMaterial({color:0xffffff,roughness:.12,metalness:.15,clearcoat:1,clearcoatRoughness:.05}),matt:()=>new T.MeshStandardMaterial({color:0xffffff,roughness:1,metalness:0}),
+  frost:()=>new T.MeshPhysicalMaterial({color:0xffffff,roughness:.85,metalness:0,transparent:true,opacity:.5,depthWrite:false})};
+ Object.keys(teile).forEach(art=>{const T2=teile[art];if(!T2.length)return;const M=new T.InstancedMesh(new T.BoxGeometry(1,1,1),MAT[art](),T2.length),ba=[];M.frustumCulled=false;M.castShadow=art!=='frost';if(art==='frost')M.renderOrder=3;
+  T2.forEach((t,j)=>{m4.makeScale(t.sx,t.sy,t.sx);m4.setPosition(t.px,t.py,t.pz);M.setMatrixAt(j,m4);C.set(t.col);if(art==='matt')C.offsetHSL(0,-.12,-.04);if(art==='frost')C.lerp(new T.Color(0xffffff),.55);M.setColorAt(j,C);ba[j]=t.x});
+  skyG.add(M);SKY.koerper.push({m:M,ba})});
+ // hinten: Arbeitszeit je Quartal (Säulen) und aufgelaufene Arbeitszeit als Treppe gegen die Sollstunden
+ const qs=new Array(nq).fill(0);alle.forEach(({x})=>{if(isFinite(x.t)){const q=quartal(x.t)-q0;if(q>=0&&q<nq)qs[q]+=x.aw}});const qmax=Math.max(1e-9,...qs),Hq=L*3,sq=[];
+ qs.forEach((v,j)=>{if(!(v>0))return;const h=Math.max(L*.12,v/qmax*Hq),m=new T.Mesh(new T.BoxGeometry(Q*.6,h,L*.6),new T.MeshStandardMaterial({color:0x17a2a2,roughness:.4,transparent:true,opacity:.8}));m.position.set(xa+(j+.5)*Q,h/2,zSaeule);m.castShadow=true;skyG.add(m);sq.push({x:xa+(j+.5)*Q,h,txt:bswH(v)})});
+ const soll=BT.every(b=>b.r.soll>0)?BT.reduce((a,b)=>a+b.r.soll,0):0,sum=alle.reduce((a,{x})=>a+x.aw,0),sumH=alle.reduce((a,{x})=>a+x.h,0),Ht=L*4.2,ymax=Math.max(sum,soll)||1,yT=v=>L*.1+v/ymax*Ht;
+ const zeitL=alle.filter(a=>isFinite(a.x.t)).sort((a,b)=>a.x.t-b.x.t),seg=[];let cum=0,xv=xa;zeitL.forEach(({x})=>{const px=xT(x.t);seg.push([xv,cum,px,cum]);seg.push([px,cum,px,cum+x.aw]);cum+=x.aw;xv=px});seg.push([xv,cum,xe,cum]);
+ const dk=L*.07,TM=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x0b5f63}),seg.length);TM.frustumCulled=false;
+ seg.forEach(([xa1,y1,xb,y2],j)=>{const ya=yT(y1),yb=yT(y2);m4.makeScale(Math.max(dk,Math.abs(xb-xa1)+dk),Math.max(dk,Math.abs(yb-ya)+dk),dk);m4.setPosition((xa1+xb)/2,(ya+yb)/2,zTreppe);TM.setMatrixAt(j,m4)});skyG.add(TM);
+ if(soll>0){const sm=new T.Mesh(new T.BoxGeometry(xe-xa,dk*.8,dk*.8),new T.MeshBasicMaterial({color:0xd6336c}));sm.position.set((xa+xe)/2,yT(soll),zTreppe);skyG.add(sm)}
+ const wand=new T.Mesh(new T.PlaneGeometry(xe-xa,Ht+L*.4),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false,side:T.DoubleSide}));wand.position.set((xa+xe)/2,(Ht+L*.4)/2,zTreppe-L*.15);skyG.add(wand);
+ SKY.ecken.push(new T.Vector3(xa-L*8,0,z0),new T.Vector3(xe+L,Ht,z1));
+ const xs=alle.map(a=>isFinite(a.x.t)?xT(a.x.t):xa+L*.4),xMin=Math.min(...xs),xMax=Math.max(...xs);
+ return{z0,z1,rows,sp2,zr0,zSaeule,zTreppe,sq,soll,sum,sumH,cumY:yT(sum),sollY:yT(soll),BT,n:alle.length,xMin,xMax,Ht}}
+function reiseTeppich2Beschriften(R,L,hh){const t=R.t2,tit=t.BT.length===1?'Billing Sheet '+t.BT[0].r.nr+(t.BT[0].r.titel?' · '+t.BT[0].r.titel:''):t.BT.length+' Billing Sheets',xl=Math.max(R.xa,t.xMin-L*1.2),zt=t.z1+L*3.4;
+ marke(tit,xl,L*1.5,zt,hh*1.15,'#0b5f63').center.set(1,.5);
+ marke(t.n+' Batches · '+bswH(t.sum)+' Arbeitszeit · '+bswH(t.sumH)+' abrechenbar'+(t.soll>0?' · Soll '+bswH(t.soll)+' ('+Math.round(t.sum/t.soll*100)+' %)':''),xl,L*.5,zt,hh*.8,'#2a3b5c').center.set(1,.5);
+ t.rows.forEach((r,i)=>marke(r.name+' · '+bswH(r.aw)+' · '+r.n,t.xMax+L*1.4,hh*.55,t.zr0+i*t.sp2+t.sp2/2,hh*.95,'#1d4a4c').center.set(0,.5));   /* Version 128: rechts neben den Batches (links verdeckte das Feld die Namen), ganz über dem Boden */
+ const st=Math.max(1,Math.ceil(t.sq.length/16));t.sq.forEach((g,j)=>{if(j%st===0)marke(g.txt,g.x,g.h+L*.4,t.zSaeule,hh*.7,'#0b5f63').center.set(.5,.5)});
+ marke('aufgelaufen '+bswH(t.sum),Math.max(R.xe,t.xMax+L*12)+L*.4,t.cumY,t.zTreppe,hh*.8,'#0b5f63').center.set(0,.5);
+ if(t.soll>0)marke('Soll '+bswH(t.soll),Math.max(R.xe,t.xMax+L*12)+L*.4,t.sollY+(Math.abs(t.sollY-t.cumY)<L*.6?L*.6:0),t.zTreppe,hh*.8,'#c2255c').center.set(0,.5)}
+// Feld „Billing Sheets“ (nur in der Kundenreise mit CRM-Daten): Auswahl und Statistik
+function bswZeigen(){const el=$('bsw');if(!el)return;const K=layout==='reise'&&SKY&&SKY.F?bswKandidaten(SKY.F):[];if(!K.length){el.style.display='none';return}
+ const B=D.bsBatches,mehrF=new Set(K.map(firmaVon)).size>1,A=bswAuswahl(SKY.F),fa=new Map(A.map(a=>[a.n.id,a.farbe]));let h='<div class="k" id="bswk" title="Auf- und zuklappen">'+(BSW.zu?'▸':'▾')+' Billing Sheets <small>'+(A.length?A.length+' gewählt · zweiter Teppich vorn':'wählen → Batches auf einem zweiten Teppich')+'</small></div>';
+ if(!BSW.zu){let fz=null;h+='<div class="l">';K.forEach(n=>{const r=B[n.id],f=firmenName(firmaVon(n));if(mehrF&&f!==fz){fz=f;h+='<div class="f">'+esc(f||'ohne Firma')+'</div>'}
+   const aw=r.L.reduce((a,x)=>a+x.aw,0);h+='<label><input type="checkbox" data-bs="'+esc(n.id)+'"'+(BSW.sel.has(n.id)?' checked':'')+'><i style="background:'+bswFarbe(n.id)+(fa.get(n.id)?'':';opacity:.35')+'"></i>'+esc(r.nr)+(r.titel?' · '+esc(r.titel.slice(0,40)):'')+' <small>'+bswH(aw)+' · '+r.L.length+'</small></label>'});
+  h+='</div>'+(A.length?'<div class="b"><button id="bswn">keine</button>'+(K.length>1?'<button id="bswa">alle</button>':'')+'</div>'+'<div class="m" style="opacity:.75;margin:2px 0 4px">Säule: glänzend = abgerechnet · matt = noch nicht abgerechnet · Frost (oben) = nicht abrechenbar · Rechtsklick = Profilkarte</div>'+bswStatistik(A):(K.length>1?'<div class="b"><button id="bswa">alle</button></div>':''))}
+ el.innerHTML=h;el.style.display='block';$('bswk').onclick=()=>{BSW.zu=!BSW.zu;bswZeigen()};
+ el.querySelectorAll('input[data-bs]').forEach(c=>c.onchange=()=>{if(c.checked)BSW.sel.add(c.dataset.bs);else BSW.sel.delete(c.dataset.bs);bswNeu()});
+ const kn=$('bswn'),ka=$('bswa');if(kn)kn.onclick=()=>{BSW.sel.clear();bswNeu()};if(ka)ka.onclick=()=>{K.forEach(n=>BSW.sel.add(n.id));bswNeu()}}
+function bswNeu(){setzeLayout('reise',false);bswKamera()}
+// Kamera auf den zweiten Teppich (Zeitraum der Batches, mit Beschriftung links und dem Rand der letzten Firmenbahn); ohne Auswahl Gesamtansicht
+function bswKamera(){const R=SKY&&SKY.reise,t=R&&R.t2;if(!t){heim();return}const L=abstand(),W=t.xMax-t.xMin+L*17,P=[new T.Vector3(Math.max(R.xa-L*6,t.xMin-L*12-(innerWidth>900?W*.3:0)),0,t.z0-L*3),new T.Vector3(t.xMax+L*5,t.Ht,t.z1+L*2.5),new T.Vector3(t.xMin,t.Ht,t.z0)];
+ nutzerSteuert();K.gier=-.12;K.nick=.55;const z=heimZiel(P.map(q=>({ziel:q,r:L*.5})));if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true;neu()}
+function bswStatistik(A){const L=[];A.forEach(a=>a.r.L.forEach(x=>L.push(x)));if(!L.length)return'';const aw=L.reduce((s,x)=>s+x.aw,0),hb=L.reduce((s,x)=>s+x.h,0),abg=L.filter(x=>x.re).reduce((s,x)=>s+x.h,0),ts=L.map(x=>x.t).filter(isFinite).sort((a,b)=>a-b);
+ const W={},PR={},KU={};L.forEach(x=>{const s=Object.values(x.wer).reduce((a,b)=>a+b,0)||1;Object.keys(x.wer).forEach(k=>{const w=W[k]=W[k]||{aw:0,h:0,n:0};w.aw+=x.aw*x.wer[k]/s;w.h+=x.h*x.wer[k]/s;w.n++});if(x.pruefer)PR[x.pruefer]=(PR[x.pruefer]||0)+1;x.kunde.forEach(k=>KU[k]=(KU[k]||0)+1)});
+ const tr=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>',pc=(x,g)=>g>0?' ('+Math.round(x/g*100)+' %)':'';
+ let h='<div class="s"><table>'+tr('Batches',L.length+' · Ø '+bswH(aw/L.length))+tr('Arbeitszeit',bswH(aw))+tr('abrechenbar',bswH(hb)+pc(hb,aw))+(aw-hb>.005?tr('nicht abrechenbar',bswH(aw-hb)+pc(aw-hb,aw)):'')+tr('davon abgerechnet',bswH(abg)+' · offen '+bswH(Math.max(0,hb-abg)))+tr('Zeitraum',ts.length?bswD(ts[0])+' – '+bswD(ts[ts.length-1]):'–');
+ A.forEach(a=>{const s=a.r.L.reduce((q,x)=>q+x.aw,0);if(a.r.soll>0||A.length>1)h+=tr('<i style="background:'+a.farbe+'"></i>'+esc(a.r.nr),bswH(s)+(a.r.soll>0?' von '+bswH(a.r.soll)+' Soll ('+Math.round(s/a.r.soll*100)+' %)':'')+(isFinite(a.r.satz)?' · '+eur(a.r.L.reduce((q,x)=>q+x.h,0)*a.r.satz):''))});
+ h+='</table><div class="u">Angelegt von (Ersteller)</div><table>'+Object.keys(W).sort((a,b)=>W[b].aw-W[a].aw).map(k=>tr(esc(k),bswH(W[k].aw)+pc(W[k].aw,aw)+' · '+W[k].n+' Batches')).join('')+'</table>';
+ const pk=Object.keys(PR).sort((a,b)=>PR[b]-PR[a]),kk=Object.keys(KU).sort((a,b)=>KU[b]-KU[a]);
+ if(pk.length)h+='<div class="u">Prüfer</div><table>'+pk.slice(0,5).map(k=>tr(esc(k),PR[k]+' Batches')).join('')+'</table>';
+ if(kk.length)h+='<div class="u">Für Kundenpersonen</div><table>'+kk.slice(0,5).map(k=>tr(esc(k),KU[k]+' Batches')).join('')+'</table>';
+ return h+'</div>'}
+// Version 128 (Wunsch des Nutzers): Rechtsklick auf eine Batch-Säule = Profilkarte des Batches (bei „Batches einzeln“ die Karte des Objekts, sonst aus den gemerkten Daten)
+function bswProfilKarte(x,cx,cy){const nd=N.find(n=>n.id===x.id);if(nd){waehle(nd.i);zeigeProfil(nd.i);return}
+ schliesseProfil();const el=$('prof'),nb=x.aw-x.h,R=[['Billing Sheet',x.bs],['Datum',bswD(x.t)],['Arbeitszeit',bswH(x.aw)],['abrechenbar',bswH(x.h)]];if(nb>.005)R.push(['nicht abrechenbar',bswH(nb)]);
+ R.push(['Abrechnung',x.re?'abgerechnet in '+x.re:x.h>0?'noch nicht abgerechnet':'nicht abrechenbar'],['Ersteller',Object.keys(x.wer).join(', ')]);if(x.kunde.length)R.push(['Für Kundenpersonen',x.kunde.join(', ')]);
+ const m=x.meta||{};Object.keys(m).forEach(k=>{if(!R.some(r=>r[0]===k)&&m[k]!==''&&m[k]!=null&&!/^(Datum|Stunden|Arbeitszeit|Nicht abrechenbar|Ressourcen|Für Kundenpersonen)$/.test(k))R.push([k,String(m[k])])});
+ const b=N.find(n=>n.id===x.bsId);
+ el.innerHTML='<span class="x" id="pfx">✕</span><h2><i style="background:'+bswFarbe(x.bsId)+'"></i>'+esc(x.nr)+'</h2><div class="ty">Profilkarte · '+esc((TY.tBA||CRM_TYPEN.tBA||{}).label||'Batch')+' · '+R.length+' Attribute</div><table>'+R.map(a=>'<tr><td>'+esc(a[0])+'</td><td>'+esc(a[1])+'</td></tr>').join('')+'</table>'+
+  (b?'<div class="bzg">Billing Sheet (Klick = hinfliegen)</div><div class="it" data-i="'+b.i+'">'+esc(b.name)+' <span>'+esc((TY[b.ty]||{}).label||b.ty)+'</span></div>':'');
+ el.style.display='block';$('pfx').onclick=()=>schliesseProfil();
+ el.querySelectorAll('.it').forEach(e2=>e2.onclick=()=>{const j=+e2.dataset.i;waehle(j);zeigeProfil(j);nutzerSteuert();K.zZiel.copy(N[j].pos);K.flug=true;neu()});
+ const w=el.offsetWidth||340,h=el.offsetHeight||300;el.style.opacity=1;el.style.left=Math.max(8,Math.min(innerWidth-w-8,cx+14))+'px';el.style.top=Math.max(8,Math.min(innerHeight-h-8,cy-20))+'px'}
+function bswProfil(n){if(n.ty!=='tBS'||!D||!D.bsBatches||!D.bsBatches[n.id])return'';const an=BSW.sel.has(n.id);
+ return'<div style="margin:4px 0 6px"><button id="pbsw" title="Einzelne Batches dieses Billing Sheets in der Kundenreise auf einem zweiten Teppich">'+(an?'− Batches aus dem zweiten Teppich':'Batches im zweiten Teppich zeigen ('+D.bsBatches[n.id].L.length+')')+'</button></div>'}
+function bswKnopf(n){const b=$('pbsw');if(!b)return;b.onclick=e=>{e.stopPropagation();if(BSW.sel.has(n.id))BSW.sel.delete(n.id);else BSW.sel.add(n.id);
+ if(layout==='reise'&&FOKUS!==firmaVon(n)&&SKY&&SKY.F&&!SKY.F.includes(firmaVon(n))){const f=firmaVon(n);if(f){fokusFirma(f,true,'reise');setTimeout(bswKamera,50);zeigeProfil(n.i);return}}
+ if(layout!=='reise'){const f=firmaVon(n);if(f)fokusFirma(f,true,'reise');else{$('ly').value='reise';setzeLayout('reise',false)}setTimeout(bswKamera,50)}else bswNeu();zeigeProfil(n.i)}}
 // Version 24: Maßnahmen-Datei des KI-Agenten laden ({massnahmen:[…]} oder Liste); ids dürfen CRM-Nummern sein (z. B. AU240749); ersetzt frühere KI-Maßnahmen, Regel-Maßnahmen bleiben
 function istMassnahmenDatei(j){const L=Array.isArray(j)?j:j&&!j.nodes&&!(j.daten&&j.daten.nodes)&&Array.isArray(j.massnahmen)?j.massnahmen:null;return!!L&&L.length>0&&L.every(m=>m&&typeof m==='object'&&(m.text||m.signal))}
 function massnahmenLaden(j){if(!D||!N.length){meld('Erst den Datenraum (CRM-ZIP) laden, dann die Maßnahmen-Datei.');return}
@@ -1947,12 +2055,12 @@ $('axp').onchange=e=>{const v=e.target.value;if(v==='eigen'){AXS.p='eigen';axZei
 ['axlx','axly','axlz'].forEach((id,j)=>$(id).onchange=e=>{AXS.log[j]=e.target.checked;axNeu()});
 $('schatten').onchange=$('glanz').onchange=()=>{baueMeshes();faerben();neu()};
 function schemaFarbe(c){const f=FARBSCHEMATA[SCHEMA].farbe||{};if(OBERFLAECHE!=='lack'){c.getHSL(HSL);c.setHSL(HSL.h,HSL.s*.82,HSL.l*.94)}if(f.mix&&f.anteil)c.lerp(new T.Color(f.mix),f.anteil);if(f.sat||f.hell){c.getHSL(HSL);c.setHSL(HSL.h,Math.min(1,HSL.s*(f.sat||1)),Math.min(.85,HSL.l*(f.hell||1)))}return c}
-function schemaAnwenden(k){if(!FARBSCHEMATA[k])k='himmel';SCHEMA=k;const F=FARBSCHEMATA[k];if(document.body.dataset.modus!=='arbeit')try{localStorage.setItem('4d_farbschema',k)}catch(_){}
+function schemaAnwenden(k){if(!FARBSCHEMATA[k])k='himmel';SCHEMA=k;const F=FARBSCHEMATA[k];
  himmelMalen(F.himmel,F.bokeh);gegen.color.set((F.gegen||['#fff'])[0]);gegen.intensity=F.gegen?F.gegen[1]:0;plattenSetzen(F.platten);renderer.setClearColor(F.nebel,1);scene.fog.color.set(F.nebel);hemi.color.set(F.hemi[0]);hemi.groundColor.set(F.hemi[1]);hemi.intensity=F.hemi[2];sonne.color.set(F.sonne[0]);sonne.intensity=F.sonne[1];renderer.toneMappingExposure=F.belicht;
  const g2=new T.GridHelper(2,40,F.gitter[0],F.gitter[1]);g2.material.transparent=true;g2.material.opacity=.45;g2.position.copy(gitter.position);g2.scale.copy(gitter.scale);g2.visible=gitter.visible;scene.remove(gitter);gitter.geometry.dispose();gitter=g2;scene.add(gitter);
  boden.material.opacity=F.schatten;document.body.dataset.schema=k;$('fs').value=k;
  if(N.length){N.forEach(n=>{n.col=schemaFarbe(kraeftig(farbe(n._cq)))});baueMeshes();faerben();if(FB.sel)fbSetzen(FB.sel);if(FIG.knoten.length)figFarben()}neu()}
-$('fs').innerHTML=Object.keys(FARBSCHEMATA).map(k=>'<option value="'+k+'">'+FARBSCHEMATA[k].name+'</option>').join('');$('fs').onchange=e=>{const o=(FARBSCHEMATA[e.target.value]||{}).oberflaeche||(OBERFLAECHE==='bio'?'satin':'');if(o){OBERFLAECHE=o;$('of').value=o;try{localStorage.setItem('4d_oberflaeche',o)}catch(_){}}schemaAnwenden(e.target.value)};
+$('fs').innerHTML=Object.keys(FARBSCHEMATA).map(k=>'<option value="'+k+'">'+FARBSCHEMATA[k].name+'</option>').join('');$('fs').onchange=e=>{if(document.body.dataset.modus!=='arbeit')try{localStorage.setItem('4d_hintergrund',e.target.value)}catch(_){}const o=(FARBSCHEMATA[e.target.value]||{}).oberflaeche||(OBERFLAECHE==='bio'?'satin':'');if(o){OBERFLAECHE=o;$('of').value=o;try{localStorage.setItem('4d_oberflaeche',o)}catch(_){}}schemaAnwenden(e.target.value)};
 $('of').value=OBERFLAECHE;$('of').onchange=e=>{OBERFLAECHE=e.target.value;try{localStorage.setItem('4d_oberflaeche',OBERFLAECHE)}catch(_){}schemaAnwenden(SCHEMA)};schemaAnwenden(SCHEMA);
 $('kanten').onchange=()=>{matAlle=true;neu()};$('vergangen').onchange=zeitAnwenden;
 {const dr=$('dichte'),dw=$('dichtew');dr.value=DICHTE;dw.textContent=DICHTE;
@@ -2290,6 +2398,7 @@ function crmZuDaten(busse,rels,opt){opt=opt||{};
  nodes.forEach(n=>{const k=kopf[n.id];if(k&&k.start&&(!n.start||/^t(SII|CTI|OFI)$/.test(n.type)))n.start=k.start});
  crmAngebotAuftrag(nodes,edges,byId,rt);
  const vorher=crmFaktenVorher(nodes,edges,byId);   // Version 24: Batch-Daten vor dem Bündeln
+ crmAnteile(nodes,edges,byId);const bsBatches=crmBsBatches(nodes,edges,byId);   /* Version 127: Einzelbatches je Billing Sheet vor dem Bündeln merken (zweiter Teppich der Kundenreise) */
  if(!opt.einzeln)crmBuendeln(nodes,edges,byId,rt,types);else{crmAnteile(nodes,edges,byId);nodes.forEach(n=>{if(n.anteile)n.meta.Ressourcen=crmAnteilText(n.anteile,byId);if(n.anteileKunde)n.meta['Für Kundenpersonen']=crmAnteilText(n.anteileKunde,byId)})}
  crmBillingSheets(nodes,edges,byId);
  crmProjekte(nodes,edges,byId);
@@ -2303,7 +2412,7 @@ function crmZuDaten(busse,rels,opt){opt=opt||{};
  const med={};nodes.forEach(n=>{if(isFinite(n.wert)&&n.wert>0)(med[n.type]=med[n.type]||[]).push(n.wert)});
  Object.keys(med).forEach(t=>{const L=med[t].sort((x,y)=>x-y);med[t]=L[L.length>>1]});
  nodes.forEach(n=>{const g=types[n.type].size||1;n.size=isFinite(n.wert)&&n.wert>0&&med[n.type]?g*Math.max(.3,Math.min(7,Math.pow(n.wert/med[n.type],2/3))):g;Object.keys(n).forEach(k=>{if(k==='wert'||k[0]==='_')delete n[k]})});
- return{titel:'CRM',crm:true,eigeneDomain:eigen.domain,eigeneAuto:eigen.auto,schichtReihe:['tCO','tOF','tCT'],skyline:{typ:'tCO',mehrfach:['tPE','tRS'],anteile:[{feld:'anteile',titel:'Zeitaufwände (erfasst von)',farbe:'#8a9099'},{feld:'anteileKunde',titel:'Zeitaufwände (für Kontakt)',farbe:'#7451b0',klein:true}],sammel:['tOF','tCT','tSI','tBS','tTI','tTA',{titel:'Personen',typen:['tPE','tRS'],namen:['Kontakte','Ressourcen'],farbe:'#7f8ea3',anteile:true}],reiseOhne:['tOFI','tCTI','tSII'],umsatzTyp:'tSI',wert:['Betrag','Netto'],hoehe:'Umsatz 12 Monate',titelHoehe:'Umsatz 12 Monate',farbe:'Marge',pfeil:'Wachstum ggü. Vorjahr',farbeGrenzen:[10,25]},chronik,massnahmen,fakten,chronikOk:{Angebot:'beauftragt',Auftrag:'im Budget',Rechnung:'mit positiver Marge',Aufgabe:'erledigt'},warnungName:'über Budget',layout:'netz',types,relTypes,nodes,edges,betragName:'Umsatz (Rechnungen netto)',betragEinheit:'€',
+ return{titel:'CRM',crm:true,bsBatches,eigeneDomain:eigen.domain,eigeneAuto:eigen.auto,schichtReihe:['tCO','tOF','tCT'],skyline:{typ:'tCO',mehrfach:['tPE','tRS'],anteile:[{feld:'anteile',titel:'Zeitaufwände (erfasst von)',farbe:'#8a9099'},{feld:'anteileKunde',titel:'Zeitaufwände (für Kontakt)',farbe:'#7451b0',klein:true}],sammel:['tOF','tCT','tSI','tBS','tTI','tTA',{titel:'Personen',typen:['tPE','tRS'],namen:['Kontakte','Ressourcen'],farbe:'#7f8ea3',anteile:true}],reiseOhne:['tOFI','tCTI','tSII'],umsatzTyp:'tSI',wert:['Betrag','Netto'],hoehe:'Umsatz 12 Monate',titelHoehe:'Umsatz 12 Monate',farbe:'Marge',pfeil:'Wachstum ggü. Vorjahr',farbeGrenzen:[10,25]},chronik,massnahmen,fakten,chronikOk:{Angebot:'beauftragt',Auftrag:'im Budget',Rechnung:'mit positiver Marge',Aufgabe:'erledigt'},warnungName:'über Budget',layout:'netz',types,relTypes,nodes,edges,betragName:'Umsatz (Rechnungen netto)',betragEinheit:'€',
   stufenNamen:{kristall:'abgeschlossen (Kristall)',roh:'offen / in Arbeit (matt)',alt:'inaktiv'},axes:CRM_ACHSEN}}
 // Version 20: Vorlagen für das Layout „Kennzahlen (Achsen)“ (Namen wie im kaufmännischen Datenraum von 3Deep)
 const CRM_ACHSEN=[
@@ -2323,6 +2432,16 @@ function crmAngebotAuftrag(nodes,edges,byId,rt){nodes.forEach(n=>{if(n.type!=='t
  Object.keys(c).forEach(id=>{const a=byId[id];if(!a||a.type!=='tCT')return;edges.push({from:n.id,to:id,type:rt('beauftragt',{label:'führte zu Auftrag',color:'#f08c00'})});
   const t0=Date.parse(n.start),t1=Date.parse(a.start);n.meta['Auftrag']=a._nr;if(isFinite(t0)&&isFinite(t1))n.meta['Tage bis Auftrag']=String(Math.round((t1-t0)/crmTag));(a._angebote=a._angebote||[]).push(n)})})}
 // Version 21: Batches bündeln – abgerechnete je Rechnung (seit Version 22 je Rechnung und Billing Sheet), übrige je Billing Sheet und Monat
+// Version 127 (Wunsch des Nutzers): Batches (tBA) je Billing Sheet (tBS) als kleine Liste für den zweiten Teppich der Kundenreise – auch wenn die Batches später gebündelt werden.
+// Je Batch: Nummer, Datum, abrechenbare Stunden h, Arbeitszeit aw, Ersteller (Ressourcen tRS, Feld anteile), Kundenpersonen, Prüfer, Rechnung (über die Rechnungsposition).
+function crmBsBatches(nodes,edges,byId){const zuBS={},zuSII={},siiSI={},R={};
+ edges.forEach(e=>{const f=byId[e.from];if(!f)return;if(e.type==='billing'&&f.type==='tBA')zuBS[e.from]=e.to;if(e.type==='abgerechnet'&&f.type==='tBA')zuSII[e.from]=e.to;if(e.type==='position'&&f.type==='tSII')siiSI[e.from]=e.to});
+ const namen=A=>{const o={};Object.keys(A||{}).forEach(id=>{const k=crmKurzname(byId[id])||id;o[k]=(o[k]||0)+A[id]});return o};
+ nodes.forEach(n=>{if(n.type!=='tBA'||!zuBS[n.id])return;const b=byId[zuBS[n.id]];if(!b)return;const t=Date.parse(n.start);
+  if(!R[b.id])R[b.id]={nr:b._nr,titel:String((b._d||{}).cTitle||'').trim(),satz:b._satz,soll:crmZahl((b._d||{}).cTargetHour),L:[]};
+  const si=zuSII[n.id]&&byId[siiSI[zuSII[n.id]]];let wer=namen(n.anteile);if(!Object.keys(wer).length){const v=n.meta.Verantwortlich;wer={[v?String(v).replace(/@.*$/,''):'ohne Ersteller']:isFinite(n._aw)?n._aw:0}}
+  R[b.id].L.push({id:n.id,nr:n._nr,bs:b._nr,bsId:b.id,meta:Object.assign({},n.meta),t:isFinite(t)?t:NaN,h:isFinite(n._h)?n._h:0,aw:isFinite(n._aw)?n._aw:(isFinite(n._h)?n._h:0),wer,kunde:Object.keys(namen(n.anteileKunde)),pruefer:n.meta['Prüfer']||'',st:n._st||'',re:si?si._nr:''})});
+ Object.values(R).forEach(r=>r.L.sort((a,b)=>(a.t||0)-(b.t||0)));return R}
 // Version 39 (Wunsch des Nutzers, A): wer hat gearbeitet – je Zeitnachweis Stunden je Person/Ressource (Feld anteile {id: Stunden}; Arbeitszeit, sonst Stunden),
 // ohne Prüfer, Verantwortliche, Kontakte; mehrere Bearbeiter teilen sich die Stunden. Gebündelt: Summe, Attribut „Ressourcen“ mit Prozent, Linie zur Person dicker nach Anteil.
 const crmKurzname=n=>{const t=String(n&&n.name||'');return t.includes(' · ')?t.split(' · ').slice(1).join(' · '):t};
@@ -4737,7 +4856,7 @@ $('dmb').onclick=()=>demoAbspielen(DEMO_EAUTO);$('dmbm').onclick=bmDemoStart;$('
 // Arbeitsmodus: immer Farbschema „Himmel“ und Oberfläche „Satin“ (nicht gespeichert); zurück im Demo-Modus gelten wieder die gemerkten Werte
 function modusSetzen(m,merken){m=m==='arbeit'?'arbeit':'demo';const vorher=document.body.dataset.modus;document.body.dataset.modus=m;
  if(m==='arbeit'&&vorher!=='arbeit'){if(ST.on)stereoUmschalten();OBERFLAECHE='satin';$('of').value='satin';schemaAnwenden('himmel')}
- else if(m==='demo'&&vorher==='arbeit'){let fs='atlas',of='satin';try{fs=localStorage.getItem('4d_farbschema')||fs;of=localStorage.getItem('4d_oberflaeche')||of}catch(_){}OBERFLAECHE=/^(satin|metall|lack|bio)$/.test(of)?of:'satin';$('of').value=OBERFLAECHE;schemaAnwenden(FARBSCHEMATA[fs]?fs:'atlas')}$('moda').classList.toggle('an',m==='arbeit');$('modd').classList.toggle('an',m==='demo');
+ else if(m==='demo'&&vorher==='arbeit'){let fs='himmel',of='satin';try{fs=localStorage.getItem('4d_hintergrund')||fs;of=localStorage.getItem('4d_oberflaeche')||of}catch(_){}OBERFLAECHE=/^(satin|metall|lack|bio)$/.test(of)?of:'satin';$('of').value=OBERFLAECHE;schemaAnwenden(FARBSCHEMATA[fs]?fs:'atlas')}$('moda').classList.toggle('an',m==='arbeit');$('modd').classList.toggle('an',m==='demo');
  if(merken)try{localStorage.setItem('4d_modus',m)}catch(_){}if(m==='arbeit'&&DM.on)demoStop()}
 $('moda').onclick=()=>{modusSetzen('arbeit',true);$('moda').blur()};$('modd').onclick=()=>{modusSetzen('demo',true);$('modd').blur()};
 {let m='demo';try{m=localStorage.getItem('4d_modus')||'demo'}catch(_){}modusSetzen(m,false)}$('dmp').onclick=()=>demoPause();
