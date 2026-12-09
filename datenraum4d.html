@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="134">
+<meta name="4deep-darstellung" content="135">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -235,7 +235,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 134 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 135 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1262,7 +1262,7 @@ function achsenBeschriften(L){const I=AXINFO;if(!I)return;const A=I.LEN[0]/2,B=I
  if(!I.nIn)marke('Keine Objekte mit diesen Kennzahlen',0,B/2,0,h*1.4,'#c0281f').center.set(.5,.5)}
 // Version 53 (Wunsch des CEO): Legende als Leiste oben (HTML) statt 3D-Schrift vorn – überlappte die Zeitleiste und lief aus dem Bild
 function legendeOben(html){const e=$('legende');e.innerHTML=html||'';e.style.display=html?'block':'none'}
-function beschriften(){legendeOben('');schrift.children.slice().forEach(c=>{schrift.remove(c);c.material.map.dispose();c.material.dispose()});const L=abstand();
+function beschriften(){legendeOben('');schrift.children.slice().forEach(c=>{schrift.remove(c);c.material.map.dispose();c.material.dispose();if(c.userData.reiseKopf)c.geometry.dispose()});const L=abstand();
  if(layout==='achsen'){achsenBeschriften(L);return}
  if(layout==='skyline'){skyBeschriften();return}
  if(layout==='reise'){reiseBeschriften();return}
@@ -1941,12 +1941,12 @@ function reise(L){while(skyG.children.length){const c=skyG.children.pop();c.geom
  for(let j=0;j<=nq;j++){const jahr=(q0+j)%4===0;strich(xa+j*Q,L*(jahr?.09:.035),jahr?0x7d8aa0:0xb9c2d0,L*.07)}
  const jetzt=Date.now(),heute=jetzt>=qStart(q0)&&jetzt<qStart(q1+1)?xT(jetzt):null;if(heute!=null)strich(heute,L*.14,0xd9480f,L*.08);
  /* V134 (Wunsch des Nutzers): Firmenname als Überschrift hinten über dem Teppich (voller Name, eine Zeile, 2D), Einpassen nimmt sie mit */
- const kopf=F.length===1?{f:F[0],x:(xa+xe)/2,y:Hm+L*3,z:zA-L*3.5,a:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*3.5),b:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*3.5)}:null;if(kopf)SKY.ecken.push(kopf.a,kopf.b);
+ const kopf=F.length===1?{f:F[0],x:(xa+xe)/2,y:Hm+L*3,z:zA-L*.3,a:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*.3),b:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*.3)}:null;if(kopf)SKY.ecken.push(kopf.a,kopf.b);
  SKY.reise={q0,nq,Q,xa,xe,typen,sp,Bz,heute,zA,zE,t2:T2,kopf};skyG.visible=true}
 function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;const L=abstand(),hh=L*.55,zl=R.zE+L*.4,st=Math.max(1,Math.ceil(R.nq/24));
  for(let j=0;j<R.nq;j+=st){const x=R.xa+(j+.5)*R.Q;marke(qName(R.q0+j),x,L*.05,zl+L*.6,hh*.75,'#2a3b5c').center.set(.5,.5);marke(qName(R.q0+j),x,L*.05,R.zA-L*.9,hh*.75,'#2a3b5c').center.set(.5,.5)}   // Version 49: auch an der hinteren Kante
  if(R.heute!=null){marke('heute',R.heute,L*.05,zl+L*1.6,hh*.85,'#c46a00').center.set(.5,.5);marke('heute',R.heute,L*.05,R.zA-L*1.9,hh*.85,'#c46a00').center.set(.5,.5)}
- if(R.kopf){const K2=R.kopf,hk=Math.max(hh*2.6,(R.xe-R.xa)*.03),sp=vorne(marke(firmenName(K2.f),K2.x,K2.y,K2.z,hk,'#10203c'));sp.center.set(.5,.5);const w=sp.scale.x;K2.a.set(K2.x-w/2,K2.y+hk/2,K2.z);K2.b.set(K2.x+w/2,K2.y-hk/2,K2.z)}
+ if(R.kopf){/* V135 (Wunsch des Nutzers): Firmenname fest in der senkrechten Ebene der hinteren Teppichkante, dreht sich nicht zur Kamera */const K2=R.kopf,hk=Math.max(hh*2.6,(R.xe-R.xa)*.03),sm=marke(firmenName(K2.f),K2.x,K2.y,K2.z,hk,'#10203c'),w=sm.scale.x;schrift.remove(sm);const sp=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:sm.material.map,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}));sm.material.dispose();sp.scale.set(w,hk,1);sp.position.set(K2.x,K2.y,K2.z);sp.center=new T.Vector2(.5,.5);sp.userData.reiseKopf=true;schrift.add(sp);K2.a.set(K2.x-w/2,K2.y+hk/2,K2.z);K2.b.set(K2.x+w/2,K2.y-hk/2,K2.z)}
  SKY.info.forEach(I=>{marke(firmenName(I.f),R.xa-L*6,I.f.r*2+L*1.2,I.zb,hh*1.2,'#10203c').center.set(.5,.5);marke('Umsatz '+eur(I.u),R.xa-L*6,I.f.r*2+L*.45,I.zb,hh*.75,'#2a3b5c').center.set(.5,.5);
   R.typen.forEach((t,r)=>marke((TY[t]||{}).label||t,R.xa-L*1,L*.12+hh*.4,/* V130: über dem Teppich, nicht mehr unten abgeschnitten */I.zs+L*.6+r*R.sp,hh*.75,'#4a5a75').center.set(1,.5))});
  SKY.sammel.forEach(g=>{marke(g.txt,g.x,g.h+L*.5,g.z,hh*.85,'#1f6b38').center.set(.5,.5)});
