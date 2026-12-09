@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="132">
+<meta name="4deep-darstellung" content="133">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -208,6 +208,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <details id="dard" class="grp"><summary>Darstellung (Licht, Farben, Oberfläche, Geräte)</summary>
  <div class="cb"><input type="checkbox" id="schatten"><span>Schatten</span></div>
+ <div class="cb" title="Firmen-Skyline und Kundenreise: Sonne von links oben mit Schatten (Seiten unterschiedlich hell). Ohne Häkchen gleichmäßiges, eher diffuses Licht wie bisher. Wird im Browser gespeichert."><input type="checkbox" id="licht"><span>Beleuchtung (Sonne von links oben)</span></div>
  <div class="cb"><input type="checkbox" id="kanten" checked><span>Beziehungen</span></div>
  <div class="cb"><input type="checkbox" id="vergangen" checked><span>Vergangenes blass zeigen</span></div>
  <div class="cb" title="Netz, Schichten, Baum und Zeitachse: Abstände zwischen den Objekten, im Baum die Länge der Beziehungen (wird im Browser gespeichert)"><span style="min-width:44px">Dichte</span><input type="range" id="dichte" min="0" max="100" step="5" style="flex:1"><span id="dichtew" style="min-width:26px;text-align:right"></span></div>
@@ -234,7 +235,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 132 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 133 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -314,7 +315,7 @@ cv.addEventListener('webglcontextrestored',()=>{kontextWeg=false;HIMMEL.needsUpd
 const hemi=new T.HemisphereLight(0xe4eeff,0x55688a,0.6);scene.add(hemi);
 const sonne=new T.DirectionalLight(0xffffff,1.1);sonne.castShadow=true;sonne.shadow.mapSize.set(TABLET?2048:4096,TABLET?2048:4096);sonne.shadow.bias=-0.0005;scene.add(sonne,sonne.target);
 const gegen=new T.DirectionalLight(0xff8a3d,0);scene.add(gegen,gegen.target);   // Version 27: warmes Gegenlicht (Alien-Tech)
-const boden=new T.Mesh(new T.CircleGeometry(1,64),new T.ShadowMaterial({opacity:.22}));boden.rotation.x=-Math.PI/2;boden.receiveShadow=true;scene.add(boden);
+const boden=new T.Mesh(new T.CircleGeometry(1,64),new T.ShadowMaterial({opacity:.22,depthWrite:false}));/* V133: verdeckt keine Schriften am Boden (Quartale der Kundenreise waren halb abgeschnitten) */boden.rotation.x=-Math.PI/2;boden.receiveShadow=true;scene.add(boden);
 // Version 27: Cockpit-Bodenplatten mit Fugen und glimmenden Punkten (Alien-Tech)
 const platten=new T.Mesh(new T.CircleGeometry(1,64),new T.MeshStandardMaterial({color:0xffffff,roughness:.55,metalness:.3}));platten.rotation.x=-Math.PI/2;platten.visible=false;scene.add(platten);
 function plattenSetzen(art){if(!art){platten.visible=false;return}const c=document.createElement('canvas');c.width=c.height=512;const g=c.getContext('2d'),d=art==='dunkel',sAlt=s;s=31;
@@ -1345,10 +1346,10 @@ function bodenSetzen(){
  /* V131 (Wunsch des Nutzers): Skyline/Kundenreise – Schatten auf Teppich und Boden wie im 3D-Spiel: Boden auf Teppichhöhe, Sonne tief von links (leicht hinten), Schatten fallen sichtbar nach rechts vorn, Schattenkamera eng um alle Körper (scharfe, weiche Kanten) */
  if((layout==='skyline'||layout==='reise')&&SKY&&skyG&&skyG.children.length&&!GEL&&!WIESE){const B=new T.Box3().setFromObject(skyG);N.forEach(n=>{if(!n.skyAus)B.expandByPoint(n.ziel)});const cs=B.getCenter(new T.Vector3()),gr=B.getSize(new T.Vector3()),R=Math.max(5,Math.hypot(gr.x,gr.z)/2,gr.y);
   boden.position.set(cs.x,abstand()*.085,cs.z);/* V132: Schattenfläche knapp über Teppich und Streifen → Schatten auch auf grauen Streifen deutlich */boden.scale.setScalar(R*3);platten.position.set(cs.x,-.02,cs.z);platten.scale.setScalar(R*3);gitter.position.set(cs.x,-.01,cs.z);gitter.scale.setScalar(R*3);
-  const dir=(SONNE_DIR||new T.Vector3(-.95,.8,-.3)).clone().normalize();sonne.position.copy(cs).addScaledVector(dir,R*2.5);sonne.target.position.copy(cs);sonne.target.updateMatrixWorld();
+  const LI=$('licht').checked,dir=(SONNE_DIR||(!LI?new T.Vector3(.6,1.6,.8):layout==='skyline'?new T.Vector3(-.75,1.25,-.45):new T.Vector3(-.95,.8,-.3))).clone().normalize();/* V133: Skyline mit hohen Türmen → Sonne höher (ca. 55°), Schatten etwa 0,7 × Turmhöhe nach rechts vorn */sonne.position.copy(cs).addScaledVector(dir,R*2.5);sonne.target.position.copy(cs);sonne.target.updateMatrixWorld();
   const q=new T.Matrix4().lookAt(sonne.position,cs,new T.Vector3(0,1,0)).invert(),E=[];for(let i=0;i<8;i++)E.push(new T.Vector3(i&1?B.max.x:B.min.x,i&2?B.max.y:0,i&4?B.max.z:B.min.z).sub(sonne.position).applyMatrix4(q));
   const ex=Math.max(...E.map(v=>Math.abs(v.x)))*1.04,ey=Math.max(...E.map(v=>Math.abs(v.y)))*1.04,dz=E.map(v=>-v.z);sc.left=-ex;sc.right=ex;sc.bottom=-ey;sc.top=ey;sc.near=Math.max(.1,Math.min(...dz)*.9);sc.far=Math.max(...dz)*1.1;sc.updateProjectionMatrix();
-  sonne.shadow.bias=-.0006;sonne.shadow.normalBias=R*.0025;renderer.shadowMap.needsUpdate=true;/* Spiel-Licht: kräftigere, leicht warme Sonne, weniger Himmelslicht → deutliche Schatten */const FS=FARBSCHEMATA[SCHEMA]||{};if(FS.sonne&&FS.hemi){sonne.color.set(FS.sonne[0]);/* V131: ohne warmen Ton (Gelb wirkte orange) */sonne.intensity=FS.sonne[1]*1.45;hemi.intensity=FS.hemi[2]*1.05;boden.material.opacity=.26;SKY_LICHT=true}}else{sonne.shadow.bias=-0.0005;sonne.shadow.normalBias=0;if(SKY_LICHT){SKY_LICHT=false;schemaAnwenden(SCHEMA)}}
+  sonne.shadow.bias=-.0006;sonne.shadow.normalBias=R*.0025;renderer.shadowMap.needsUpdate=true;/* Spiel-Licht: kräftigere, leicht warme Sonne, weniger Himmelslicht → deutliche Schatten */const FS=FARBSCHEMATA[SCHEMA]||{};if(FS.sonne&&FS.hemi&&LI){sonne.color.set(FS.sonne[0]);/* V131: ohne warmen Ton (Gelb wirkte orange) */sonne.intensity=FS.sonne[1]*1.45;hemi.intensity=FS.hemi[2]*1.05;boden.material.opacity=.26;SKY_LICHT=true}else if(SKY_LICHT){SKY_LICHT=false;schemaAnwenden(SCHEMA)}}else{sonne.shadow.bias=-0.0005;sonne.shadow.normalBias=0;if(SKY_LICHT){SKY_LICHT=false;schemaAnwenden(SCHEMA)}}
  scene.fog.near=r*5;scene.fog.far=r*16;if(GEL){const du=TL.dunst||0;scene.fog.near=rs*(4-2.6*du);scene.fog.far=rs*(14-8*du)}zeitEbene.position.y=c.y;zeitEbene.position.z=c.z;heuteEbene.position.y=c.y;heuteEbene.position.z=c.z;welt={c,r};
 }
 let welt={c:new T.Vector3(),r:30},SKY_LICHT=false;
@@ -1723,14 +1724,14 @@ function skyline(L){if(SKY&&SKY.schilder)SKY.schilder.forEach(G=>{const u=G.user
  const nurF=SKY_AUF.f&&F.includes(SKY_AUF.f)?SKY_AUF.f:null;   // Version 53 (Wunsch des CEO): aufgeklappte Firma allein, andere Türme und Firmen ausgeblendet (Plätze bleiben)
  F.forEach((f,i)=>{if(nurF&&f!==nurF){f.skyAus=true;return}const x=(i%cols-(cols-1)/2)*A,z=(Math.floor(i/cols)-(rows-1)/2)*A*1.15,v=kzv(f,c.hoehe),h=Math.max(L*.4,(v>0?v/vmax:0)*Hmax),w=L*2.52*Math.max(1,Math.min(1.5,4.5/cols));   /* Version 50: wenige Firmen breiter verteilt und etwas kräftiger, damit die Bildbreite genutzt wird */
   // Version 50 (Wunsch des Nutzers, Probe K1): Turm als dunkelblauer Glasquader mit weißen Kanten (Stil Intro 3Deep / Ladekugel); Marge als farbige Dachkante
-  const tm=TURM_STIL==='kristall'?kristallTurm(w,h):new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshPhysicalMaterial({color:0x0e2557,transparent:true,opacity:.72,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.05,depthWrite:false,side:T.DoubleSide}));tm.scale.set(w,h,w);tm.position.set(x,h/2,z);skyG.add(tm);SKY.koerper.push({m:tm,f});
+  const tm=TURM_STIL==='kristall'?kristallTurm(w,h):new T.Mesh(new T.BoxGeometry(1,1,1),new T.MeshPhysicalMaterial({color:0x0e2557,transparent:true,opacity:.72,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.05,depthWrite:false,side:T.DoubleSide}));tm.scale.set(w,h,w);tm.position.set(x,h/2,z);tm.castShadow=true;/* V133: Glasturm wirft Schatten (vorher keiner, nur das Gehry-Symbol oben warf einen losgelösten Fleck) */skyG.add(tm);SKY.koerper.push({m:tm,f});
   if(TURM_STIL!=='kristall')tm.add(new T.LineSegments(new T.EdgesGeometry(tm.geometry),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.95,depthWrite:false})));
   // Version 51: Marge als schmaler Rahmen außen um die Dachkante (die Deckplatte flimmerte mit dem Glasdach und Schatten)
   {const dk=Math.min(h*.5,L*.16),t=L*.07,o=w/2+t/2+L*.01,mt=new T.MeshStandardMaterial({color:skyFarbe(kzv(f,c.farbe)),roughness:.3,metalness:.1,emissive:skyFarbe(kzv(f,c.farbe)),emissiveIntensity:.25});
-   [[0,o,w+t*2+L*.02,t],[0,-o,w+t*2+L*.02,t],[o,0,t,w],[-o,0,t,w]].forEach(([dx,dz,sx,sz])=>{const m=new T.Mesh(new T.BoxGeometry(sx,dk,sz),mt);m.position.set(x+dx,h-dk/2,z+dz);skyG.add(m)})}
+   [[0,o,w+t*2+L*.02,t],[0,-o,w+t*2+L*.02,t],[o,0,t,w],[-o,0,t,w]].forEach(([dx,dz,sx,sz])=>{const m=new T.Mesh(new T.BoxGeometry(sx,dk,sz),mt);m.position.set(x+dx,h-dk/2,z+dz);m.castShadow=true;skyG.add(m)})}
   // Version 63 (Wunsch des Nutzers, Schaustück): schematisches Gebäude aus der Gebäude-Werkstatt statt Gehry-Symbol; Grundriss höchstens 85 % der Turmbreite, Höhe höchstens L*5
   let hb=0;if(gebaeudePruefen(f.o.gebaeude)){try{const gg=gebaeudeBauen(f.o.gebaeude,GEB_STIL),bx=new T.Box3().setFromObject(gg),sz=bx.getSize(new T.Vector3()),k=Math.min(w*.85/Math.max(1e-6,sz.x,sz.z),L*5/Math.max(1e-6,sz.y)),cx=(bx.min.x+bx.max.x)/2,cz=(bx.min.z+bx.max.z)/2;
-   gg.scale.setScalar(k);gg.position.set(x-cx*k,h,z-cz*k);skyG.add(gg);gg.children.forEach(m=>{if(m.isMesh)SKY.koerper.push({m,f,geb:true})});hb=sz.y*k;f.skyAus=true}catch(e){console.error(e)}}
+   gg.scale.setScalar(k);gg.position.set(x-cx*k,h,z-cz*k);skyG.add(gg);gg.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true});gg.children.forEach(m=>{if(m.isMesh)SKY.koerper.push({m,f,geb:true})});hb=sz.y*k;f.skyAus=true}catch(e){console.error(e)}}
   const hT=h+hb;
   if(f.r0==null)f.r0=f.r;f.r=f.r0*2;   /* Version 67 (Wunsch des Nutzers): Gehry-Symbol doppelt so groß */
   f.ziel.set(x,hT+f.r*1.3,z);
@@ -2066,7 +2067,11 @@ const axNeu=()=>{$('ly').value='achsen';setzeLayout('achsen',true)};
 $('axp').onchange=e=>{const v=e.target.value;if(v==='eigen'){AXS.p='eigen';axZeigen()}else{axVorlage(+v);axNeu()}};
 ['axx','axy','axz'].forEach((id,j)=>$(id).onchange=e=>{AXS.k[j]=e.target.value;AXS.inv[j]=false;AXS.p='eigen';axNeu()});
 ['axlx','axly','axlz'].forEach((id,j)=>$(id).onchange=e=>{AXS.log[j]=e.target.checked;axNeu()});
-$('schatten').onchange=$('glanz').onchange=()=>{baueMeshes();faerben();neu()};
+$('schatten').onchange=$('glanz').onchange=()=>{if(!$('schatten').checked&&$('licht').checked){$('licht').checked=false;lichtMerken()}baueMeshes();faerben();bodenSetzen();neu()};
+/* V133 (Wunsch des Nutzers): Häkchen „Beleuchtung“ – mit: Sonne von links oben (V131) und immer mit Schatten; ohne: diffuses Licht wie vor V131. Schatten aus → Beleuchtung aus (Sonne ohne Schatten wirkt unnatürlich) */
+function lichtMerken(){try{localStorage.setItem('4d_licht',$('licht').checked?'1':'0')}catch(_){}}
+try{if(localStorage.getItem('4d_licht')==='1'){$('licht').checked=true;$('schatten').checked=true}}catch(_){}
+$('licht').onchange=()=>{lichtMerken();if($('licht').checked&&!$('schatten').checked){$('schatten').checked=true;baueMeshes();faerben()}bodenSetzen();neu()};
 function schemaFarbe(c){const f=FARBSCHEMATA[SCHEMA].farbe||{};if(OBERFLAECHE!=='lack'){c.getHSL(HSL);c.setHSL(HSL.h,HSL.s*.82,HSL.l*.94)}if(f.mix&&f.anteil)c.lerp(new T.Color(f.mix),f.anteil);if(f.sat||f.hell){c.getHSL(HSL);c.setHSL(HSL.h,Math.min(1,HSL.s*(f.sat||1)),Math.min(.85,HSL.l*(f.hell||1)))}return c}
 function schemaAnwenden(k){if(!FARBSCHEMATA[k])k='himmel';SCHEMA=k;const F=FARBSCHEMATA[k];
  himmelMalen(F.himmel,F.bokeh);gegen.color.set((F.gegen||['#fff'])[0]);gegen.intensity=F.gegen?F.gegen[1]:0;plattenSetzen(F.platten);renderer.setClearColor(F.nebel,1);scene.fog.color.set(F.nebel);hemi.color.set(F.hemi[0]);hemi.groundColor.set(F.hemi[1]);hemi.intensity=F.hemi[2];sonne.color.set(F.sonne[0]);sonne.intensity=F.sonne[1];renderer.toneMappingExposure=F.belicht;
