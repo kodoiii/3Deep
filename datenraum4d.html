@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="133">
+<meta name="4deep-darstellung" content="134">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -235,7 +235,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 133 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 134 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1316,7 +1316,7 @@ function bewegen(dt){
   if(ge)g.mesh.instanceMatrix.needsUpdate=true}
  if(kantenMesh){const zeig=$('kanten').checked&&layout!=='reise';kantenMesh.visible=zeig;if(trompMesh)trompMesh.visible=zeig;if(zeig){let ge=false;
   const A=kantenLinien?kantenMesh.geometry.attributes.position.array:kantenMesh.instanceMatrix.array;
-  const leb=!!(PLAN&&PLAN.leben&&layout==='plan'&&zeitX);for(let i=0;i<E.length;i++){const k=E[i],p=leb?kEnde(k,0):k.a.pos,q=leb?kEnde(k,1):k.b.pos;if(!alle&&!k.a.m&&!k.b.m)continue;ge=true;const vis=k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!k.revAus&&!k.planAus&&!(GEL&&k.dir)&&!(isFinite(k.t0)&&k.t0>tCur);
+  const leb=!!(PLAN&&PLAN.leben&&layout==='plan'&&zeitX),skyF=layout==='skyline'&&SKY_AUF.f;   /* V134 (Wunsch des Nutzers): aufgeklappte Firma – keine Linien von der Firma zu ihren Objekten (Zugehörigkeit ist klar), Linien der Objekte untereinander bleiben */for(let i=0;i<E.length;i++){const k=E[i],p=leb?kEnde(k,0):k.a.pos,q=leb?kEnde(k,1):k.b.pos;if(!alle&&!k.a.m&&!k.b.m)continue;ge=true;const vis=k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!k.revAus&&!k.planAus&&!(GEL&&k.dir)&&!(isFinite(k.t0)&&k.t0>tCur)&&!(skyF&&(k.a===skyF||k.b===skyF));
    if(kantenLinien){const o=i*6;A[o]=p.x;A[o+1]=p.y;A[o+2]=p.z;if(vis){A[o+3]=q.x;A[o+4]=q.y;A[o+5]=q.z}else{A[o+3]=p.x;A[o+4]=p.y;A[o+5]=p.z}continue}
    const o=i*16;let ux=q.x-p.x,uy=q.y-p.y,uz=q.z-p.z;const len=Math.sqrt(ux*ux+uy*uy+uz*uz);
    if(!vis||len<1e-3){for(let j=0;j<16;j++)A[o+j]=0;A[o+15]=1;if(k.tj!=null){const B=trompMesh.instanceMatrix.array,ob=k.tj*16;for(let j=0;j<16;j++)B[ob+j]=0;B[ob+15]=1;trompMesh.instanceMatrix.needsUpdate=true}continue}
@@ -1503,7 +1503,9 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerup',e=>{const R=UEB.rect;if(R){UEB.rect=null;uebRechteckZeigen();if(Math.abs(R.x1-R.x0)+Math.abs(R.y1-R.y0)>6){const L=uebRechteck(R.x0,R.y0,R.x1,R.y1);uebDazu(L,'Rechteck');bewegtMaus=99}}tastenNeu(e)});
 cv.addEventListener('pointerleave',()=>{if(!zug){$('tip').style.display='none';if(hov>=0){hov=-1;faerben();neu()}}});
 cv.addEventListener('pointercancel',()=>{UEB.rect=null;uebRechteckZeigen();tastenLoesen()});cv.addEventListener('lostpointercapture',e=>{if(!e.buttons)tastenLoesen()});addEventListener('blur',tastenLoesen);
-cv.addEventListener('dblclick',e=>{const n=treffer(e);if(layout==='skyline'&&SKY){clearTimeout(SKY_KL);const sk=n<0?skyKoerper(e):null,f=n>=0&&SKY.F.includes(N[n])?N[n]:sk&&!sk.typ?sk.f:null;if(f){SKY_AUF={f:null,offen:new Set()};skyFlug(f);return}if(n<0&&!sk&&SKY_AUF.f){SKY_AUF={f:null,offen:new Set()};setzeLayout('skyline',false);heim();neu();return}}nutzerSteuert();if(n<0){heim();return}K.zZiel.copy(N[n].pos);K.zDist=Math.max(12,N[n].r*14);K.flug=true;neu()});
+cv.addEventListener('dblclick',e=>{const n=treffer(e);if(layout==='skyline'&&SKY){clearTimeout(SKY_KL);const sk=n<0?skyKoerper(e):null,F=SKY_KL_F;SKY_KL_F=null;
+ /* V134 (Rückmeldung des Nutzers): Doppelklick auf einen Sammelkörper klappt ihn genau einmal auf/zu wie ein Klick (vorher brach er das Aufklappen ab und setzte die Kamera auf die Startansicht) */
+ if(sk&&sk.typ){if(F&&!(SKY_KL_T.typ===sk.typ&&performance.now()-SKY_KL_T.t<900))F();return}const f=n>=0&&SKY.F.includes(N[n])?N[n]:sk&&!sk.typ?sk.f:null;if(f){SKY_AUF={f:null,offen:new Set()};skyFlug(f);return}if(n<0&&!sk&&SKY_AUF.f){SKY_AUF={f:null,offen:new Set()};setzeLayout('skyline',false);heim();neu();return}}nutzerSteuert();if(n<0){heim();return}K.zZiel.copy(N[n].pos);K.zDist=Math.max(12,N[n].r*14);K.flug=true;neu()});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomen(Math.exp(e.deltaY*.0012))},{passive:false});
 const ray=new T.Raycaster(),mausV=new T.Vector2();
 function treffer(e){const r=cv.getBoundingClientRect();mausV.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mausV,cam);
@@ -1824,7 +1826,7 @@ $('fokb').onclick=fokusAus;
 // Klick auf eine Firma in der Skyline (Turm oder Symbol): vor der Skyline erscheint eine Bühne mit bis zu 6 Sammelkörpern (je Objekttyp der Firma, Höhe = Anzahl,
 // Beschriftung Anzahl und Summe „Betrag“). Klick auf einen Sammelkörper klappt ihn auf: seine Objekte liegen davor im Raster (älteste hinten), anklickbar wie sonst.
 // Allgemein über daten.skyline.sammel (Typen in Reihenfolge), sonst die 6 häufigsten Typen der Firma. Erneuter Klick klappt zu.
-let SKY_AUF={f:null,offen:new Set()},SKY_KL=null;
+let SKY_AUF={f:null,offen:new Set()},SKY_KL=null,SKY_KL_F=null,SKY_KL_T={typ:null,t:0};
 function skyWert(n){const me=n.o.meta||{};for(const k of [].concat(D.skyline.wert||'Betrag')){const v=numv(me[k]);if(isFinite(v))return v}return NaN}
 function skySammelTypen(f){const c=D.skyline,zahl={};N.forEach(n=>{if(n!==f&&!typAus[n.ty]&&gehoertZu(n,f))zahl[n.ty]=(zahl[n.ty]||0)+1});
  // Version 42 (Wunsch des Nutzers): ein Eintrag in daten.skyline.sammel darf eine Gruppe sein {titel,typen,namen,farbe,anteile}: ein Sammelkörper für mehrere Typen
@@ -1849,6 +1851,8 @@ function sammelKoerper(x,z,h,col,L,op,anz,k){let oben=h;const F=SAMMEL_FORM,R=L*
    const sch=add(new T.Mesh(new T.BoxGeometry(t*.6,Math.min(L*.9,hh*.3),L*.02),wm));sch.position.set(o.position.x,hh*.62,z+R*.8+L*.012);sch.rotation.z=o.rotation.z;const lo=add(new T.Mesh(new T.CylinderGeometry(t*.16,t*.16,L*.03,16),new T.MeshStandardMaterial({color:0x2a3b5c})));lo.rotation.x=Math.PI/2;lo.position.set(o.position.x,hh*.25,z+R*.8+L*.02)}}
  else{const m=add(new T.Mesh(new T.CylinderGeometry(L*1.1,L*1.25,h,28),new T.MeshStandardMaterial({color:col,roughness:.35,metalness:.15,transparent:true,opacity:op})));m.position.set(x,h/2,z);return m}
  const hit=new T.Mesh(new T.CylinderGeometry(R*1.1,R*1.1,oben,12),new T.MeshBasicMaterial({visible:false}));hit.position.set(x,oben/2,z);hit.userData.oben=oben;skyG.add(hit);return hit}
+/* V134: aufgeklappte Objekte nach fachlichem Datum (Rechnungsdatum, Angebotsdatum, Startdatum = Startdatum des Objekts; Wunsch des Nutzers, nicht Erstellungsdatum), bei Gleichstand nach ID: älteste hinten links am Stapel, Reihe für Reihe nach vorn zum Betrachter */
+function skyDatum(n){return isFinite(n.t0)?n.t0:0}
 function skyBuehne(L,A,z0){const f=SKY_AUF.f,I=SKY.info.find(x=>x.f===f);if(!I)return;const T6=skySammelTypen(f),B=L*5.2,cell=L*.95,cols=Math.max(1,Math.floor(B/cell)),mx=Math.max(1,...T6.map(x=>x.anz));
  const x0=I.x-(T6.length-1)/2*B,feld=skyWert;SKY.buehne={f,x0,z0,B,T6,I};
  // goldene Verbindung vom Turm zur Bühne
@@ -1856,36 +1860,41 @@ function skyBuehne(L,A,z0){const f=SKY_AUF.f,I=SKY.info.find(x=>x.f===f);if(!I)r
  skyG.add(new T.Line(lg,new T.LineBasicMaterial({color:0xd4a017})));
  SKY.reihen=[];T6.forEach((g,k)=>{const x=x0+k*B;let h=L*(.5+2.5*Math.sqrt(g.anz/mx)),col=new T.Color(g.farbe||(TY[g.typen[0]]||{}).color||'#8b94a3');
   const cm=sammelKoerper(x,z0,h,col,L,SKY_AUF.offen.has(g.t)?.55:.9,g.anz,k);h=Math.max(h,cm.userData.oben||0);
-  const O=N.filter(n=>n!==f&&g.typen.includes(n.ty)&&gehoertZu(n,f)&&!typAus[n.ty]).sort((a,b)=>g.typen.indexOf(a.ty)-g.typen.indexOf(b.ty)||(isFinite(a.t0)?a.t0:0)-(isFinite(b.t0)?b.t0:0));
-  const sum=O.reduce((a,n)=>{const v=feld(n);return isFinite(v)?a+v:a},0),hatW=O.some(n=>isFinite(feld(n)));
+  const O=N.filter(n=>n!==f&&g.typen.includes(n.ty)&&gehoertZu(n,f)&&!typAus[n.ty]).sort((a,b)=>g.typen.indexOf(a.ty)-g.typen.indexOf(b.ty)||skyDatum(a)-skyDatum(b)||String(a.id).localeCompare(String(b.id)));
+  const sum=O.reduce((a,n)=>{const v=feld(n);return isFinite(v)?a+v:a},0),hatW=O.some(n=>isFinite(feld(n))),vmx=Math.max(0,...O.map(n=>feld(n)).filter(v=>isFinite(v)));   /* V134 (Wunsch des Nutzers): aufgeklappt Größe nach Betrag – Volumen proportional (Radius ~ Kubikwurzel): 20.000 € hat 100-mal so viel Volumen wie 200 € */
   SKY.sammel.push({m:cm,f,typ:g.t,anz:g.anz,x,z:z0,h,txt:(g.titel||(TY[g.t]||{}).label||g.t)+' '+g.anz+(g.teile.length>1?' · '+g.teile.filter(t=>t.anz).map(t=>t.name+' '+t.anz).join(' · '):'')+(hatW?' · '+eur(sum):'')});SKY.koerper.push({m:cm,f,typ:g.t});
   SKY.ecken.push(new T.Vector3(x-B/2,0,z0-L),new T.Vector3(x+B/2,h+L*2,z0+L));
   if(SKY_AUF.offen.has(g.t)){let zs=z0+L*2.4;g.typen.forEach(t=>{const O2=O.filter(n=>n.ty===t);if(!O2.length)return;   // je Typ eigene Reihen (bei Gruppen mit Überschrift)
     if(g.typen.length>1){SKY.reihen.push({txt:g.teile.find(q=>q.t===t).name+' '+O2.length,x:x-(cols-1)/2*cell-L*.5,z:zs});zs+=L*.9}
-    O2.forEach((n,j)=>{if(n.r0==null)n.r0=n.r;n.r=Math.min(n.r0,L*.42);n.skyAus=false;n.ziel.set(x+((j%cols)-(cols-1)/2)*cell,n.r,zs+Math.floor(j/cols)*cell)});zs+=Math.ceil(O2.length/cols)*cell+L*.6});
+    O2.forEach((n,j)=>{if(n.r0==null)n.r0=n.r;const v=feld(n);n.r=isFinite(v)&&v>0&&vmx>0?Math.max(L*.06,L*.42*Math.cbrt(v/vmx)):Math.min(n.r0,L*.42);n.skyAus=false;n.ziel.set(x+((j%cols)-(cols-1)/2)*cell,n.r,zs+Math.floor(j/cols)*cell)});zs+=Math.ceil(O2.length/cols)*cell+L*.6});
    SKY.ecken.push(new T.Vector3(x,0,zs))}});
  const gA=T6.filter(g=>g.anteile);SKY.bloecke=[];SKY.block=null;if(!gA.length||gA.some(g=>SKY_AUF.offen.has(g.t)))skyBlock(L,f,x0+T6.length*B+L*.5,z0)}
 // Version 39 (C), Version 41 getrennt (Wunsch des Nutzers): je Feld in daten.skyline.anteile ein Block (CRM: grau „Wer hat gearbeitet“ = Ressourcen,
 // lila „Für wen beim Kunden“ = Kundenpersonen), Säule in Abschnitten je Person, Höhe = Anteil; die Person steht vorn rechts an ihrem Abschnitt,
 // Beschriftung „Name · Stunden · Prozent“. Kleinste Anteile ab Platz 7 als „weitere“.
+/* V134 (Wunsch des Nutzers): Aufwandstürme streng linear (Höhe = Anteil, keine Mindesthöhe – kleine Anteile wie „abgerechnet 3 %“ sollen drastisch klein wirken).
+   Nur die Beschriftungen rücken auseinander (Mindestabstand mh); eine feine Linie verbindet jede Beschriftung mit der Mitte ihres Abschnitts. */
+function skyZeilen(c,mh,top){const y=c.slice();for(let i=1;i<y.length;i++)y[i]=Math.max(y[i],y[i-1]+mh);const o=Math.max(c[c.length-1],top);if(y.length&&y[y.length-1]>o){y[y.length-1]=o;for(let i=y.length-2;i>=0;i--)y[i]=Math.min(y[i],y[i+1]-mh)}
+ const u=Math.min(0,...y.map((v,i)=>v-Math.min(c[i],mh*.4)));return u<0?y.map(v=>v-u):y}
+function skyLeiter(x,z,w,L,c,y){const P=[];c.forEach((ci,i)=>P.push(new T.Vector3(x+w/2,ci,z+w/2),new T.Vector3(x+w/2+L*.35,y[i],z+w/2+L*.9)));const g=new T.BufferGeometry().setFromPoints(P);skyG.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0x2a3b5c,transparent:true,opacity:.55})))}
 function skyBlock(L,f,x,z){const C=Array.isArray(D.skyline.anteile)?D.skyline.anteile:[{feld:'anteile',titel:D.skyline.anteileTitel||'Anteile'}];SKY.bloecke=[];let xa=x;
  C.forEach((c,ci)=>{const A={};N.forEach(n=>{const a=n.o[c.feld];if(a&&firmaVon(n)===f)Object.entries(a).forEach(([id,h])=>{if(isFinite(+h))A[id]=(A[id]||0)+(+h)})});
   const S=Object.values(A).reduce((a,b)=>a+b,0);if(!(S>0))return;let L2=Object.keys(A).sort((a,b)=>A[b]-A[a]).map(id=>({id,h:A[id],n:byId[id]}));
   if(L2.length>7){const r=L2.slice(6);L2=L2.slice(0,6).concat([{id:'',h:r.reduce((a,b)=>a+b.h,0),n:null,anz:r.length}])}
-  const k=c.klein?.7:1,Hb=L*7*k,w=L*2.2*k,x=xa;let y=0,yf=-1e9;const B={x,z,Hb,S,w,titel:c.titel,teile:[]};SKY.bloecke.push(B);
-  L2.forEach((t,j)=>{const h=Math.max(L*.12,t.h/S*Hb),col=new T.Color(c.farbe||(t.n?'#'+t.n.col.getHexString():'#9aa3ae'));if(j%2)col.offsetHSL(0,0,.12);if(!t.n)col.offsetHSL(0,-.2,.2);
+  const k=c.klein?.7:1,mh=L*1.6,Hb=Math.max(L*7*k,L2.length*mh),w=L*2.2*k,x=xa,HA=L2.map(t=>t.h/S*Hb),CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,mh,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:c.titel,teile:[]};SKY.bloecke.push(B);
+  L2.forEach((t,j)=>{const h=HA[j],col=new T.Color(c.farbe||(t.n?'#'+t.n.col.getHexString():'#9aa3ae'));if(j%2)col.offsetHSL(0,0,.12);if(!t.n)col.offsetHSL(0,-.2,.2);
    const m=new T.Mesh(new T.BoxGeometry(w,h*.96,w),new T.MeshStandardMaterial({color:col,roughness:.4,metalness:.05}));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;skyG.add(m);
-   const ym=Math.max(y+h/2,yf+L*1.6);yf=ym;
+   const ym=YL[j];yf=ym;
    if(t.n&&!typAus[t.n.ty]&&t.n.skyAus){const n=t.n;if(n.r0==null)n.r0=n.r;n.r=L*.7;n.skyAus=false;n.ziel.set(x+w/2,ym,z+w/2+L*.9)}
    B.teile.push({y:ym,txt:(t.n?crmKurz(t.n):'weitere ('+t.anz+')')+' · '+t.h.toLocaleString('de-DE',{maximumFractionDigits:1})+' h · '+Math.round(t.h/S*100)+' %'});y+=h});
   B.top=Math.max(y,yf+L*.7);SKY.ecken.push(new T.Vector3(x-w,0,z-w),new T.Vector3(x+w+L*9,B.top+L*2.5,z+w));xa=x+w+L*10.5});   /* Version 69 (Wunsch des Nutzers): Aufwandstürme näher zusammen (vorher L*15) */
  // Version 128 (Wunsch des Nutzers): dritter Turm = Summe der Zeitnachweise (Batches) der Firma: unten nicht abrechenbar (Frost, hell), darüber abgerechnet (dunkelgrün, glänzend),
  // oben noch nicht abgerechnet (hellgrün, matt). Quelle daten.bsBatches (Batches mit Billing Sheet).
  {const BB=D.bsBatches;let nab=0,abg=0,off=0;if(BB)N.forEach(n=>{if(n.ty!=='tBS'||!BB[n.id]||firmaVon(n)!==f)return;BB[n.id].L.forEach(q=>{nab+=Math.max(0,q.aw-q.h);if(q.re)abg+=q.h;else off+=q.h})});
-  const S=nab+abg+off;if(S>0){const Hb=L*7,w=L*2.2,x=xa;let y=0,yf=-1e9;const B={x,z,Hb,S,w,titel:'Zeitnachweise (Summe)',teile:[]};SKY.bloecke.push(B);
-   [['nicht abrechenbar',nab,'#cfe9d4','frost'],['abgerechnet',abg,'#2b8a3e','glanz'],['nicht abgerechnet',off,'#8ce99a','matt']].forEach(([name,v,col,art])=>{if(!(v>0))return;const h=Math.max(L*.12,v/S*Hb);
+  const S=nab+abg+off;if(S>0){const TT=[['nicht abrechenbar',nab,'#cfe9d4','frost'],['abgerechnet',abg,'#2b8a3e','glanz'],['nicht abgerechnet',off,'#8ce99a','matt']].filter(a=>a[1]>0),mh=L*1.6,Hb=L*7,HA=TT.map(a=>a[1]/S*Hb),w=L*2.2,x=xa,CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,mh,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:'Zeitnachweise (Summe)',teile:[]};SKY.bloecke.push(B);
+   TT.forEach(([name,v,col,art],j)=>{const h=HA[j];
     const mat=art==='glanz'?new T.MeshPhysicalMaterial({color:col,roughness:.15,metalness:.1,clearcoat:1,clearcoatRoughness:.05}):art==='frost'?new T.MeshPhysicalMaterial({color:col,roughness:.85,transparent:true,opacity:.6}):new T.MeshStandardMaterial({color:col,roughness:1});
-    const m=new T.Mesh(new T.BoxGeometry(w,h*.96,w),mat);m.position.set(x,y+h/2,z);m.castShadow=art!=='frost';m.receiveShadow=true;skyG.add(m);const ym=Math.max(y+h/2,yf+L*1.6);yf=ym;
+    const m=new T.Mesh(new T.BoxGeometry(w,h*.96,w),mat);m.position.set(x,y+h/2,z);m.castShadow=art!=='frost';m.receiveShadow=true;skyG.add(m);const ym=YL[j];yf=ym;
     B.teile.push({y:ym,txt:name+' · '+v.toLocaleString('de-DE',{maximumFractionDigits:1})+' h · '+Math.round(v/S*100)+' %'});y+=h});
    B.top=Math.max(y,yf+L*.7);SKY.ecken.push(new T.Vector3(x-w,0,z-w),new T.Vector3(x+w+L*9,B.top+L*2.5,z+w))}}
  SKY.block=SKY.bloecke[0]||null}
@@ -1900,11 +1909,11 @@ function skyKoerper(e){if(!SKY||!SKY.koerper.length||!skyG.visible)return null;t
 function skyKlick(e,i){if(layout==='reise'&&SKY&&i<0){const sk=skyKoerper(e);if(sk&&sk.mas){$('chr').style.display='none';hinweisZeigen(sk.mas);return true}return false}
  if(layout!=='skyline'||!SKY)return false;const sw=skyKoerper(e),sk=i<0||(sw&&sw.warn&&sw.d<ray.ray.origin.distanceTo(N[i].pos)-N[i].r*.5)?sw:null;if(sk&&sk.warn){clearTimeout(SKY_KL);$('chr').style.display='none';lageberichtZeigen(sk.f);return true}const f=i>=0&&SKY.F.includes(N[i])?N[i]:sk&&!sk.typ?sk.f:null,geh=!!f&&(i>=0||!!(sk&&sk.geb));
  if(!f&&!(sk&&sk.typ))return false;clearTimeout(SKY_KL);
- SKY_KL=setTimeout(()=>{if(geh){$('chr').style.display='none';lageberichtZeigen(f);return}   /* Version 67: Einzelklick auf das Gehry-Gebäude = Lagebericht (Handlungsliste) der Firma, Klick auf den Turm = aufklappen */
+ const tue=()=>{SKY_KL_F=null;if(sk&&sk.typ)SKY_KL_T={typ:sk.typ,t:performance.now()};if(geh){$('chr').style.display='none';lageberichtZeigen(f);return}   /* Version 67: Einzelklick auf das Gehry-Gebäude = Lagebericht (Handlungsliste) der Firma, Klick auf den Turm = aufklappen */
   if(f){SKY_AUF=SKY_AUF.f===f?{f:null,offen:new Set()}:{f,offen:new Set()}}else{const o=SKY_AUF.offen;o.has(sk.typ)?o.delete(sk.typ):o.add(sk.typ)}
   setzeLayout('skyline',false);if(SKY_AUF.f&&SKY.buehne){const P=[];const Ls=abstand();SKY.sammel.forEach(g=>P.push(new T.Vector3(g.x,g.h+Ls,g.z),new T.Vector3(g.x,0,g.z+Ls*1.3),new T.Vector3(g.x-Ls*1.3,0,g.z),new T.Vector3(g.x+Ls*1.3,0,g.z)));N.forEach(n=>{if(!n.skyAus&&!SKY.F.includes(n))P.push(n.ziel)});P.push(new T.Vector3(SKY.buehne.I.x,SKY.buehne.I.h,SKY.buehne.I.z));(SKY.bloecke||[]).forEach(B=>P.push(new T.Vector3(B.x-B.w,0,B.z),new T.Vector3(B.x+B.w+Ls*7,B.top+Ls*2,B.z)));   /* Version 69: Aufwandstürme rechts mit im Bild */
    // Version 53 (Wunsch des CEO): beim Aufklappen gerade von vorn (Turm hinten, Sammelkörper davor mittig); Drehung auf kürzestem Weg
-   const zt=!!(sk&&sk.typ&&SKY_AUF.offen.has(sk.typ)&&(SKY.bloecke||[]).length),GZ=zt?-.12:-.32,g0=K.gier;if(zt){K.nick=.2;K.zNick=.2}const g1=g0-Math.round(g0/(2*Math.PI))*2*Math.PI;K.gier=GZ;const z=heimZiel(P.map(p=>({ziel:p,r:abstand()})));K.gier=g0;if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.zGier=g0-g1+GZ;K.flug=true}   /* Version 69 (Wunsch des Nutzers): leicht schräg statt gerade von vorn */}else heim();neu()},260);return true}
+   const zt=!!(sk&&sk.typ&&SKY_AUF.offen.has(sk.typ)&&(SKY.bloecke||[]).length),GZ=zt?-.12:-.32,g0=K.gier;if(zt){K.nick=.2;K.zNick=.2}const g1=g0-Math.round(g0/(2*Math.PI))*2*Math.PI;K.gier=GZ;const z=heimZiel(P.map(p=>({ziel:p,r:abstand()})));K.gier=g0;if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.zGier=g0-g1+GZ;K.flug=true}   /* Version 69 (Wunsch des Nutzers): leicht schräg statt gerade von vorn */}else heim();neu()};SKY_KL_F=sk&&sk.typ?tue:null;SKY_KL=setTimeout(tue,260);return true}
 // ---------- Version 35 (Vorschlag C für den CEO): Kundenreise ----------
 // Layout „Kundenreise“: je Firma eine Bahn über die Zeit (links alt, rechts neu, Quartale). Hinten Säulen = Umsatz je Quartal (Typ daten.skyline.umsatzTyp, Feld „Betrag“),
 // auf der Bahn die Objekte der Firma als Ereignisse an ihrem Datum (eine Spur je Typ), Fähnchen = Punkte der Handlungsliste mit Datum. Mit „Firma öffnen“ nur diese Firma.
@@ -1931,10 +1940,13 @@ function reise(L){while(skyG.children.length){const c=skyG.children.pop();c.geom
  const zA=-Bz/2,zE=T2?T2.z1:(F.length-1)*Bz+Bz/2,zM=(zA+zE)/2,zL=zE-zA,strich=(x,b,col,y)=>{const m=new T.Mesh(new T.BoxGeometry(b,L*.02,zL),new T.MeshBasicMaterial({color:col,transparent:true,opacity:.9}));m.position.set(x,y,zM);skyG.add(m)};
  for(let j=0;j<=nq;j++){const jahr=(q0+j)%4===0;strich(xa+j*Q,L*(jahr?.09:.035),jahr?0x7d8aa0:0xb9c2d0,L*.07)}
  const jetzt=Date.now(),heute=jetzt>=qStart(q0)&&jetzt<qStart(q1+1)?xT(jetzt):null;if(heute!=null)strich(heute,L*.14,0xd9480f,L*.08);
- SKY.reise={q0,nq,Q,xa,xe,typen,sp,Bz,heute,zA,zE,t2:T2};skyG.visible=true}
+ /* V134 (Wunsch des Nutzers): Firmenname als Überschrift hinten über dem Teppich (voller Name, eine Zeile, 2D), Einpassen nimmt sie mit */
+ const kopf=F.length===1?{f:F[0],x:(xa+xe)/2,y:Hm+L*3,z:zA-L*3.5,a:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*3.5),b:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*3.5)}:null;if(kopf)SKY.ecken.push(kopf.a,kopf.b);
+ SKY.reise={q0,nq,Q,xa,xe,typen,sp,Bz,heute,zA,zE,t2:T2,kopf};skyG.visible=true}
 function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;const L=abstand(),hh=L*.55,zl=R.zE+L*.4,st=Math.max(1,Math.ceil(R.nq/24));
  for(let j=0;j<R.nq;j+=st){const x=R.xa+(j+.5)*R.Q;marke(qName(R.q0+j),x,L*.05,zl+L*.6,hh*.75,'#2a3b5c').center.set(.5,.5);marke(qName(R.q0+j),x,L*.05,R.zA-L*.9,hh*.75,'#2a3b5c').center.set(.5,.5)}   // Version 49: auch an der hinteren Kante
  if(R.heute!=null){marke('heute',R.heute,L*.05,zl+L*1.6,hh*.85,'#c46a00').center.set(.5,.5);marke('heute',R.heute,L*.05,R.zA-L*1.9,hh*.85,'#c46a00').center.set(.5,.5)}
+ if(R.kopf){const K2=R.kopf,hk=Math.max(hh*2.6,(R.xe-R.xa)*.03),sp=vorne(marke(firmenName(K2.f),K2.x,K2.y,K2.z,hk,'#10203c'));sp.center.set(.5,.5);const w=sp.scale.x;K2.a.set(K2.x-w/2,K2.y+hk/2,K2.z);K2.b.set(K2.x+w/2,K2.y-hk/2,K2.z)}
  SKY.info.forEach(I=>{marke(firmenName(I.f),R.xa-L*6,I.f.r*2+L*1.2,I.zb,hh*1.2,'#10203c').center.set(.5,.5);marke('Umsatz '+eur(I.u),R.xa-L*6,I.f.r*2+L*.45,I.zb,hh*.75,'#2a3b5c').center.set(.5,.5);
   R.typen.forEach((t,r)=>marke((TY[t]||{}).label||t,R.xa-L*1,L*.12+hh*.4,/* V130: über dem Teppich, nicht mehr unten abgeschnitten */I.zs+L*.6+r*R.sp,hh*.75,'#4a5a75').center.set(1,.5))});
  SKY.sammel.forEach(g=>{marke(g.txt,g.x,g.h+L*.5,g.z,hh*.85,'#1f6b38').center.set(.5,.5)});
