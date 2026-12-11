@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="137">
+<meta name="4deep-darstellung" content="138">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -233,7 +233,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 137 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 138 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1871,7 +1871,8 @@ function skyBuehne(L,A,z0){const f=SKY_AUF.f,I=SKY.info.find(x=>x.f===f);if(!I)r
 // lila „Für wen beim Kunden“ = Kundenpersonen), Säule in Abschnitten je Person, Höhe = Anteil; die Person steht vorn rechts an ihrem Abschnitt,
 // Beschriftung „Name · Stunden · Prozent“. Kleinste Anteile ab Platz 7 als „weitere“.
 /* V134 (Wunsch des Nutzers): Aufwandstürme streng linear (Höhe = Anteil, keine Mindesthöhe – kleine Anteile wie „abgerechnet 3 %“ sollen drastisch klein wirken).
-   Nur die Beschriftungen rücken auseinander (Mindestabstand mh); eine feine Linie verbindet jede Beschriftung mit der Mitte ihres Abschnitts. */
+   Nur die Beschriftungen rücken auseinander (Mindestabstand mh); eine feine Linie verbindet jede Beschriftung mit der Mitte ihres Abschnitts.
+   V138 (Wunsch des Nutzers): Beschriftung auf Höhe ihres Blocks (Mitte), nur so weit verschoben, dass sich die Schrift nicht überlappt (Abstand L·0,56 statt L·1,6); Turmhöhe unverändert. */
 function skyZeilen(c,mh,top){const y=c.slice();for(let i=1;i<y.length;i++)y[i]=Math.max(y[i],y[i-1]+mh);const o=Math.max(c[c.length-1],top);if(y.length&&y[y.length-1]>o){y[y.length-1]=o;for(let i=y.length-2;i>=0;i--)y[i]=Math.min(y[i],y[i+1]-mh)}
  const u=Math.min(0,...y.map((v,i)=>v-Math.min(c[i],mh*.4)));return u<0?y.map(v=>v-u):y}
 function skyLeiter(x,z,w,L,c,y){const P=[];c.forEach((ci,i)=>P.push(new T.Vector3(x+w/2,ci,z+w/2),new T.Vector3(x+w/2+L*.35,y[i],z+w/2+L*.9)));const g=new T.BufferGeometry().setFromPoints(P);skyG.add(new T.LineSegments(g,new T.LineBasicMaterial({color:0x2a3b5c,transparent:true,opacity:.55})))}
@@ -1879,17 +1880,17 @@ function skyBlock(L,f,x,z){const C=Array.isArray(D.skyline.anteile)?D.skyline.an
  C.forEach((c,ci)=>{const A={};N.forEach(n=>{const a=n.o[c.feld];if(a&&firmaVon(n)===f)Object.entries(a).forEach(([id,h])=>{if(isFinite(+h))A[id]=(A[id]||0)+(+h)})});
   const S=Object.values(A).reduce((a,b)=>a+b,0);if(!(S>0))return;let L2=Object.keys(A).sort((a,b)=>A[b]-A[a]).map(id=>({id,h:A[id],n:byId[id]}));
   if(L2.length>7){const r=L2.slice(6);L2=L2.slice(0,6).concat([{id:'',h:r.reduce((a,b)=>a+b.h,0),n:null,anz:r.length}])}
-  const k=c.klein?.7:1,mh=L*1.6,Hb=Math.max(L*7*k,L2.length*mh),w=L*2.2*k,x=xa,HA=L2.map(t=>t.h/S*Hb),CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,mh,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:c.titel,teile:[]};SKY.bloecke.push(B);
+  const k=c.klein?.7:1,mh=L*1.6,Hb=Math.max(L*7*k,L2.length*mh),w=L*2.2*k,x=xa,HA=L2.map(t=>t.h/S*Hb),CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,L*.56,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:c.titel,teile:[]};SKY.bloecke.push(B);
   L2.forEach((t,j)=>{const h=HA[j],col=new T.Color(c.farbe||(t.n?'#'+t.n.col.getHexString():'#9aa3ae'));if(j%2)col.offsetHSL(0,0,.12);if(!t.n)col.offsetHSL(0,-.2,.2);
    const m=new T.Mesh(new T.BoxGeometry(w,h*.96,w),new T.MeshStandardMaterial({color:col,roughness:.4,metalness:.05}));m.position.set(x,y+h/2,z);m.castShadow=m.receiveShadow=true;skyG.add(m);
    const ym=YL[j];yf=ym;
-   if(t.n&&!typAus[t.n.ty]&&t.n.skyAus){const n=t.n;if(n.r0==null)n.r0=n.r;n.r=L*.7;n.skyAus=false;n.ziel.set(x+w/2,ym,z+w/2+L*.9)}
+   if(t.n&&!typAus[t.n.ty]&&t.n.skyAus){const n=t.n;if(n.r0==null)n.r0=n.r;const gp=Math.min(j>0?YL[j]-YL[j-1]:1e9,j<YL.length-1?YL[j+1]-YL[j]:1e9);n.r=Math.max(L*.22,Math.min(L*.7,gp*.42));/* V138: Figur passt in den Zeilenabstand */n.skyAus=false;n.ziel.set(x+w/2,ym,z+w/2+L*.9)}
    B.teile.push({y:ym,txt:(t.n?crmKurz(t.n):'weitere ('+t.anz+')')+' · '+t.h.toLocaleString('de-DE',{maximumFractionDigits:1})+' h · '+Math.round(t.h/S*100)+' %'});y+=h});
   B.top=Math.max(y,yf+L*.7);SKY.ecken.push(new T.Vector3(x-w,0,z-w),new T.Vector3(x+w+L*9,B.top+L*2.5,z+w));xa=x+w+L*10.5});   /* Version 69 (Wunsch des Nutzers): Aufwandstürme näher zusammen (vorher L*15) */
  // Version 128 (Wunsch des Nutzers): dritter Turm = Summe der Zeitnachweise (Batches) der Firma: unten nicht abrechenbar (Frost, hell), darüber abgerechnet (dunkelgrün, glänzend),
  // oben noch nicht abgerechnet (hellgrün, matt). Quelle daten.bsBatches (Batches mit Billing Sheet).
  {const BB=D.bsBatches;let nab=0,abg=0,off=0;if(BB)N.forEach(n=>{if(n.ty!=='tBS'||!BB[n.id]||firmaVon(n)!==f)return;BB[n.id].L.forEach(q=>{nab+=Math.max(0,q.aw-q.h);if(q.re)abg+=q.h;else off+=q.h})});
-  const S=nab+abg+off;if(S>0){const TT=[['nicht abrechenbar',nab,'#cfe9d4','frost'],['abgerechnet',abg,'#2b8a3e','glanz'],['nicht abgerechnet',off,'#8ce99a','matt']].filter(a=>a[1]>0),mh=L*1.6,Hb=L*7,HA=TT.map(a=>a[1]/S*Hb),w=L*2.2,x=xa,CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,mh,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:'Zeitnachweise (Summe)',teile:[]};SKY.bloecke.push(B);
+  const S=nab+abg+off;if(S>0){const TT=[['nicht abrechenbar',nab,'#cfe9d4','frost'],['abgerechnet',abg,'#2b8a3e','glanz'],['nicht abgerechnet',off,'#8ce99a','matt']].filter(a=>a[1]>0),mh=L*1.6,Hb=L*7,HA=TT.map(a=>a[1]/S*Hb),w=L*2.2,x=xa,CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,L*.56,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:'Zeitnachweise (Summe)',teile:[]};SKY.bloecke.push(B);
    TT.forEach(([name,v,col,art],j)=>{const h=HA[j];
     const mat=art==='glanz'?new T.MeshPhysicalMaterial({color:col,roughness:.15,metalness:.1,clearcoat:1,clearcoatRoughness:.05}):art==='frost'?new T.MeshPhysicalMaterial({color:col,roughness:.85,transparent:true,opacity:.6}):new T.MeshStandardMaterial({color:col,roughness:1});
     const m=new T.Mesh(new T.BoxGeometry(w,h*.96,w),mat);m.position.set(x,y+h/2,z);m.castShadow=art!=='frost';m.receiveShadow=true;skyG.add(m);const ym=YL[j];yf=ym;
@@ -1929,7 +1930,7 @@ function reise(L){while(skyG.children.length){const c=skyG.children.pop();c.geom
  F.forEach((f,k)=>{const zb=k*Bz,zs=zb-Bz/2+L*1.2;f.skyAus=F.length===1;/* V137 (Wunsch des Nutzers): bei einer Firma kein Firmensymbol links am Teppich – Name und Umsatz stehen hinten als Überschrift */f.ziel.set(xa-L*6,f.r,zb);
   const bo=new T.Mesh(new T.BoxGeometry(xe-xa+L*2,L*.06,Bz-L*.8),new T.MeshStandardMaterial({color:k%2?0xe9eef6:0xdde5f0,roughness:.9}));bo.position.set((xa+xe)/2,.03,zb);bo.receiveShadow=true;skyG.add(bo);
   umQ[k].forEach((v,j)=>{if(!(v>0))return;const h=Math.max(L*.15,v/umax*Hm),sm=new T.Mesh(new T.BoxGeometry(Q*.7,h,L*.7),new T.MeshStandardMaterial({color:0x2e9e4f,roughness:.4,transparent:true,opacity:.85}));sm.position.set(xa+(j+.5)*Q,h/2,zs-L*.9);sm.castShadow=true;skyG.add(sm);SKY.sammel.push({x:xa+(j+.5)*Q,z:zs-L*.9,h,txt:eur(v)})});
-  const St={};(O.get(f)||[]).sort((a,b)=>a.t0-b.t0).forEach(n=>{if(n.r0==null)n.r0=n.r;n.r=Math.min(n.r0,L*.38);const r=typen.indexOf(n.ty),x=xT(n.t0),key=r+':'+Math.round(x/(L*.8)),hgt=St[key]=(St[key]||0)+1;n.skyAus=false;/* V130 (Wunsch des Nutzers): Personen nicht stapeln, sondern ab dem Datum nebeneinander nach rechts */const ps=(TY[n.ty]||{}).shape==='bust',dx=ps?(hgt-1)*n.r*2.2:0;n.ziel.set(x+dx,ps?n.r:n.r+(hgt-1)*n.r*2.1,zs+L*.6+r*sp)});
+  const St={},Sn={};(O.get(f)||[]).forEach(n=>{const k=typen.indexOf(n.ty)+':'+Math.round(xT(n.t0)/(L*.8));Sn[k]=(Sn[k]||0)+1});(O.get(f)||[]).sort((a,b)=>a.t0-b.t0).forEach(n=>{if(n.r0==null)n.r0=n.r;n.r=Math.min(n.r0,L*.38);const r=typen.indexOf(n.ty),x=xT(n.t0),key=r+':'+Math.round(x/(L*.8)),hgt=St[key]=(St[key]||0)+1;n.skyAus=false;/* V130 (Wunsch des Nutzers): Personen nicht stapeln, sondern ab dem Datum nebeneinander nach rechts */const ps=(TY[n.ty]||{}).shape==='bust',q=hgt-1,dx=ps?(Math.floor(q/2)+(q%2)*.5)*n.r*1.26:0,dz=ps&&Sn[key]>1?(q%2?.54:-.54)*n.r:0;/* V138 (Wunsch des Nutzers): gleiches Datum dicht an dicht (Figur 1,22·r breit) in zwei versetzten Reihen */n.ziel.set(x+dx,ps?n.r:n.r+(hgt-1)*n.r*2.1,zs+L*.6+r*sp+dz)});
   M.filter(m=>m._f===firmenName(f)&&m.t&&m.prio<=2&&isFinite(Date.parse(m.t))).forEach(m=>{const x=Math.max(xa,Math.min(xe,xT(Date.parse(m.t)))),st=new T.Mesh(new T.CylinderGeometry(L*.02,L*.02,L*.7,6),new T.MeshStandardMaterial({color:0x5a6472}));st.position.set(x,L*.35,zs-L*.2);skyG.add(st);
    const ws=warnSchild(m.prio,0,L*.5);ws.position.set(x,L*.95,zs-L*.2);skyG.add(ws);SKY.koerper.push({m:ws,f,warn:true,mas:m})});   // Version 43: Klick = Hinweis mit Begründung   // Version 42: Warnschild wie in der Skyline
   SKY.info.push({f,zb,zs,u:umQ[k].reduce((a,b)=>a+b,0)});SKY.ecken.push(new T.Vector3(xa-L*8,0,zb-Bz/2),new T.Vector3(xe+L,Hm,zb+Bz/2))});
