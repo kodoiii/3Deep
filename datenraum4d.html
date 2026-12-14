@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="140">
+<meta name="4deep-darstellung" content="142">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -109,6 +109,8 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #mas select{background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;padding:3px;font:inherit;margin-bottom:6px}#mas .aus,#prof .aus{margin-top:8px;padding:7px;border:1px solid #ff8c1a;border-radius:6px;line-height:1.5}#mas .rang{margin-top:10px}#mas .aus button,#prof .aus button{width:auto;display:inline-block;padding:3px 8px;margin:0}#mas .aus button:disabled,#prof .aus button:disabled{opacity:.4;cursor:default}#mas .ev.on{background:#2a3a60}#mas .sum{border:1px solid var(--rand);border-radius:6px;padding:5px 7px;margin-bottom:6px;line-height:1.5}
 #chr .ev{display:grid;grid-template-columns:76px 1fr;gap:1px 6px;padding:4px 3px;border-top:1px solid #1c2740;cursor:pointer;border-radius:4px}#chr .ev:hover{background:#1c2a48}#chr .ev .d{color:var(--mu);white-space:nowrap}#chr .ev .a{font-weight:600}#chr .ev .e{grid-column:2;color:var(--mu)}#chr .ok{color:#3fbf7f}#chr .nok{color:#ff6b5e}
 #mas .ev{display:grid;grid-template-columns:76px 1fr;gap:1px 6px;padding:4px 3px;border-top:1px solid #1c2740;cursor:pointer;border-radius:4px}#mas .ev:hover{background:#1c2a48}#mas .ev .d{color:var(--mu);white-space:nowrap}#mas .ev .a{font-weight:600}#mas .ev .e{grid-column:2;color:var(--mu)}#mas .ok{color:#3fbf7f}#mas .nok{color:#ff6b5e}
+#kattab{left:50%;top:50%;transform:translate(-50%,-50%);width:min(1250px,calc(100% - 40px));max-height:calc(100% - 60px);display:flex;flex-direction:column;z-index:19;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:12px}#kattab h2{font-size:15px;margin:0 18px 2px 0}#kattab .ty{color:var(--mu);margin-bottom:6px}#kattab .tw{overflow:auto;min-height:0}#kattab table{border-collapse:collapse;width:100%}#kattab th{position:sticky;top:0;background:#16213a;cursor:pointer;text-align:left;padding:3px 5px;white-space:nowrap}#kattab td{padding:2px 5px;border-top:1px solid #1c2740;white-space:nowrap}#kattab .r{text-align:right}#kattab tr[data-mk]{cursor:pointer}#kattab tr[data-mk]:hover,#kattab tr.s{background:rgba(120,160,230,.18)}#kattab .x{position:absolute;right:10px;top:6px;cursor:pointer;color:var(--mu);font-size:16px}#kattab button{padding:3px 8px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;cursor:pointer}
+#bk{right:10px;top:60px;width:min(620px,calc(100% - 300px));max-height:calc(100% - 80px);overflow:auto;z-index:18;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:12px}#bk h2{font-size:15px;margin:0 18px 6px 0}#bk h2 i,#bk i.pk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}#bk .x{position:absolute;right:10px;top:6px;cursor:pointer;color:var(--mu);font-size:16px}#bk table{border-collapse:collapse;width:100%}#bk th{text-align:left;color:var(--mu);font-weight:600;padding:2px 4px}#bk td{padding:3px 4px;border-top:1px solid #1c2740;vertical-align:top}#bk .r{text-align:right;white-space:nowrap}#bk .m{color:var(--mu);font-size:11px}#bk input{background:#0e1628;color:var(--tx);border:1px solid var(--rand);border-radius:4px;padding:2px 4px}#bk input[type=number]{width:84px;text-align:right}#bk #bknl{width:56px}#bk #bkti{width:58%}#bk input.ab{border-color:#ff8c1a;background:#3a2410}#bk .w{cursor:pointer;color:var(--mu)}#bk .su{margin-top:8px}#bk .su tr.t td{border-top:1px solid var(--rand)}#bk .kopf{margin-bottom:6px}#bk .kn,#bk .vs{margin:8px 0 4px}#bk button{margin:2px 4px 2px 0;padding:4px 8px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;cursor:pointer}#bk button:disabled{opacity:.45;cursor:default}#bk .vs button{border-color:#74a7ea}
 #prof{width:340px;max-height:calc(100% - 16px);overflow:auto;display:none;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:12px}
 #prof h2{font-size:15px;margin:0 18px 2px 0}#prof h2 i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px}#prof .ty{color:var(--mu);margin-bottom:6px}
 #prof table{border-collapse:collapse;width:100%}#prof td{padding:2px 4px;vertical-align:top;border-top:1px solid #1c2740;overflow-wrap:anywhere}#prof td:first-child{color:var(--mu);width:42%}
@@ -189,8 +191,9 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  <div class="cb" id="baew" title="CRM: Zeitnachweise (Batches) einzeln statt je Rechnung bzw. je Billing Sheet und Monat gebündelt"><input type="checkbox" id="bae"><span>Batches einzeln</span></div>
  </details>
  <label>Layout</label>
- <select id="ly"><option value="netz">Netz</option><option value="schichten">Schichten nach Objekttyp</option><option value="skyline" id="lysky" hidden>Firmen-Skyline (Überblick)</option><option value="reise" id="lyreise" hidden>Kundenreise (je Firma über die Zeit)</option><option value="reife">Schichten nach Reifegrad</option><option value="attr" id="lyattr">Gruppiert nach Attribut</option><option value="baum">Baum</option><option value="kegel">Baum (Kegeldarstellung)</option><option value="klasse" id="lykl" hidden>Klassifizierung (Terrassen)</option>
+ <select id="ly"><option value="netz">Netz</option><option value="schichten">Schichten nach Objekttyp</option><option value="skyline" id="lysky" hidden>Firmen-Skyline (Überblick)</option><option value="reise" id="lyreise" hidden>Kundenreise (je Firma über die Zeit)</option><option value="reife">Schichten nach Reifegrad</option><option value="attr" id="lyattr">Gruppiert nach Attribut</option><option value="baum">Baum</option><option value="kegel">Baum (Kegeldarstellung)</option><option value="klasse" id="lykl" hidden>Klassifizierung (Terrassen)</option><option value="katalog" id="lykat" hidden>Portfolio-Katalog (Angebotsposten)</option>
   <option value="zeit">Zeitachse (Zeit als Raumrichtung)</option><option value="plan" id="lyplan" hidden>Projektplan (Phasen, kritischer Pfad)</option><option value="achsen">Kennzahlen (Achsen)</option><option value="fest">Feste Positionen (aus Daten)</option></select>
+ <div id="katw" style="display:none"><label>Höhe der Blöcke (streng linear)</label><select id="kath" title="Höhe der Katalogblöcke"><option value="umsatz">Angebotenes Volumen (€)</option><option value="anzahl">Häufigkeit (Anzahl Angebote)</option></select><div style="margin-top:4px"><button id="katt" title="Alle Katalogeinträge als sortierbare Tabelle">Katalog als Tabelle</button> <button id="katcsv" title="Katalog als CSV (Semikolon, deutsche Zahlen) für Excel">CSV</button></div><button id="bkauf" style="margin-top:4px;width:100%" title="Eigenes Angebot aus den Katalogeinträgen zusammenstellen">Angebotsentwurf …</button></div>
  <div id="atw" style="display:none"><label>Attribut</label><select id="at" title="Objekte in Ebenen nach dem Wert dieses Attributs (Metadaten)"></select></div>
  <div id="axui" style="display:none"><label>Kennzahlen-Vorlage</label><select id="axp"></select>
   <div class="axz"><span style="color:#e0352b" title="rechts">→</span><select id="axx" title="rechts"></select><span class="axl"><input type="checkbox" id="axlx">log</span></div>
@@ -234,10 +237,10 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 140 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 142 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
-<div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
+<div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
 <div id="ueb"></div><canvas id="skugel" width="1" height="1"></canvas><div id="skzahl"></div><div id="skhin"></div><div id="tip"></div><div id="such"><input id="q" type="text" placeholder="Suchen (Name, ID, Metadaten)" autocomplete="off" spellcheck="false" title="Enter = ersten Treffer anfliegen"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="6.6" cy="6.6" r="4.8"/><path d="M10.2 10.2 14.5 14.5"/></svg><div id="qres"></div></div>
 <div id="bsw"></div><div id="legende"></div><div id="fin2"></div><div id="fin2tip"></div>
 <div class="pn" id="utxt"></div><div class="pn" id="ufr"></div><div class="pn" id="ust"></div><div id="uhin"></div><div class="pn" id="ustart"></div><div class="pn" id="useite"></div><div class="pn" id="ufrag"></div>
@@ -630,7 +633,7 @@ function laden(daten,opt){
  else N.forEach(n=>{if(n.alt)return;const k=n.nb.find(m=>m.alt);if(k)n.pos.copy(k.pos).add(V.set(rnd()-.5,rnd()-.5,rnd()-.5).multiplyScalar(4));else n.pos.set((rnd()-.5)*20,(rnd()-.5)*20,(rnd()-.5)*20)});
  baueMeshes();legende();suFuellen(!!opt.behalten);
  const hatPos=N.some(n=>n.fest);
- axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('dmbm').style.display=N.filter(n=>n.ty==='folder').length>=2?'':'none';dcLaden();uebMalen();$('lysky').hidden=!daten.skyline;$('lyplan').hidden=!(PROJ||lebenPlan(daten));$('lyplan').textContent=PROJ?'Projektplan (Phasen, kritischer Pfad)':'Bänder (Lebensdaten)';$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display='none';   /* Version 87 (Wunsch des CEO): Chronik nicht mehr anbieten, die Kundenreise reicht (Code bleibt) */if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
+ axVorbereiten();$('finb').style.display=daten.crm?'':'none';$('dmbm').style.display=N.filter(n=>n.ty==='folder').length>=2?'':'none';dcLaden();uebMalen();$('lysky').hidden=!daten.skyline;$('lykat').hidden=!katHat();$('lyplan').hidden=!(PROJ||lebenPlan(daten));$('lyplan').textContent=PROJ?'Projektplan (Phasen, kritischer Pfad)':'Bänder (Lebensdaten)';$('lykl').hidden=!N.some(n=>{const v=(n.o.meta||{})[(daten.klassenAttr)||'Klassifizierung'];return v!=null&&v!==''});$('lyreise').hidden=!daten.skyline;$('lgbb').style.display=daten.skyline?'':'none';$('crmd').style.display=daten.crm?'':'none';if(daten.crm)$('crmdom').placeholder=daten.eigeneDomain?(daten.eigeneAuto?'automatisch: ':'')+daten.eigeneDomain:'automatisch (keine erkannt)';$('fkw').style.display=daten.fakten?'':'none';{const hm=Array.isArray(daten.massnahmen)&&daten.massnahmen.length;$('masb').style.display=hm?'':'none';if(!hm)$('mas').style.display='none';else if($('mas').style.display==='block')massnahmenZeigen()}$('chrb').style.display='none';   /* Version 87 (Wunsch des CEO): Chronik nicht mehr anbieten, die Kundenreise reicht (Code bleibt) */if(!(Array.isArray(daten.chronik)&&daten.chronik.length))$('chr').style.display='none';else if($('chr').style.display==='block')chronikZeigen();
  rvVorbereiten(daten);if(N.some(n=>n.o.shapeRev))baueMeshes();   /* Version 85: Form je Schritt gleich zum ersten Schritt */
  let ly=opt.behalten?layout:(daten.layout==='baum'||daten.layout==='kegel'||daten.layout==='klasse'?daten.layout:daten.layout==='achsen'&&AXP.length?'achsen':daten.layout==='plan'&&(PROJ||lebenPlan(daten))?'plan':daten.layout==='plan'||daten.zeitArt?'zeit':hatPos?'fest':'netz');
  if(!opt.behalten&&daten.skyline&&skyFirmen().length)ly='skyline';   // Version 36 (Wunsch des Nutzers): mit Firmen-Kennzahlen immer zuerst die Skyline
@@ -949,7 +952,7 @@ function reifeName(st){return REIFE_NAMEN[st]||(st==='normal'?'ohne Reifegrad':S
 function typReihe(){const vorn=(D&&Array.isArray(D.schichtReihe)?D.schichtReihe:[]).filter(t=>N.some(n=>n.ty===t)),k=vorn.concat(Object.keys(TY).filter(t=>!vorn.includes(t)&&N.some(n=>n.ty===t)));   // Version 33: daten.schichtReihe = Typen zuerst (oben)
  N.forEach(n=>{if(!k.includes(n.ty))k.push(n.ty)});return k}
 function setzeLayout(ly,kamera){
- layout=ly;stoppeSim();N.forEach(n=>{if(n.r0!=null)n.r=n.r0;n.zuAus=false});matAlle=true;zeitEbene.visible=false;N.forEach(n=>{n.axAus=false;n.skyAus=false;n.klAus=false});skyG.visible=false;if(layout!=='klasse'&&klG.visible){klLeeren();klG.visible=false}axLinien.visible=false;AXINFO=null;heuteEbene.visible=false;if(balkenMesh)balkenMesh.visible=false;if(PLAN||planG.visible){planLeeren();if(balkenMesh){balkenMesh.userData.liste.forEach((n,i)=>balkenMesh.setColorAt(i,n.col));balkenMesh.instanceColor.needsUpdate=true}}E.forEach(k=>k.planAus=false);const L=abstand();
+ layout=ly;stoppeSim();N.forEach(n=>{if(n.r0!=null)n.r=n.r0;n.zuAus=false});matAlle=true;zeitEbene.visible=false;N.forEach(n=>{n.axAus=false;n.skyAus=false;n.klAus=false});skyG.visible=false;if(layout!=='klasse'&&klG.visible){klLeeren();klG.visible=false}if(layout!=='katalog'&&katG.visible){katLeeren();katG.visible=false;$('kattab').style.display='none'}axLinien.visible=false;AXINFO=null;heuteEbene.visible=false;if(balkenMesh)balkenMesh.visible=false;if(PLAN||planG.visible){planLeeren();if(balkenMesh){balkenMesh.userData.liste.forEach((n,i)=>balkenMesh.setColorAt(i,n.col));balkenMesh.instanceColor.needsUpdate=true}}E.forEach(k=>k.planAus=false);const L=abstand();
  if(ly==='netz'||ly==='schichten'||ly==='reife'||ly==='attr'){
   const reihe=typReihe();
   const rr=reifeReihe(),AR=ly==='attr'?attrReihe(L):null;
@@ -961,13 +964,14 @@ function setzeLayout(ly,kamera){
  else if(ly==='plan'){planLayout(L);if(kamera){const eb=PLAN&&PLAN.EBS&&PLAN.EBS.length>1;const lb=PLAN&&PLAN.leben;K.gier=eb?(lb?-.3:-.45):0;K.nick=eb?(lb?.16:.22):.12}}   /* Version 110: mit Ebenen schräg von vorn oben; Version 112: Lebensdaten flacher wie 3Deep */
  else if(ly==='skyline'){skyline(L);if(kamera){const rw=SKY?SKY.reihen:9;/* Version 50: eine Reihe fast auf Augenhöhe (P3), zwei Reihen halbhoch, viele wie bisher */K.gier=rw<=1?-.15:rw===2?-.3:-.5;K.nick=rw<=1?.04:rw===2?.25:.42}}
  else if(ly==='reise'){reise(L);if(kamera){K.gier=-.35;K.nick=.5}}
+ else if(ly==='katalog'){katalogLayout(L);if(kamera){K.gier=-.3;K.nick=.42}}   /* V141 */
  else if(ly==='achsen'){achsenLayout(L);if(kamera){K.gier=-.3;K.nick=.32}}
  else if(ly==='fest'){const b=new T.Box3();N.forEach((n,i)=>{const p=revPos(n.o,RV.akt)||n.fest;if(n.o.rot||n.o.rotRev)rotSetzen(n);if(Array.isArray(p))n.ziel.set(+p[0]||0,+p[1]||0,+p[2]||0);else if(p)n.ziel.set(+p.x||0,+p.y||0,+p.z||0);else n.ziel.set(0,-L*3,i*.5);
    b.expandByPoint(n.ziel);if(n.o.posRev)Object.values(n.o.posRev).forEach(q=>{if(Array.isArray(q))b.expandByPoint(V2.set(+q[0]||0,+q[1]||0,+q[2]||0))})});
   // auf übliche Größe bringen (Hülle aller Schritte); Version 28: Daten mit layout 'fest' (Unterricht, Moleküle) mit Größen in Dateneinheiten wie 3Deep
   const g=b.getSize(V).length()||1,f=Math.max(1,Math.sqrt(N.length)*L/g);FEST_F=f;N.forEach(n=>n.ziel.multiplyScalar(f));
   if(D&&D.layout==='fest')N.forEach(n=>{const sz=+n.o.size||+(TY[n.ty]||{}).size||1;n.r=Math.max(.05,sz/2*f)});if(WK.teile.length)wkBauen()}
- $('zt').style.display=hatZeit&&ly!=='skyline'&&ly!=='reise'?'flex':'none';$('atw').style.display=ly==='attr'?'':'none';
+ $('zt').style.display=hatZeit&&ly!=='skyline'&&ly!=='reise'&&ly!=='katalog'?'flex':'none';$('katw').style.display=ly==='katalog'?'':'none';$('atw').style.display=ly==='attr'?'':'none';
  {const pr=TABLET?1:ly==='skyline'?Math.min(3,(devicePixelRatio||1)*2):Math.min(devicePixelRatio,2);if(renderer.getPixelRatio()!==pr)renderer.setPixelRatio(pr)}   // Version 51: Skyline (erster Eindruck) mit doppelter Auflösung gerendert = glattere Kanten   // Version 50: Zeitleiste in der Skyline ausgeblendet (Unruhe)
  if(kamera&&ly==='fest'&&D&&D.ansicht&&isFinite(+D.ansicht.gier)&&isFinite(+D.ansicht.nick)){K.gier=+D.ansicht.gier;K.nick=+D.ansicht.nick}   // Version 95: Blickrichtung aus den Daten (ansicht:{gier,nick})
  bodenSetzen();beschriften();heuteSetzen();axZeigen();if(N.length)zeitAnwenden();if(kamera)heimSpaeter=true;bswZeigen();neu();
@@ -1266,6 +1270,7 @@ function beschriften(){legendeOben('');schrift.children.slice().forEach(c=>{schr
  if(layout==='skyline'){skyBeschriften();return}
  if(layout==='reise'){reiseBeschriften();return}
  if(layout==='klasse'){klBeschriften(L);return}
+ if(layout==='katalog'){katBeschriften(L);return}
  if(layout==='plan'){planBeschriften(L);return}
  if(layout!=='zeit'&&layout!=='schichten'&&layout!=='reife'&&layout!=='attr')return;const reihe=typReihe();const b=new T.Box3();N.forEach(n=>b.expandByPoint(n.ziel));if(b.isEmpty())return;
  const h=Math.max(L*.5,b.getSize(V).length()*.018);
@@ -1338,7 +1343,7 @@ function bewegen(dt){
 function bodenSetzen(){
  const b=new T.Box3();N.forEach(n=>b.expandByPoint(n.ziel));if(b.isEmpty())b.set(V.set(-10,-10,-10),V2.set(10,10,10));
  const c=b.getCenter(new T.Vector3()),r=Math.max(20,b.getSize(new T.Vector3()).length()/2);
- const y=b.min.y-4;boden.position.set(c.x,y,c.z);boden.scale.setScalar(r*1.6);platten.position.set(c.x,y-.02,c.z);platten.scale.setScalar(r*1.6);gegen.position.set(c.x-r*.8,c.y+r*.5,c.z-r*1.4);gegen.target.position.copy(c);gitter.position.set(c.x,y+.01,c.z);gitter.scale.setScalar(r*1.6);
+ if(layout==='katalog'&&KAT)KAT.ecken.forEach(p=>b.expandByPoint(p));const y=layout==='katalog'&&KAT?-abstand()*.14:b.min.y-4;   /* V141: Boden direkt unter den Regalen */boden.position.set(c.x,y,c.z);boden.scale.setScalar(r*1.6);platten.position.set(c.x,y-.02,c.z);platten.scale.setScalar(r*1.6);gegen.position.set(c.x-r*.8,c.y+r*.5,c.z-r*1.4);gegen.target.position.copy(c);gitter.position.set(c.x,y+.01,c.z);gitter.scale.setScalar(r*1.6);
  sonne.position.set(c.x+r*.6,c.y+r*1.6,c.z+r*.8);if(SONNE_DIR)sonne.position.copy(c).addScaledVector(SONNE_DIR,r*1.8);sonne.target.position.copy(c);let rs=r;   /* Version 84: daten.sonne = Richtung zur Sonne */
  if(GEL){const G=GEL,F=FEST_F;rs=Math.max(r,Math.hypot((G.nx-1)*G.dx,(G.nz-1)*G.dz)*F*.5);boden.visible=gitter.visible=platten.visible=false}if(WIESE&&TL.dir)sonne.position.copy(c).addScaledVector(TL.dir,rs*2.2);   // Version 29: Sonne nach Uhrzeit, Schatten über das ganze Gelände
  const sc=sonne.shadow.camera;sc.left=sc.bottom=-rs*1.3;sc.right=sc.top=rs*1.3;sc.near=.5;sc.far=rs*5;sc.updateProjectionMatrix();
@@ -1373,7 +1378,7 @@ function freieFlaeche(){const W=cv.clientWidth||innerWidth,H=cv.clientHeight||in
  return{W,H,x0,x1,y0,y1}}
 function heim(){if(sim){heimNachSim=true}const z=heimZiel(null);if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;if(K.nick<.1||K.nick>1.1)K.zNick=Math.max(.1,Math.min(1.1,K.nick));K.flug=true;neu()}   // Version 122: von unten/steil oben zurück in normale Neigung
 // Version 28: Ziel für eine Liste von Objekten (mit Radius) oder alle sichtbaren samt Punktwolke
-function heimZiel(Z){const P=[];if(!Z&&(layout==='skyline'||layout==='reise')&&SKY)P.push(...SKY.ecken);if(!Z&&layout==='plan'&&PLAN)P.push(...PLAN.ecken);if(!Z&&layout==='klasse'&&KL)P.push(...KL.ecken);if(!Z&&layout==='achsen'&&AXINFO)P.push(...achsenEcken());if(Z){Z.forEach(n=>{const r=n.r*1.2;P.push(n.ziel);[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))})}else{N.forEach(n=>{if(n.sZiel>0&&!(layout==='plan'&&PLAN)){P.push(n.ziel);if(U&&n.r*n.sZiel>.01){const r=n.r*n.sZiel;[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))}}});if(WK.teile.length)P.push(...wkPunkte());if(U)schrift.children.forEach(sp=>{if(!sp.visible)return;const w=sp.scale.x,p=sp.position;P.push(p.clone().setX(p.x-sp.center.x*w),p.clone().setX(p.x+(1-sp.center.x)*w))});   /* Version 108: Typ-Schilder und Jahreszahlen nicht anschneiden */
+function heimZiel(Z){const P=[];if(!Z&&(layout==='skyline'||layout==='reise')&&SKY)P.push(...SKY.ecken);if(!Z&&layout==='plan'&&PLAN)P.push(...PLAN.ecken);if(!Z&&layout==='klasse'&&KL)P.push(...KL.ecken);if(!Z&&layout==='katalog'&&KAT)P.push(...KAT.ecken);if(!Z&&layout==='achsen'&&AXINFO)P.push(...achsenEcken());if(Z){Z.forEach(n=>{const r=n.r*1.2;P.push(n.ziel);[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))})}else{N.forEach(n=>{if(n.sZiel>0&&!(layout==='plan'&&PLAN)){P.push(n.ziel);if(U&&n.r*n.sZiel>.01){const r=n.r*n.sZiel;[[r,0,0],[-r,0,0],[0,r,0],[0,-r,0],[0,0,r],[0,0,-r]].forEach(d=>P.push(n.ziel.clone().add(V.set(...d))))}}});if(WK.teile.length)P.push(...wkPunkte());if(U)schrift.children.forEach(sp=>{if(!sp.visible)return;const w=sp.scale.x,p=sp.position;P.push(p.clone().setX(p.x-sp.center.x*w),p.clone().setX(p.x+(1-sp.center.x)*w))});   /* Version 108: Typ-Schilder und Jahreszahlen nicht anschneiden */
  if(GEL){const F=FEST_F,G=GEL,x1=(G.x0+(G.nx-1)*G.dx)*F,z1=(G.z0+(G.nz-1)*G.dz)*F;[[G.x0*F,G.z0*F],[x1,G.z0*F],[G.x0*F,z1],[x1,z1]].forEach(q=>P.push(new T.Vector3(q[0],gelH(q[0],q[1]),q[1])))}}if(!P.length)return null;
  const cp=Math.cos(K.nick),f=new T.Vector3(cp*Math.sin(K.gier),Math.sin(K.nick),cp*Math.cos(K.gier)),re=new T.Vector3(Math.cos(K.gier),0,-Math.sin(K.gier)),up=new T.Vector3().crossVectors(f,re);
  const st=Math.max(1,Math.floor(P.length/4000));let ax=1e9,bx=-1e9,ay=1e9,by=-1e9,az=1e9,bz=-1e9;
@@ -1413,8 +1418,10 @@ function tastenNeu(e){const m=e.buttons|0,alt=maske;maske=m;tasten[0]=!!(m&1);ta
  if(los){
   if((los&2)&&zoomModus==='bereit'){zoomModus=bewegtMaus<4?true:false}
   if(bewegtMaus<4&&(los&1)&&!(m&6)&&!(alt&6)&&UEB.sm&&!DM.on){const i=treffer(e);if(i>=0&&sammelbar(N[i])){uebUmschalten(N[i]);return}/* V136: Batch im zweiten Teppich der Kundenreise (gebündelt: sein Zeitnachweis-Bündel) */const bsk=i<0&&layout==='reise'&&SKY?skyKoerper(e):null,bx=bsk&&bsk.ba&&bsk.ba[bsk.iid];if(bx){const nd=byId[bx.id]||N.find(n=>n.o._teile&&n.o._teile.includes(bx.id));if(sammelbar(nd)){uebUmschalten(nd);return}}}
-  if(bewegtMaus<4&&(los&1)&&!(m&6)&&!(alt&6)){const i=treffer(e),sk=skyKlick(e,i),k=i<0&&!sk?trefferK(e):null;waehle(i);if(i!==prof.i)schliesseProfil();if(k)zeigeProfilE(k,e.clientX,e.clientY)}   // Klick links = Auswahl mit Detailfeld
+  if(layout==='katalog'&&bewegtMaus<4&&(los&3)&&!(m&6)&&!(alt&6)){const ke=katTreffer(e);if(ke)katProfil(ke,e.clientX,e.clientY);else{katWaehle(null);schliesseProfil()}}   /* V141: Katalog – Klick/Rechtsklick auf Block = Profilkarte */
+  else{if(bewegtMaus<4&&(los&1)&&!(m&6)&&!(alt&6)){const i=treffer(e),sk=skyKlick(e,i),k=i<0&&!sk?trefferK(e):null;waehle(i);if(i!==prof.i)schliesseProfil();if(k)zeigeProfilE(k,e.clientX,e.clientY)}   // Klick links = Auswahl mit Detailfeld
   if(bewegtMaus<4&&(los&2)&&!(alt&4)){const i=treffer(e),bsk=i<0&&layout==='reise'&&SKY?skyKoerper(e):null;if(bsk&&bsk.ba&&bsk.ba[bsk.iid]){bswProfilKarte(bsk.ba[bsk.iid],e.clientX,e.clientY);return}if(i>=0){waehle(i);zeigeProfil(i)}else{const k=trefferK(e);if(k)zeigeProfilE(k,e.clientX,e.clientY);else schliesseProfil()}}   // Rechtsklick = Profilkarte am Objekt (wie 3Deep)
+  }
   if(los&4)zoomModus=false;
   if(!m)zug=null}
 }
@@ -1502,7 +1509,7 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerup',e=>{const R=UEB.rect;if(R){UEB.rect=null;uebRechteckZeigen();if(Math.abs(R.x1-R.x0)+Math.abs(R.y1-R.y0)>6){const L=uebRechteck(R.x0,R.y0,R.x1,R.y1);uebDazu(L,'Rechteck');bewegtMaus=99}}tastenNeu(e)});
 cv.addEventListener('pointerleave',()=>{if(!zug){$('tip').style.display='none';if(hov>=0){hov=-1;faerben();neu()}}});
 cv.addEventListener('pointercancel',()=>{UEB.rect=null;uebRechteckZeigen();tastenLoesen()});cv.addEventListener('lostpointercapture',e=>{if(!e.buttons)tastenLoesen()});addEventListener('blur',tastenLoesen);
-cv.addEventListener('dblclick',e=>{const n=treffer(e);if(layout==='skyline'&&SKY){clearTimeout(SKY_KL);const sk=n<0?skyKoerper(e):null,F=SKY_KL_F;SKY_KL_F=null;
+cv.addEventListener('dblclick',e=>{if(layout==='katalog'){const ke=katTreffer(e);if(ke)katFlug(ke);return}   /* V141 */const n=treffer(e);if(layout==='skyline'&&SKY){clearTimeout(SKY_KL);const sk=n<0?skyKoerper(e):null,F=SKY_KL_F;SKY_KL_F=null;
  /* V134 (Rückmeldung des Nutzers): Doppelklick auf einen Sammelkörper klappt ihn genau einmal auf/zu wie ein Klick (vorher brach er das Aufklappen ab und setzte die Kamera auf die Startansicht) */
  if(sk&&sk.typ){if(F&&!(SKY_KL_T.typ===sk.typ&&performance.now()-SKY_KL_T.t<900))F();return}const f=n>=0&&SKY.F.includes(N[n])?N[n]:sk&&!sk.typ?sk.f:null;if(f){SKY_AUF={f:null,offen:new Set()};skyFlug(f);return}if(n<0&&!sk&&SKY_AUF.f){SKY_AUF={f:null,offen:new Set()};setzeLayout('skyline',false);heim();neu();return}}nutzerSteuert();if(n<0){heim();return}K.zZiel.copy(N[n].pos);K.zDist=Math.max(12,N[n].r*14);K.flug=true;neu()});
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomen(Math.exp(e.deltaY*.0012))},{passive:false});
@@ -1513,7 +1520,7 @@ function treffer(e){const r=cv.getBoundingClientRect();mausV.set((e.clientX-r.le
  return best}
 let hoverZeit=0;
 function hover(e){const jetzt=performance.now();if(jetzt-hoverZeit<40)return;hoverZeit=jetzt;const n=treffer(e);if(n!==hov){hov=n;faerben();neu()}
- const tip=$('tip');if(n>=0){const o=N[n];tip.textContent=o.name+' · '+((TY[o.ty]||{}).label||o.ty)+(isFinite(o.t0)?' · '+zeitText(o.t0)+(isFinite(o.t1)?' – '+zeitText(o.t1):''):'');tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else{const sk=(layout==='reise'||layout==='skyline')&&SKY?skyKoerper(e):null;if(sk&&sk.ba&&sk.ba[sk.iid]){tip.textContent=bswTipp(sk.ba[sk.iid]);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}if(sk&&sk.warn){tip.textContent=sk.mas?'P'+sk.mas.prio+' · '+(sk.mas.signal?sk.mas.signal+' · ':'')+String(sk.mas.text||'').slice(0,90)+' · Klick = Details':'Hinweise der Handlungsliste · Klick = Lagebericht dieser Firma';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}const k=trefferK(e);if(k){tip.textContent=kLabel(k)+': '+k.a.name+(k.dir?' → ':' – ')+k.b.name+' · Rechtsklick = Details';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else tip.style.display='none'}}
+ const tip=$('tip');if(n>=0){const o=N[n];tip.textContent=o.name+' · '+((TY[o.ty]||{}).label||o.ty)+(isFinite(o.t0)?' · '+zeitText(o.t0)+(isFinite(o.t1)?' – '+zeitText(o.t1):''):'');tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else{if(layout==='katalog'){const ke=katTreffer(e);if(ke){tip.textContent=katTipp(ke);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}}const sk=(layout==='reise'||layout==='skyline')&&SKY?skyKoerper(e):null;if(sk&&sk.ba&&sk.ba[sk.iid]){tip.textContent=bswTipp(sk.ba[sk.iid]);tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}if(sk&&sk.warn){tip.textContent=sk.mas?'P'+sk.mas.prio+' · '+(sk.mas.signal?sk.mas.signal+' · ':'')+String(sk.mas.text||'').slice(0,90)+' · Klick = Details':'Hinweise der Handlungsliste · Klick = Lagebericht dieser Firma';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px';return}const k=trefferK(e);if(k){tip.textContent=kLabel(k)+': '+k.a.name+(k.dir?' → ':' – ')+k.b.name+' · Rechtsklick = Details';tip.style.display='block';tip.style.left=(e.clientX+14)+'px';tip.style.top=(e.clientY+12)+'px'}else tip.style.display='none'}}
 // Version 30 (Wunsch des Nutzers): Infos zu Beziehungen wie 3Deep: Maus über der Beziehung = Kurzinfo, Klick/Rechtsklick = Profilkarte der Beziehung
 const kLabel=k=>String(k.e.label||(((D&&D.relTypes)||{})[k.e.type]||{}).label||k.e.type||'Beziehung');
 function kSicht(k){return $('kanten').checked&&layout!=='reise'&&k.a.s>.05&&k.b.s>.05&&!relAus[k.e.type]&&!k.revAus&&!(GEL&&k.dir)&&!(isFinite(k.t0)&&k.t0>tCur)}
@@ -1593,6 +1600,7 @@ function legende(){const lg=$('lg');lg.innerHTML='';typReihe().forEach(t=>{const
   if(hatZeit&&HEUTE>=tMin&&HEUTE<=tMax)z('r-heute','Heute '+zeitText(HEUTE));if(KET.length)z('r-gueltig','gültige Revision <span style="color:var(--mu)">'+KET.length+' Ketten</span>');if(mitEnde)z('r-verzug','Verzug <span style="color:var(--mu)" id="lgv">'+verzugN+'</span>');if(nWarn)z('r-verzug',esc(D.warnungName||'Hinweis')+' <span style="color:var(--mu)">'+nWarn+'</span>')}}
 
 // ---------- Bedienung ----------
+$('kath').onchange=e=>{KAT_HOEHE=e.target.value;if(layout==='katalog')setzeLayout('katalog',false)};$('katt').onclick=()=>{if($('kattab').style.display==='flex')$('kattab').style.display='none';else katTabelle()};$('katcsv').onclick=katCsvLaden;$('bkauf').onclick=()=>{if($('bk').style.display==='block')$('bk').style.display='none';else bkOeffnen()};
 $('ly').onchange=e=>{setzeLayout(e.target.value,true);if(D&&D===WIDGET.daten){try{localStorage.setItem('4d_ly_widget',e.target.value)}catch(_){}blickLaden()}};
 // Version 21: Chronik (daten.chronik [{t,art,text,id,wert,stunden,ergebnis,ok}]) mit Zusammenfassung je Zeitraum; Klick springt zu Zeitpunkt und Objekt
 let CHR_Z='alle';
@@ -2305,7 +2313,7 @@ $('jl').onclick=()=>$('jf').click();
 $('jf').onchange=e=>{const f=e.target.files[0];if(f)leseDatei(f);e.target.value=''};
 addEventListener('dragover',e=>e.preventDefault());
 addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.files&&e.dataTransfer.files[0];if(f)leseDatei(f)});
-function leseDatei(f){if(DM.on){DM.vorher=false;demoStop()}if(/\.(glb|gltf)$/i.test(f.name)){mbLaden(f);return}   /* Version 96 */if(/\.zip$/i.test(f.name)){leseZip(f);return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(istMassnahmenDatei(j)){massnahmenLaden(j);return}if(j&&j.format==='4deep-gebaeude'){j._datei=f.name;gebaeudeLaden([j]);return}   /* Version 63 */eigeneWahl();lauf=null;laden(j.daten&&j.daten.nodes?j.daten:j);arbeitMerken()}catch(e){meld('Datei ist kein gültiges JSON: '+e.message)}};r.readAsText(f)}
+function leseDatei(f){if(DM.on){DM.vorher=false;demoStop()}if(/\.(glb|gltf)$/i.test(f.name)){mbLaden(f);return}   /* Version 96 */if(/\.zip$/i.test(f.name)){leseZip(f);return}const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(istMassnahmenDatei(j)){massnahmenLaden(j);return}if(j&&j.format==='4deep-angebotsentwurf'){bkLaden(j);return}   /* V142 */if(j&&j.format==='4deep-gebaeude'){j._datei=f.name;gebaeudeLaden([j]);return}   /* Version 63 */eigeneWahl();lauf=null;laden(j.daten&&j.daten.nodes?j.daten:j);arbeitMerken()}catch(e){meld('Datei ist kein gültiges JSON: '+e.message)}};r.readAsText(f)}
 $('ds').onchange=e=>waehleRaum(e.target.value);
 $('ubtn').onclick=()=>{if(U)uBeenden();else uStart(0)};$('wks').onchange=e=>wkWahl(e.target.value);$('fbs').onchange=e=>fbSetzen(e.target.value);
 $('rvr').oninput=e=>{rvStop();rvSetzen(RV.ids[+e.target.value])};$('msb').onclick=()=>msUmschalten();
@@ -2518,7 +2526,7 @@ function crmPosten(nodes,edges,byId){const kopfVon={};edges.forEach(e=>{if(e.typ
   const ep=isFinite(n._preis)?n._preis:crmZahl(det['VK-Einzelpreis']),mg=isFinite(n._menge)?n._menge:pr&&pr.quantity?crmZahl(pr.quantity.key):NaN;let b=n.betrag;
   if(proz){m['Nachlass in %']=(isFinite(b)?b:crmZahl(pr&&pr.value&&pr.value.key)).toLocaleString('de-DE')+' %';delete n.betrag;delete m.Betrag;n.wert=NaN;b=NaN}   /* %-Nachlass: Wirkung in € steht nur im Angebotswert */
   else if(isFinite(b)&&b<0&&art!=='Nachlass')art='Entfällt';   /* negative Menge: bestehende Lizenz entfällt (z. B. Ablösung durch Cloud), kein Nachlass */
-  n.posArt=art;n.color=POSTEN_ARTEN[art];m.Art=art==='Entfällt'?'entfällt (negative Menge)':art;if(spec)m.Preismodell=spec;if(per)m.Abrechnung=per;
+  n.posArt=art;n.kat={titel:String(d.cTitle||'').trim()};if(!proz&&isFinite(ep))n.kat.ep=ep;if(isFinite(mg))n.kat.mg=mg;if(spec)n.kat.spec=spec;if(per)n.kat.per=per;   /* V141: Rohwerte für den Portfolio-Katalog */n.color=POSTEN_ARTEN[art];m.Art=art==='Entfällt'?'entfällt (negative Menge)':art;if(spec)m.Preismodell=spec;if(per)m.Abrechnung=per;
   [['Produkt',w('Trigram')||w('ProductName')],['Produktnummer',w('PrdNumber')],['Portfolio',w('Portfolio')||w('DSPortfolio')],['Lizenzschema',w('LicensingScheme')],['Angebotsart',w('DSOffering')],['Support',w('DefaultSupportLevel')],['Einheit',w('ProductUnit')]].forEach(([k,v])=>{if(v&&v!=='-')m[k]=v});
   if(isFinite(ep)&&!proz)m.Einzelpreis=fE(ep);if(isFinite(mg))m.Menge=mg.toLocaleString('de-DE');if(isFinite(n._ek))m.EK=fE(n._ek);
   const titel=String(d.cTitle||'').trim()||n._nr||n.id;n.name=(isFinite(mg)&&mg!==1?mg.toLocaleString('de-DE')+' × ':'')+titel+(spec&&art!=='Nachlass'?' ('+spec+')':'');
@@ -2742,6 +2750,177 @@ function konstruktionData(dt){const H5='CATIA V5 (Integration)',HI='Issue',HPe='
 // (Platzbedarf je Teilbaum, Kinder im Kranz wie beim Baum), die Objekte stehen oben auf ihrer Klasse. Objekte ohne Klassenpfad werden ausgeblendet.
 function klAttr(){return(D&&D.klassenAttr)||'Klassifizierung'}
 function klPfad(n){const v=(n.o.meta||{})[klAttr()];return v==null||v===''?null:String(v).split('/').map(x=>x.trim()).filter(Boolean)}
+// ---------- V141 (Auftrag des Nutzers): Portfolio-Katalog aus allen Angebotsposten – Grundlage für einen Angebotsbaukasten ----------
+// Je Produkt × Preismodell × Einheit ein Eintrag: üblicher Einzelpreis (Median), Spanne, Angebote/Posten, Mengen, angebotenes Volumen, letztes Angebot, Nachlass der Angebote.
+// Regal je Portfolio, Fach je Art (Kauf, Wartung, Miete, Dienstleistung, Kurs …), Block je Eintrag; Höhe streng linear nach Volumen (Voreinstellung) oder Anzahl Angebote.
+// Nicht in Preise/Volumen: „Entfällt“ (negative Mengen, Ablösung), Nachlässe (%- und €-Posten); sie werden gezählt bzw. als Nachlass des Angebots gezeigt.
+const katG=new T.Group();katG.visible=false;scene.add(katG);let KAT=null,KAT_HOEHE='umsatz',KAT_SORT={s:'volumen',ab:true};
+const KAT_ARTEN=['Kauf','Wartung','Miete','Dienstleistung','Kurs','Hardware','Sonstiges'];
+const katE=(x,st)=>isFinite(x)?x.toLocaleString('de-DE',{minimumFractionDigits:st==null?0:st,maximumFractionDigits:st==null?0:st})+' €':'–';
+const katEp=x=>!isFinite(x)?'–':katE(x,Math.abs(x)<1000&&Math.round(x)!==x?2:0);
+const katD=t=>isFinite(t)?new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}):'–';
+const katMed=a=>{if(!a.length)return NaN;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
+function katHat(){return N.some(n=>n.o&&n.o.posArt&&n.o.kat)}
+function katDaten(){const kopf=new Map();E.forEach(k=>{if(k.e.type==='position'&&/^t(OFI|CTI|SII)$/.test(k.a.ty))kopf.set(k.a,k.b)});
+ const M=new Map(),PF=new Map(),wegK=new Map(),nl=new Map();
+ const nachlass=k=>{if(!k||!k.o.posten)return 0;if(nl.has(k))return nl.get(k);const p=k.o.posten,ab=Math.abs((p.art.Nachlass||0)+(p.rest<0?p.rest:0)),v=p.brutto>0?ab/p.brutto:0;nl.set(k,v);return v};
+ N.forEach(n=>{const o=n.o;if(!o||!o.posArt||!o.kat)return;const m=o.meta||{},z=Object.assign({ep:NaN,mg:NaN},o.kat),art=o.posArt;
+  const portfolio=m.Portfolio||({Dienstleistung:'Dienstleistungen',Kurs:'Kurse'})[art]||'ohne Portfolio',produkt=m.Produkt||z.titel||n.name,einheit=m.Einheit||'',key=produkt+'|'+(z.spec||'')+'|'+einheit;
+  if(art==='Entfällt'){wegK.set(key,(wegK.get(key)||0)+1);return}if(!KAT_ARTEN.includes(art))return;
+  const k=kopf.get(n)||null,b=isFinite(o.betrag)?o.betrag:NaN,t=k&&isFinite(k.t0)?k.t0:n.t0;
+  const mk=portfolio+'|'+art+'|'+key;if(!M.has(mk))M.set(mk,{key,portfolio,art,produkt,tri:m.Produkt||'',spec:z.spec||'',per:z.per||'',einheit,titel:{},P:[]});const e=M.get(mk);
+  e.P.push({n,kopf:k,ep:z.ep,mg:z.mg,b,t,nl:nachlass(k)});if(z.titel)e.titel[z.titel]=(e.titel[z.titel]||0)+1});
+ const L=[];M.forEach(e=>{const pr=e.P.filter(p=>isFinite(p.ep)&&p.ep>0&&!(p.mg<=0)).map(p=>p.ep),A=new Set(e.P.map(p=>p.kopf).filter(Boolean));
+  const tt=Object.keys(e.titel).sort((a,b)=>e.titel[b]-e.titel[a]);e.bez=tt[0]||'';e.name=e.bez&&e.bez!==e.produkt?e.produkt+' – '+e.bez:e.produkt;
+  e.preise=pr;e.median=katMed(pr);e.min=pr.length?Math.min(...pr):NaN;e.max=pr.length?Math.max(...pr):NaN;e.posten=e.P.length;e.angebote=A.size;
+  e.menge=e.P.reduce((a,p)=>a+(isFinite(p.mg)?p.mg:0),0);e.volumen=e.P.reduce((a,p)=>a+(p.b>0?p.b:0),0);e.letzt=e.P.reduce((a,p)=>isFinite(p.t)&&p.t>a?p.t:a,-Infinity);
+  const an=[...A].map(nachlass);e.nlAng=an.filter(v=>v>.0005).length;e.nlMed=katMed(an.filter(v=>v>.0005));e.entfaellt=wegK.get(e.key)||0;L.push(e)});
+ L.forEach(e=>{if(!PF.has(e.portfolio))PF.set(e.portfolio,{name:e.portfolio,E:[],volumen:0});const p=PF.get(e.portfolio);p.E.push(e);p.volumen+=e.volumen});
+ return{L,PF:[...PF.values()].sort((a,b)=>b.volumen-a.volumen||a.name.localeCompare(b.name,'de'))}}
+function katLeeren(){katG.children.slice().forEach(m=>{katG.remove(m);m.traverse(x=>{if(x.geometry&&!x.geometry.userData.geteilt)x.geometry.dispose();if(x.material)x.material.dispose()})});KAT=null}
+const katWert=e=>KAT_HOEHE==='anzahl'?e.angebote:e.volumen;
+function katalogLayout(L){const sel=KAT&&KAT.sel?KAT.sel.mk:null;katLeeren();N.forEach(n=>{n.klAus=true});const Dk=katDaten();if(!Dk.L.length){katG.visible=false;return}
+ /* Regale im Raster (mehrere Reihen), lange Fächer brechen um (höchstens kmax Blöcke nebeneinander); Fächer über alle Regale gleich ausgerichtet */
+ const arten=KAT_ARTEN.filter(a=>Dk.L.some(e=>e.art===a)),p=L*1.3,w=L*.85,H=L*10,rand=L*.8,luecke=L*2.2,kmax=Math.max(6,Math.ceil(Math.sqrt(Dk.L.length)));
+ Dk.PF.forEach(pf=>{pf.R=arten.map(a=>pf.E.filter(e=>e.art===a).sort((a2,b2)=>katWert(b2)-katWert(a2)||a2.name.localeCompare(b2.name,'de')));pf.nmax=Math.min(kmax,Math.max(1,...pf.R.map(r=>r.length)));pf.br=Math.max(pf.nmax*p+rand*2,katSchild(pf).length*L*.6*.45+L)});
+ const sub=arten.map((a,ai)=>Math.max(1,...Dk.PF.map(pf=>Math.ceil(pf.R[ai].length/pf.nmax)))),zA=[];let zz=0;arten.forEach((a,ai)=>{zA.push(zz+sub[ai]*p/2);zz+=sub[ai]*p+p*.6});
+ const tief=zz-p*.6,zF=a=>zA[arten.indexOf(a)]-tief/2,tiefe=tief+rand+L*2.2;   /* Tiefe eines Regals samt Schild vorn */
+ const fl=Dk.PF.reduce((a,pf)=>a+pf.br*tiefe,0),Wz=Math.max(...Dk.PF.map(pf=>pf.br),Math.sqrt(fl)*1.5);   /* Zielbreite einer Reihe: grob quadratisch, etwas breiter als tief */
+ const lin=[[]];let xb=0;Dk.PF.forEach(pf=>{if(xb>0&&xb+pf.br>Wz){lin.push([]);xb=0}lin[lin.length-1].push(pf);xb+=pf.br+luecke});
+ const vmax=Math.max(1e-9,...Dk.L.map(katWert)),box=new T.BoxGeometry(1,1,1);box.userData.geteilt=true;const kantenG=new T.EdgesGeometry(box);kantenG.userData.geteilt=true;
+ const kante=new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.55,depthWrite:false}),ecken=[],meshes=[],zeilen=[];
+ lin.forEach((zl,li)=>{const z0=-li*(tiefe+luecke);let x=0;zl.forEach(pf=>{const br=pf.br;pf.x0=x;pf.x1=x+br;pf.xm=x+br/2;pf.z0=z0;
+  const pl=new T.Mesh(new T.BoxGeometry(br,L*.12,tief+rand),new T.MeshStandardMaterial({color:'#e3e8ef',roughness:.7,metalness:.02}));pl.position.set(pf.xm,-L*.06,z0);pl.receiveShadow=true;katG.add(pl);
+  pf.R.forEach((r,ai)=>{const zc=z0+zF(arten[ai]),f=new T.Mesh(new T.BoxGeometry(br-rand*.6,L*.02,sub[ai]*p),new T.MeshStandardMaterial({color:new T.Color('#e3e8ef').lerp(new T.Color(POSTEN_ARTEN[arten[ai]]),.28),roughness:.8}));f.position.set(pf.xm,L*.011,zc);katG.add(f);
+   r.forEach((e,j)=>{const v=katWert(e),h=Math.max(L*.03,H*v/vmax),sp=j%pf.nmax,sr=Math.floor(j/pf.nmax);   /* streng linear; nur ein Hauch Mindesthöhe, damit kleine Einträge anklickbar bleiben */
+    const mat=new T.MeshStandardMaterial({color:POSTEN_ARTEN[e.art],roughness:.5,metalness:.05}),m=new T.Mesh(box,mat);m.scale.set(w,h,w);m.position.set(x+rand+p*(sp+.5),L*.02+h/2,zc-sub[ai]*p/2+p*(sr+.5));m.castShadow=m.receiveShadow=true;
+    m.add(new T.LineSegments(kantenG,kante));m.userData.kat=e;e.mk=pf.name+'|'+e.art+'|'+e.key;e.mesh=m;e.h=h;katG.add(m);meshes.push(m)})});
+  ecken.push(new T.Vector3(x,0,z0-tief/2-p),new T.Vector3(x+br,0,z0+tief/2+rand+L*1.6));x+=br+luecke});zeilen.push({z0,x0:0,pf:zl})});
+ const hm=Math.max(...Dk.L.map(e=>e.h)),xm=Math.max(...ecken.map(v=>v.x));ecken.push(new T.Vector3(0,hm+L,0),new T.Vector3(xm,hm+L,0));lin.forEach((zl,li)=>ecken.push(new T.Vector3(-L*4,0,-li*(tiefe+luecke))));
+ const cx=xm/2,cz=(lin.length-1)*(tiefe+luecke)/2;katG.position.set(-cx,0,cz);ecken.forEach(v=>{v.x-=cx;v.z+=cz});Dk.PF.forEach(pf=>{pf.x0-=cx;pf.x1-=cx;pf.xm-=cx;pf.z0+=cz});zeilen.forEach(z=>{z.z0+=cz;z.x0-=cx});katG.updateMatrixWorld(true);
+ N.forEach(n=>n.ziel.set(0,L*.5,0));KAT=Object.assign(Dk,{arten,zF,p,tief,rand,zeilen,ecken,meshes,vmax,H,sel:null});katG.visible=true;
+ katRinge();if(sel){const e=Dk.L.find(e2=>e2.mk===sel);if(e)katWaehle(e)}if($('kattab').style.display==='flex')katTabelle()}
+function katSchild(pf){return pf.name+' · '+(KAT_HOEHE==='anzahl'?pf.E.reduce((a,e)=>a+e.angebote,0)+' Angebotspositionen':katE(pf.volumen))}
+function katWelt(e){return e.mesh.getWorldPosition(new T.Vector3())}
+function katBeschriften(L){if(!KAT)return;const z1=KAT.tief/2+KAT.rand/2+L*.9;   /* Portfolio-Schild an der Vorderkante (verdeckt keine Blöcke) */
+ KAT.PF.forEach(pf=>{marke(katSchild(pf),pf.xm,L*.15,pf.z0+z1,L*.6,'#1f5fbf',true).center.set(.5,.5)});
+ KAT.zeilen.forEach(z=>KAT.arten.forEach(a=>{marke(a,z.x0-L*.4,L*.3,z.z0+KAT.zF(a),L*.5,POSTEN_ARTEN[a],true).center.set(1,.5)}));
+ KAT.L.forEach(e=>{const v=katWelt(e),pr=isFinite(e.median)?katEp(e.median)+(e.einheit&&e.einheit!=='Stück'?' / '+e.einheit:''):'';
+  marke(e.produkt+(pr?' · '+pr:''),v.x,v.y+e.h/2+L*.25,v.z,L*.34,'#1d2b45').center.set(.5,0)});
+ legendeOben('Portfolio-Katalog · Regal = Portfolio, Fach = Art, Block = Produkt × Preismodell · Höhe streng linear: '+(KAT_HOEHE==='anzahl'?'Anzahl Angebote':'angebotenes Volumen (€)'))}
+function katTreffer(e){if(!KAT||!katG.visible)return null;treffer(e);const h=ray.intersectObjects(KAT.meshes,false)[0];return h?h.object.userData.kat:null}
+function katTipp(e){return e.name+' · '+e.art+(e.spec?' ('+e.spec+')':'')+' · Median '+katEp(e.median)+(e.einheit?' / '+e.einheit:'')+' · '+e.angebote+' Angebot'+(e.angebote===1?'':'e')+' · '+katE(e.volumen)+' · Klick = Profilkarte'}
+function katWaehle(e){if(!KAT)return;if(KAT.sel&&KAT.sel.mesh)KAT.sel.mesh.material.emissive.setHex(0);KAT.sel=e||null;if(e&&e.mesh)e.mesh.material.emissive.set('#ffe9a8').multiplyScalar(.45);neu()}
+function katStreifen(e){if(!e.preise.length)return'';const W=300,Hs=62,yb=40,lo=Math.min(0,e.min),hi=e.max>lo?e.max:lo+1,X=v=>8+(W-16)*(v-lo)/(hi-lo),c=POSTEN_ARTEN[e.art];   /* linear ab 0 € – Spanne nicht aufgebläht; Balken je Preis, Höhe linear nach Anzahl Posten */
+ const G=new Map();e.preise.forEach(v=>{const k=Math.round(X(v));if(!G.has(k))G.set(k,{n:0,v:[]});const g=G.get(k);g.n++;g.v.push(v)});const nm=Math.max(...[...G.values()].map(g=>g.n));
+ return'<div class="bzg">Preise der Posten (linear ab 0 €, Balkenhöhe = Anzahl Posten)</div><svg width="'+W+'" height="'+Hs+'" style="display:block;margin:2px 0 6px"><line x1="8" y1="'+yb+'" x2="'+(W-8)+'" y2="'+yb+'" stroke="#8a96a8" stroke-width="1"/>'+
+  '<line x1="'+X(e.min)+'" y1="'+(yb+2)+'" x2="'+X(e.max)+'" y2="'+(yb+2)+'" stroke="'+c+'" stroke-width="3" opacity=".5"/>'+[...G.entries()].map(([x,g])=>{const h=Math.max(1,26*g.n/nm),mi=Math.min(...g.v),ma=Math.max(...g.v);return'<rect class="kb" x="'+(x-1.5)+'" y="'+(yb-h)+'" width="3" height="'+h+'" fill="'+c+'"><title>'+esc(g.n+' Posten · '+katEp(mi)+(ma>mi?' – '+katEp(ma):''))+'</title></rect>'}).join('')+
+  '<line x1="'+X(e.median)+'" y1="10" x2="'+X(e.median)+'" y2="'+(yb+4)+'" stroke="#d63939" stroke-width="1.5" stroke-dasharray="3 2"/><text x="8" y="'+(yb+16)+'" font-size="10" fill="#9fb0c4">0 €</text><text x="'+(W-8)+'" y="'+(yb+16)+'" font-size="10" fill="#9fb0c4" text-anchor="end">'+esc(katEp(hi))+'</text>'+
+  '<text x="'+Math.min(W-70,Math.max(8,X(e.median)-24))+'" y="8" font-size="10" fill="#d63939">Median '+esc(katEp(e.median))+'</text></svg>'}
+function katProfil(e,cx,cy){schliesseProfil();katWaehle(e);const el=$('prof'),pct=v=>(v*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %',eh=e.einheit?' / '+e.einheit:'';
+ const R=[['Portfolio',e.portfolio],['Art',e.art],['Produkt',e.produkt],['Bezeichnung',e.bez],['Preismodell',e.spec],['Abrechnung',e.per],['Einheit',e.einheit],
+  ['Einzelpreis (Median)',katEp(e.median)+eh],['Spanne',isFinite(e.min)?katEp(e.min)+' – '+katEp(e.max)+eh:'–'],['Angebote',String(e.angebote)],['Posten',String(e.posten)],['Menge (Summe)',e.menge.toLocaleString('de-DE')],
+  ['Angebotenes Volumen',katE(e.volumen)],['Letztes Angebot',katD(e.letzt)],['Angebote mit Nachlass',e.angebote?e.nlAng+' von '+e.angebote+(e.nlAng?' · Median '+pct(e.nlMed)+' des Angebots':''):'–']].filter(r=>r[1]);
+ if(e.entfaellt)R.push(['Entfällt (negative Mengen, nicht im Preis)',String(e.entfaellt)+' Posten']);
+ const P=e.P.slice().sort((a,b)=>(b.t||0)-(a.t||0));
+ el.innerHTML='<span class="x" id="pfx">✕</span><h2><i style="background:'+POSTEN_ARTEN[e.art]+'"></i>'+esc(e.name)+'</h2><div class="ty">Katalogeintrag · '+esc(e.art)+(e.spec?' · '+esc(e.spec):'')+'</div><table>'+R.map(a=>'<tr><td>'+esc(a[0])+'</td><td>'+esc(a[1])+'</td></tr>').join('')+'</table>'+'<button id="kbdazu" title="Diesen Eintrag mit dem bisherigen Median-Preis in den Angebotsentwurf übernehmen">＋ ins Angebot</button>'+(BK.pos.some(p=>p.mk===e.mk)?' <span style="color:'+BK_FARBE+'">im Entwurf</span>':'')+katStreifen(e)+
+  '<div class="bzg">Angebote ('+P.length+' Posten, Klick = Kundenreise mit Postenturm)</div>'+P.map(q=>{const k=q.kopf,f=k?firmaVon(k):null;
+   return'<div class="it"'+(k?' data-k="'+k.i+'"':' data-i="'+q.n.i+'"')+'>'+esc(katD(q.t))+' · '+esc(f?firmenName(f):'')+' · '+esc(k?(k.o.meta&&k.o.meta.Nummer)||k.name:q.n.name)+' <span>'+esc((isFinite(q.mg)?q.mg.toLocaleString('de-DE')+' × ':'')+katEp(q.ep)+(q.nl>.0005?' · Nachlass '+pct(q.nl):''))+'</span></div>'}).join('');
+ el.style.display='block';$('pfx').onclick=()=>{schliesseProfil();katWaehle(null)};$('kbdazu').onclick=()=>{bkDazu(e);bkOeffnen();katProfil(e,parseFloat(el.style.left)-14,parseFloat(el.style.top)+20)};
+ el.querySelectorAll('.it').forEach(d=>d.onclick=()=>{if(d.dataset.k!=null)katZumAngebot(N[+d.dataset.k]);else{const j=+d.dataset.i;setzeLayout('netz',true);$('ly').value='netz';waehle(j);zeigeProfil(j)}});
+ const w=el.offsetWidth||340,h=el.offsetHeight||300;el.style.opacity=1;el.style.left=Math.max(8,Math.min(innerWidth-w-8,(cx==null?innerWidth-w-20:cx+14)))+'px';el.style.top=Math.max(8,Math.min(innerHeight-h-8,(cy==null?60:cy-20)))+'px'}
+function katZumAngebot(k){if(!k)return;schliesseProfil();$('kattab').style.display='none';const f=firmaVon(k);POSTEN_AUF=null;
+ if(f&&D&&D.skyline){fokusFirma(f,true,'reise');if(!postenKlick(k)){nutzerSteuert();K.zZiel.copy(k.ziel);K.flug=true}}else{setzeLayout('netz',true);$('ly').value='netz'}
+ waehle(k.i);zeigeProfil(k.i);neu()}
+function katFlug(e){if(!KAT||!e)return;const v=katWelt(e),L=abstand(),z=heimZiel([{ziel:new T.Vector3(v.x,v.y,v.z),r:Math.max(L*2,e.h*.7)}]);nutzerSteuert();if(z){K.zZiel.copy(z.c);K.zDist=z.d}else K.zZiel.copy(v);K.flug=true;neu()}
+const KAT_SP=[['portfolio','Portfolio'],['art','Art'],['produkt','Produkt'],['bez','Bezeichnung'],['spec','Preismodell'],['per','Abrechnung'],['einheit','Einheit'],['median','Einzelpreis Median (€)'],['min','min (€)'],['max','max (€)'],
+ ['angebote','Angebote'],['posten','Posten'],['menge','Menge'],['volumen','Angebotenes Volumen (€)'],['letzt','Letztes Angebot'],['nlAng','Angebote mit Nachlass'],['nlMed','Nachlass Median (%)'],['entfaellt','Entfällt (Posten)']];
+function katZeilen(){if(!KAT)return[];const s=KAT_SORT.s,ab=KAT_SORT.ab?-1:1;return KAT.L.slice().sort((a,b)=>{const x=a[s],y=b[s];if(typeof x==='number'||typeof y==='number'){const u=isFinite(x)?x:-Infinity,v=isFinite(y)?y:-Infinity;return(u-v)*ab||a.name.localeCompare(b.name,'de')}return String(x||'').localeCompare(String(y||''),'de')*ab})}
+function katZelle(e,k,csv){const v=e[k];if(k==='letzt')return isFinite(v)?katD(v):'';if(k==='nlMed')return isFinite(v)?(v*100).toLocaleString('de-DE',{maximumFractionDigits:1}):'';
+ if(/^(median|min|max|volumen)$/.test(k))return isFinite(v)?(csv?v.toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:2}):v.toLocaleString('de-DE',{minimumFractionDigits:Math.round(v)!==v?2:0,maximumFractionDigits:2})):'';if(k==='menge')return isFinite(v)?v.toLocaleString('de-DE',{useGrouping:!csv}):'';return v==null?'':String(v)}
+function katCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';return'﻿'+[KAT_SP.map(s=>q(s[1])).join(';')].concat(katZeilen().map(e=>KAT_SP.map(s=>q(katZelle(e,s[0],true))).join(';'))).join('\r\n')}
+function katCsvLaden(){if(!KAT)return;fin2Laden(new Blob([katCsv()],{type:'text/csv'}),'portfolio-katalog.csv')}
+function katTabelle(){const el=$('kattab');if(!KAT){el.style.display='none';return}const Z=katZeilen(),re=/^(median|min|max|angebote|posten|menge|volumen|nlAng|nlMed|entfaellt)$/;
+ el.innerHTML='<span class="x" id="katx">✕</span><h2>Portfolio-Katalog · '+Z.length+' Einträge</h2><div class="ty">Aus '+N.filter(n=>n.o&&n.o.posArt).length+' Angebotsposten · Spaltenkopf = sortieren · Zeile = hinfliegen und Profilkarte · <button id="katcsv2">CSV herunterladen</button></div>'+
+  '<div class="tw"><table><tr>'+KAT_SP.map(s=>'<th data-s="'+s[0]+'"'+(re.test(s[0])?' class="r"':'')+'>'+esc(s[1])+(KAT_SORT.s===s[0]?(KAT_SORT.ab?' ▼':' ▲'):'')+'</th>').join('')+'</tr>'+
+  Z.map(e=>'<tr data-mk="'+esc(e.mk)+'"'+(KAT.sel===e?' class="s"':'')+'>'+KAT_SP.map(s=>'<td'+(re.test(s[0])?' class="r"':'')+(s[0]==='art'?' style="color:'+POSTEN_ARTEN[e.art]+'"':'')+'>'+esc(katZelle(e,s[0]))+'</td>').join('')+'</tr>').join('')+'</table></div>';
+ el.style.display='flex';$('katx').onclick=()=>{el.style.display='none'};$('katcsv2').onclick=katCsvLaden;
+ el.querySelectorAll('th').forEach(t=>t.onclick=()=>{const s=t.dataset.s;KAT_SORT=KAT_SORT.s===s?{s,ab:!KAT_SORT.ab}:{s,ab:re.test(s)||s==='letzt'};katTabelle()});
+ el.querySelectorAll('tr[data-mk]').forEach(r=>r.onclick=()=>{const e=KAT.L.find(x=>x.mk===r.dataset.mk);if(!e)return;katFlug(e);katProfil(e,null,null);katTabelle()})}
+// ---------- V142 (Auftrag des Nutzers): Angebotsbaukasten – eigenes Angebot aus den Katalogeinträgen zusammenstellen ----------
+// Entwurf im Browser gemerkt (4d_baukasten); Nachlass in % für das ganze Angebot; CSV und JSON (CRM-Format busses/rels + Entwurf zum Wiederladen);
+// „geplantes Angebot“: Entwurf als Angebot mit Posten (plan:true) in die geladenen Daten → Kundenreise der Firma mit Postenturm. Nie im Katalog (kein Feld kat).
+let BK={titel:'Angebotsentwurf',firma:'',nl:0,pos:[]};try{const j=JSON.parse(localStorage.getItem('4d_baukasten')||'null');if(j&&Array.isArray(j.pos))BK=Object.assign(BK,j)}catch(_){}
+const BK_FARBE='#8e5bd6',BK_PLAN='plan:angebot';
+function bkMerken(){try{localStorage.setItem('4d_baukasten',JSON.stringify(BK))}catch(_){}}
+const bkJahr=p=>({vierteljährlich:4,monatlich:12})[p.per]||1;
+function bkSummen(){const art={};let brutto=0,jahr=0;BK.pos.forEach(p=>{const s=(+p.mg||0)*(+p.ep||0);p.summe=s;art[p.art]=(art[p.art]||0)+s;brutto+=s;if(p.art==='Miete'||p.art==='Wartung')jahr+=s*bkJahr(p)});
+ const nl=Math.max(0,Math.min(100,+BK.nl||0)),ab=brutto*nl/100;return{art,brutto,nl,ab,netto:brutto-ab,jahr}}
+function bkDazu(e,mg){if(!e)return;const p=BK.pos.find(x=>x.mk===e.mk);if(p)p.mg=(+p.mg||0)+(mg||1);
+ else BK.pos.push({mk:e.mk,produkt:e.produkt,tri:e.tri||'',bez:e.bez,art:e.art,spec:e.spec,per:e.per,einheit:e.einheit,portfolio:e.portfolio,mg:mg||1,ep:isFinite(e.median)?e.median:0,med:e.median,min:e.min,max:e.max});
+ bkMerken();bkZeigen();katRinge()}
+function bkVorschlaege(){if(!KAT)return[];const V=[];BK.pos.forEach(p=>{if(p.art!=='Kauf')return;if(BK.pos.some(q=>q.art==='Wartung'&&q.produkt===p.produkt&&q.portfolio===p.portfolio))return;
+ const w=KAT.L.find(e=>e.art==='Wartung'&&e.produkt===p.produkt&&e.portfolio===p.portfolio);if(w&&!V.some(v=>v.e===w))V.push({e:w,mg:+p.mg||1})});return V}
+function bkAbweichung(p){return isFinite(p.min)&&isFinite(p.max)&&(p.ep<p.min*.9||p.ep>p.max*1.1)}
+function bkFirmen(){const ft=firmenTyp();return ft?N.filter(n=>n.ty===ft&&!n.o.plan).sort((a,b)=>firmenName(a).localeCompare(firmenName(b),'de')):[]}
+function bkZeigen(){const el=$('bk');if(el.style.display==='none'&&!bkZeigen.auf)return;bkZeigen.auf=false;const S=bkSummen(),F=bkFirmen(),V=bkVorschlaege(),eh=p=>p.einheit&&p.einheit!=='Stück'?' / '+p.einheit:'',planDa=N.some(n=>n.id===BK_PLAN);
+ const NAME={Kauf:'Kauf (einmalig)',Wartung:'Wartung',Miete:'Miete',Dienstleistung:'Dienstleistung',Kurs:'Kurs',Hardware:'Hardware',Sonstiges:'Sonstiges'};
+ el.innerHTML='<span class="x" id="bkx">✕</span><h2><i style="background:'+BK_FARBE+'"></i>Angebotsentwurf</h2>'+
+  '<div class="kopf"><input id="bkti" value="'+esc(BK.titel)+'" title="Titel des Entwurfs"> <select id="bkfi" title="Firma (für das geplante Angebot in der Kundenreise)"><option value="">(keine Firma)</option>'+F.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===BK.firma?' selected':'')+'>'+esc(firmenName(f))+'</option>').join('')+'</select></div>'+
+  (BK.pos.length?'<div class="tw"><table><tr><th>Pos</th><th>Produkt / Leistung</th><th>Modell</th><th class="r">Menge</th><th class="r">Einzelpreis €</th><th class="r">Summe</th><th></th></tr>'+BK.pos.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><i class="pk" style="background:'+POSTEN_ARTEN[p.art]+'"></i>'+esc(p.produkt+(p.bez&&p.bez!==p.produkt?' – '+p.bez:''))+'<div class="m">'+esc(p.art+(p.per?' · '+p.per:'')+(p.einheit?' · '+p.einheit:''))+(isFinite(p.med)?' · bisher Median '+esc(katEp(p.med))+(p.min!==p.max?' ('+esc(katEp(p.min))+' – '+esc(katEp(p.max))+')':''):'')+'</div></td><td>'+esc(p.spec)+'</td>'+
+   '<td class="r"><input type="number" step="any" data-i="'+i+'" data-f="mg" value="'+(+p.mg||0)+'"></td><td class="r"><input type="number" step="any" data-i="'+i+'" data-f="ep" value="'+(+p.ep||0)+'"'+(bkAbweichung(p)?' class="ab" title="Außerhalb der bisherigen Spanne ('+esc(katEp(p.min))+' – '+esc(katEp(p.max))+')"':'')+'>'+esc(eh(p))+'</td><td class="r">'+esc(katE(p.summe,2))+'</td><td><span class="w" data-w="'+i+'" title="Position entfernen">✕</span></td></tr>').join('')+'</table></div>':
+   '<div class="m" style="margin:8px 0">Noch leer. Im Portfolio-Katalog einen Block anklicken und „＋ ins Angebot“ wählen.</div>')+
+  (V.length?'<div class="vs">'+V.map((v,j)=>'<button data-v="'+j+'" title="Wartung zum gewählten Kauf-Produkt (bisheriger Median)">＋ Wartung '+esc(v.e.produkt)+' ('+esc(v.e.spec)+', '+esc(katEp(v.e.median))+')</button>').join(' ')+'</div>':'')+
+  '<table class="su">'+Object.keys(NAME).filter(a=>S.art[a]).map(a=>'<tr><td><i class="pk" style="background:'+POSTEN_ARTEN[a]+'"></i>'+NAME[a]+'</td><td class="r">'+katE(S.art[a],2)+'</td></tr>').join('')+
+  '<tr class="t"><td>Summe vor Nachlass</td><td class="r">'+katE(S.brutto,2)+'</td></tr><tr><td>Nachlass auf das Angebot <input type="number" id="bknl" min="0" max="100" step="any" value="'+S.nl+'"> %</td><td class="r">'+(S.ab?'−'+katE(S.ab,2):'–')+'</td></tr>'+
+  '<tr class="t"><td><b>Angebotswert</b></td><td class="r"><b>'+katE(S.netto,2)+'</b></td></tr>'+(S.jahr?'<tr><td>Miete + Wartung pro Jahr (hochgerechnet, vor Nachlass)</td><td class="r">'+katE(S.jahr,2)+'</td></tr>':'')+'</table>'+
+  '<div class="kn"><button id="bkplan" title="Entwurf als geplantes Angebot (heute) in die Kundenreise der gewählten Firma stellen, mit Postenturm"'+(BK.firma&&BK.pos.length?'':' disabled')+'>'+(planDa?'Geplantes Angebot aktualisieren':'Als geplantes Angebot in die Kundenreise')+'</button>'+(planDa?'<button id="bkpweg">geplantes Angebot entfernen</button>':'')+
+  '<button id="bkcsv"'+(BK.pos.length?'':' disabled')+'>CSV</button><button id="bkjson"'+(BK.pos.length?'':' disabled')+' title="CRM-Format (busses/rels wie im Export) und Entwurf; über „Datei laden“ wieder in den Baukasten">JSON</button><button id="bkleer"'+(BK.pos.length?'':' disabled')+'>leeren</button></div>'+
+  (BK.firma?'':'<div class="m">Für das geplante Angebot oben eine Firma wählen.</div>')+'<div class="m">Preise vorbelegt mit dem bisherigen Median; orange = außerhalb der bisherigen Spanne (±10 %). Es wird nichts im CRM geändert.</div>';
+ el.style.display='block';$('bkx').onclick=()=>{el.style.display='none'};
+ $('bkti').onchange=e=>{BK.titel=e.target.value||'Angebotsentwurf';bkMerken()};$('bkfi').onchange=e=>{BK.firma=e.target.value;bkMerken();bkZeigen()};
+ el.querySelectorAll('input[data-f]').forEach(x=>x.onchange=()=>{const p=BK.pos[+x.dataset.i],v=parseFloat(String(x.value).replace(',','.'));if(p&&isFinite(v)){p[x.dataset.f]=v;bkMerken();bkZeigen()}});
+ el.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>{BK.pos.splice(+x.dataset.w,1);bkMerken();bkZeigen();katRinge()});
+ el.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{const v=V[+x.dataset.v];bkDazu(v.e,v.mg)});
+ $('bknl').onchange=e=>{const v=parseFloat(String(e.target.value).replace(',','.'));BK.nl=isFinite(v)?Math.max(0,Math.min(100,v)):0;bkMerken();bkZeigen()};
+ const pl=$('bkplan');if(pl)pl.onclick=()=>bkPlan(true);const pw=$('bkpweg');if(pw)pw.onclick=()=>bkPlanWeg();
+ $('bkcsv').onclick=()=>fin2Laden(new Blob([bkCsv()],{type:'text/csv'}),'angebotsentwurf.csv');
+ $('bkjson').onclick=()=>fin2Laden(new Blob([JSON.stringify(bkJson(),null,1)],{type:'application/json'}),'angebotsentwurf.json');
+ $('bkleer').onclick=()=>{BK.pos=[];BK.nl=0;bkMerken();bkZeigen();katRinge()}}
+function bkOeffnen(){bkZeigen.auf=true;bkZeigen()}
+function bkCsv(){const S=bkSummen(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',z=v=>isFinite(v)?v.toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:2}):'';const f=N.find(n=>n.id===BK.firma);
+ const L=[[q('Angebotsentwurf'),q(BK.titel)],[q('Firma'),q(f?firmenName(f):'')],[q('Datum'),q(katD(Date.now()))],[],
+  ['Pos','Art','Portfolio','Produkt','Bezeichnung','Preismodell','Abrechnung','Einheit','Menge','Einzelpreis (€)','Summe (€)','bisher Median (€)','bisher min (€)','bisher max (€)'].map(q)];
+ BK.pos.forEach((p,i)=>L.push([i+1,p.art,p.portfolio,p.produkt,p.bez,p.spec,p.per,p.einheit,z(+p.mg),z(+p.ep),z(p.summe),z(p.med),z(p.min),z(p.max)].map(q)));
+ L.push([],[q('Summe vor Nachlass'),q(z(S.brutto))],[q('Nachlass (%)'),q(z(S.nl))],[q('Nachlass (€)'),q(z(-S.ab))],[q('Angebotswert'),q(z(S.netto))]);if(S.jahr)L.push([q('Miete + Wartung pro Jahr (vor Nachlass)'),q(z(S.jahr))]);
+ return'﻿'+L.map(r=>r.join(';')).join('\r\n')}
+// CRM-Format wie im Export: Angebot (tOF) mit Posten (tOFI, cSpec/cPrice/cDataModel), rList Angebot → Posten, rContext Firma → Angebot; %-Nachlass als Posten „Discount“
+function bkJson(){const S=bkSummen(),t=Date.now(),id=k=>'entwurf.'+k,busses=[],rels=[];
+ busses.push({id:id('tOF.1'),type:'tOF',name:'ENTWURF',policy:{current:'draft'},originated:t,data:{cTitle:BK.titel,cOfferingDate:t,cPrice:[{name:'VK',total:[{result:{key:Math.round(S.netto*100)/100}}]}]}});
+ const pos=(i,titel,spec,ep,mg,einheit,dm)=>{busses.push({id:id('tOFI.'+i),type:'tOFI',name:'ENTWURF-'+i,policy:{current:'draft'},originated:t,data:{cTitle:titel,cSpec:spec,cQuantity:String(mg),
+  cPrice:[{name:'VK',total:[{unit:{key:einheit},result:{key:einheit==='%'?ep:ep*mg}}],prices:[{type:{key:spec},unit:{key:einheit},value:{key:ep},quantity:{key:mg}}]}],cDataModel:{data:Object.fromEntries(Object.entries(dm).filter(e=>e[1]).map(([k,v])=>[k,{key:k,value:v}]))}}});
+  rels.push({id:id('rList.'+i),type:'rList',data:{},fromid:id('tOF.1'),toid:id('tOFI.'+i)})};
+ BK.pos.forEach((p,i)=>pos(i+1,p.bez||p.produkt,p.spec,+p.ep||0,+p.mg||0,'€',{Trigram:p.tri,Portfolio:p.portfolio,ProductUnit:p.einheit}));if(S.nl)pos(BK.pos.length+1,'Nachlass in %','Discount',-S.nl,1,'%',{});
+ if(BK.firma)rels.push({id:id('rContext.1'),type:'rContext',data:{cRole:'CustomerCompany'},fromid:BK.firma,toid:id('tOF.1')});
+ return{format:'4deep-angebotsentwurf',version:1,erstellt:new Date(t).toISOString(),entwurf:JSON.parse(JSON.stringify(BK)),busses,rels}}
+function bkLaden(j){if(j&&j.entwurf&&Array.isArray(j.entwurf.pos)){BK=Object.assign({titel:'Angebotsentwurf',firma:'',nl:0,pos:[]},j.entwurf);bkMerken();bkOeffnen();katRinge();meld('Angebotsentwurf geladen ('+BK.pos.length+' Positionen).')}}
+// Geplantes Angebot: in die geladenen Daten (D) einfügen, wie ein Angebot aus dem CRM-Import (Kopf mit posten-Summen, Posten mit posArt, Kanten ctx:Kunde und position)
+function bkPlanEntfernen(){if(!D||!Array.isArray(D.nodes))return false;const v=D.nodes.length;D.nodes=D.nodes.filter(n=>!n.plan);D.edges=(D.edges||[]).filter(e=>!(String(e.from).startsWith('plan:')||String(e.to).startsWith('plan:')));return D.nodes.length!==v}
+function bkPlan(zeigen){if(!D||!BK.firma||!BK.pos.length)return false;const f=D.nodes.find(n=>n.id===BK.firma);if(!f)return false;bkPlanEntfernen();const S=bkSummen(),fE=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',heute=new Date(HEUTE||Date.now()).toISOString();
+ const meta={Nummer:'ENTWURF',Status:'geplant (Entwurf aus dem Angebotsbaukasten)',Betrag:fE(S.netto),Posten:String(BK.pos.length),'Summe Posten vor Abzügen':fE(S.brutto)};
+ const NAME={Kauf:'Kauf (einmalig)',Wartung:'Wartung',Miete:'Miete',Dienstleistung:'Dienstleistung',Kurs:'Kurs',Hardware:'Hardware',Sonstiges:'Sonstiges'};Object.keys(NAME).forEach(a=>{if(S.art[a])meta[NAME[a]]=fE(S.art[a])});
+ if(S.ab){meta['Nachlass (%-Posten, Sondernachlass)']=fE(-S.ab);meta['Nachlass-Anteil']=S.nl.toLocaleString('de-DE')+' %'}if(S.jahr)meta['Miete + Wartung pro Jahr (neu, hochgerechnet)']=fE(S.jahr);
+ D.nodes.push({id:BK_PLAN,type:'tOF',name:'Geplant · '+BK.titel,meta,plan:true,color:BK_FARBE,betrag:S.netto,start:heute,posten:{brutto:S.brutto,art:S.art,rest:-S.ab,netto:S.netto}});
+ if(!D.relTypes)D.relTypes={};D.edges.push({from:BK.firma,to:BK_PLAN,type:'ctx:Kunde'});if(!D.relTypes['ctx:Kunde'])D.relTypes['ctx:Kunde']={label:'Kunde'};if(!D.relTypes.position)D.relTypes.position={label:'Position',hierarchy:true};
+ BK.pos.forEach((p,i)=>{const id='plan:pos:'+(i+1),m={Nummer:'ENTWURF-'+(i+1),Status:'geplant',Menge:(+p.mg||0).toLocaleString('de-DE'),Betrag:fE(p.summe),Art:p.art};if(p.spec)m.Preismodell=p.spec;if(p.per)m.Abrechnung=p.per;if(p.produkt)m.Produkt=p.produkt;if(p.portfolio)m.Portfolio=p.portfolio;if(p.einheit)m.Einheit=p.einheit;m.Einzelpreis=fE(+p.ep||0);
+  D.nodes.push({id,type:'tOFI',name:((+p.mg||0)!==1?(+p.mg||0).toLocaleString('de-DE')+' × ':'')+(p.bez||p.produkt)+(p.spec?' ('+p.spec+')':''),meta:m,plan:true,posArt:p.art,color:POSTEN_ARTEN[p.art],betrag:p.summe,start:heute});D.edges.push({from:id,to:BK_PLAN,type:'position'})});
+ const ly=layout;laden(D,{behalten:true});if(!zeigen){if(layout!==ly){setzeLayout(ly,false);$('ly').value=ly}bkZeigen();return true}
+ const fn=N.find(n=>n.id===BK.firma),k=N.find(n=>n.id===BK_PLAN);POSTEN_AUF=null;if(fn&&D.skyline){fokusFirma(fn,true,'reise');if(k)postenKlick(k)}bkZeigen();return true}
+function bkPlanWeg(){if(!bkPlanEntfernen())return;const ly=layout;POSTEN_AUF=null;laden(D,{behalten:true});if(layout!==ly){setzeLayout(ly,false);$('ly').value=ly}bkZeigen()}
+// Ringe im Katalog an den Blöcken, die im Entwurf sind
+function katRinge(){if(!KAT)return;if(KAT.ringe){katG.remove(KAT.ringe);KAT.ringe.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material)x.material.dispose()})}const G=new T.Group(),L=abstand();
+ KAT.L.forEach(e=>{if(!e.mesh||!BK.pos.some(p=>p.mk===e.mk))return;const r=new T.Mesh(new T.TorusGeometry(L*.62,L*.07,8,40),new T.MeshBasicMaterial({color:BK_FARBE}));r.rotation.x=Math.PI/2;r.position.set(e.mesh.position.x,L*.08,e.mesh.position.z);G.add(r)});
+ KAT.ringe=G;katG.add(G);neu()}
 function klLeeren(){klG.children.slice().forEach(m=>{klG.remove(m);m.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material)x.material.dispose()})});KL=null}
 function klassenLayout(L){klLeeren();const W={name:'Alle Klassen',kinder:new Map(),teile:[]};
  N.forEach(n=>{const P=klPfad(n);if(!P||!P.length){n.klAus=true;return}let c=W;P.forEach((p,i)=>{if(!c.kinder.has(p))c.kinder.set(p,{name:p,pfad:P.slice(0,i+1).join('/'),kinder:new Map(),teile:[]});c=c.kinder.get(p)});c.teile.push(n)});
