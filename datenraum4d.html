@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="139">
+<meta name="4deep-darstellung" content="140">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -234,7 +234,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 139 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 140 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1747,6 +1747,7 @@ function skyline(L){if(SKY&&SKY.schilder)SKY.schilder.forEach(G=>{const u=G.user
  SKY.reihen=rows;
  if(nurF)skyBuehne(L,A,SKY.info[0].z+A*.9);   // Version 53: Bühne direkt vor dem Turm (andere Reihen sind aus), Kamera passt besser
  else SKY_AUF={f:null,offen:new Set()};
+ postenTurm(L);   /* V140 */
  skyG.visible=true}
 // Version 42: Name und Kennzahlen der Firmen immer vor den Türmen (auch vor höheren Nachbarn), Trendzahl am Pfeil
 const vorne=sp=>{sp.material.depthTest=false;sp.renderOrder=20;return sp};
@@ -1771,7 +1772,7 @@ function skyBeschriften(){if(!SKY)return;const L=abstand(),hh=L*.55;
   if(zusatz)vorne(marke(zusatz,I.x,(I.hT||I.h)+L*3.15,I.z,hk*.5,'#2a3b5c')).center.set(.5,.5);
   vorne(marke(I.txt.replace(/ · (⚠|Ampel [^:]*:) Hinweise im Lagebericht/,''),I.x,(I.hT||I.h)+L*2.45,I.z,hh*.8,'#2a3b5c')).center.set(.5,.5);
   if(I.tp)marke(I.tp.txt,I.tp.x+I.tp.s*.4,I.tp.y,I.tp.z,hh*.8,I.tp.auf?'#2f7a48':'#a8402e').center.set(0,.5)});
- skyBuehneBeschriften(L,hh);legendeOben(SKY.buehne?'<b>Aufgeklappt: '+esc(firmenName(SKY.buehne.f))+'</b> · Klick auf einen Sammelkörper = Objekte zeigen/verbergen · Klick auf den Turm oder Doppelklick ins Leere = alle Firmen':esc('Firmen-Skyline · Höhe = '+(D.skyline.titelHoehe||D.skyline.hoehe)+', Dachkante = '+D.skyline.farbe+' (rot < '+((D.skyline.farbeGrenzen||[10,25])[0])+', gelb < '+((D.skyline.farbeGrenzen||[10,25])[1])+', sonst blau), Pfeil ↗/↘ = '+D.skyline.pfeil+'')+'<br>Klick auf den Turm = Firma aufklappen · Klick auf das Gebäude = Lagebericht · Doppelklick = Firma öffnen')}
+ skyBuehneBeschriften(L,hh);postenBeschriften(L,hh);legendeOben(SKY.buehne?'<b>Aufgeklappt: '+esc(firmenName(SKY.buehne.f))+'</b> · Klick auf einen Sammelkörper = Objekte zeigen/verbergen · Klick auf den Turm oder Doppelklick ins Leere = alle Firmen':esc('Firmen-Skyline · Höhe = '+(D.skyline.titelHoehe||D.skyline.hoehe)+', Dachkante = '+D.skyline.farbe+' (rot < '+((D.skyline.farbeGrenzen||[10,25])[0])+', gelb < '+((D.skyline.farbeGrenzen||[10,25])[1])+', sonst blau), Pfeil ↗/↘ = '+D.skyline.pfeil+'')+'<br>Klick auf den Turm = Firma aufklappen · Klick auf das Gebäude = Lagebericht · Doppelklick = Firma öffnen')}
 function trendPfeil(auf,s,x,y,z){const mat=new T.MeshStandardMaterial({color:auf?0x3f9a5c:0xc8503c,roughness:.45,metalness:.1,transparent:true,opacity:.85}),a=auf?-Math.PI/4:-Math.PI*3/4;   /* Version 67: dezenter und filigraner */
  [new T.CylinderGeometry(s*.028,s*.028,s*.72,10).translate(0,-.14*s,0),new T.ConeGeometry(s*.1,s*.26,16).translate(0,.35*s,0)].forEach(gm=>{gm.rotateZ(a);const m=new T.Mesh(gm,mat);m.position.set(x,y,z);m.castShadow=true;skyG.add(m)});
  return{auf,s,x,y,z}}
@@ -1898,6 +1899,43 @@ function skyBlock(L,f,x,z){const C=Array.isArray(D.skyline.anteile)?D.skyline.an
     B.teile.push({y:ym,txt:name+' · '+v.toLocaleString('de-DE',{maximumFractionDigits:1})+' h · '+Math.round(v/S*100)+' %'});y+=h});
    B.top=Math.max(y,yf+L*.7);SKY.ecken.push(new T.Vector3(x-w,0,z-w),new T.Vector3(x+w+L*9,B.top+L*2.5,z+w))}}
  SKY.block=SKY.bloecke[0]||null}
+/* V140 (Wunsch des Nutzers): Angebot (auch Auftrag, Rechnung) mit Posten aufklappen – in Skyline und Kundenreise vor allen anderen Körpern:
+   Turm links = Summe der Posten vor Abzügen, Abschnitte je Art streng linear (Kauf, Wartung, Miete, Dienstleistung …); Spalte rechts von oben nach unten =
+   Abzüge im selben Maßstab (Entfällt = negative Mengen, Nachlass als €-Posten, Nachlass aus %-Posten/Sondernachlass = Rest bis zum Angebotswert);
+   goldene Linie = Angebotswert. Davor die einzelnen Posten je Art in Reihen, Volumen nach Betrag. */
+let POSTEN_AUF=null;const POSTEN_REIHE=['Kauf','Wartung','Miete','Dienstleistung','Kurs','Hardware','Sonstiges','Entfällt','Nachlass'];
+function postenVon(kopf){const P=[];E.forEach(k=>{if(k.e.type==='position'&&k.b===kopf&&/^t(OFI|CTI|SII)$/.test(k.a.ty))P.push(k.a)});return P}
+function postenKlick(n){if(!n||!(layout==='skyline'||layout==='reise')||!SKY||!n.o.posten||!postenVon(n).length)return false;
+ POSTEN_AUF=POSTEN_AUF===n.id?null:n.id;nutzerSteuert();setzeLayout(layout,false);
+ const P=POSTEN_AUF&&SKY&&SKY.posten?SKY.posten.ecken:null;if(P){const z=heimZiel(P.map(p=>({ziel:p,r:abstand()})));if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true}}else heim();neu();return true}
+function postenTurm(L){if(!SKY)return;SKY.posten=null;if(!POSTEN_AUF)return;const kopf=N.find(n=>n.id===POSTEN_AUF);if(!kopf||kopf.skyAus||!kopf.o.posten)return;
+ const P=postenVon(kopf).filter(n=>!typAus[n.ty]),pd=kopf.o.posten,brutto=pd.brutto;if(!P.length||!(brutto>0))return;
+ const zMax=Math.max(...SKY.ecken.map(v=>v.z),kopf.ziel.z),x=kopf.ziel.x,z=zMax+L*3.5,Hb=L*8,w=L*2.2,sk=v=>Math.abs(v)/brutto*Hb,eur0=v=>Math.round(v).toLocaleString('de-DE')+' €';
+ const box=(bx,y0,hh,bz,col,op,ww)=>{if(!(hh>0))return;const m=new T.Mesh(new T.BoxGeometry(ww||w,hh*.97,ww||w),new T.MeshStandardMaterial({color:col,roughness:.4,metalness:.05,transparent:op<1,opacity:op}));m.position.set(bx,y0+hh/2,bz);m.castShadow=m.receiveShadow=true;skyG.add(m)};
+ // goldene Verbindung vom Kopf zum Turm
+ skyG.add(new T.Line(new T.BufferGeometry().setFromPoints([kopf.ziel.clone(),new T.Vector3(kopf.ziel.x,.05,kopf.ziel.z),new T.Vector3(x,.05,z-w)]),new T.LineBasicMaterial({color:0xd4a017})));
+ const S={kopf,x,z,w,Hb,links:[],rechts:[],ecken:[],reihen:[],titel:crmKurz(kopf)+' · '+P.length+' Posten'};
+ let y=0;const CM=[],TX=[];POSTEN_REIHE.forEach(a=>{const v=pd.art[a];if(!(v>0)||a==='Entfällt'||a==='Nachlass')return;const hh=sk(v);box(x,y,hh,z,POSTEN_ARTEN[a],1);CM.push(y+hh/2);TX.push(a+' · '+eur0(v)+' · '+Math.round(v/brutto*100)+' %');y+=hh});
+ const YL=skyZeilen(CM,L*.56,Hb);skyLeiter(x,z,w,L,CM,YL);YL.forEach((yy,j)=>S.links.push({y:yy,txt:TX[j]}));
+ // Abzüge: rechte Spalte von oben nach unten, gleicher Maßstab
+ const xr=x-w*1.3,AB=[['Entfällt (negative Mengen)',pd.art['Entfällt']||0,POSTEN_ARTEN['Entfällt'],1],['Nachlass (€-Posten)',pd.art.Nachlass||0,POSTEN_ARTEN.Nachlass,1],['Nachlass (%, Sondernachlass)',pd.rest<0?pd.rest:0,POSTEN_ARTEN.Nachlass,.55]];
+ let yt=Hb;AB.forEach(([t,v,col,op])=>{if(!(v<0))return;const hh=sk(v);box(xr,yt-hh,hh,z,col,op,w*.8);S.rechts.push({c:yt-hh/2,txt:t+' · −'+eur0(-v),farbe:'#8a1f1f'});yt-=hh});
+ // Angebotswert als goldene Linie quer über beide Spalten
+ const yn=Math.max(0,Math.min(Hb*1.5,pd.netto/brutto*Hb)),ln=new T.Mesh(new T.BoxGeometry(w*2.9,L*.08,w*1.15),new T.MeshStandardMaterial({color:0xd4a017,roughness:.3,metalness:.6}));ln.position.set(x-w*.65,yn,z);skyG.add(ln);
+ S.rechts.push({c:yn,txt:(TY[kopf.ty]||{}).label+'swert '+eur0(pd.netto)+' · '+Math.round(pd.netto/brutto*100)+' % der Posten',farbe:'#7a5a00',netto:true});
+ /* Beschriftungen links (Abzüge und Angebotswert) wie die Aufwandstürme: auf Höhe ihres Blocks, nur gegen Überlappen verschoben, feine Linie */
+ S.rechts.sort((a,b)=>a.c-b.c);{const YR=skyZeilen(S.rechts.map(t=>t.c),L*.56,Hb),Pl=[];S.rechts.forEach((t,j)=>{t.y=YR[j];const x0=t.netto?x-w*.65-w*1.45:xr-w*.4;Pl.push(new T.Vector3(x0,t.c,z+w*.4),new T.Vector3(xr-w*.4-L*.35,t.y,z+w*.4+L*.9))});
+  skyG.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(Pl),new T.LineBasicMaterial({color:0x2a3b5c,transparent:true,opacity:.55})))}
+ // einzelne Posten je Art in Reihen davor (Volumen nach Betrag)
+ const cell=L*.95,cols=12,vmx=Math.max(1,...P.map(n=>Math.abs(n.o.betrag||0)));let zs=z+w+L*2.2;
+ POSTEN_REIHE.forEach(a=>{const Q=P.filter(n=>n.o.posArt===a).sort((p,q)=>Math.abs(q.o.betrag||0)-Math.abs(p.o.betrag||0));if(!Q.length)return;S.reihen.push({txt:a+' '+Q.length,x:x-(cols-1)/2*cell-L*.6,z:zs});
+  Q.forEach((n,j)=>{if(n.r0==null)n.r0=n.r;const v=Math.abs(n.o.betrag||0);n.r=v>0?Math.max(L*.06,L*.42*Math.cbrt(v/vmx)):L*.12;n.skyAus=false;n.ziel.set(x+((j%cols)-(cols-1)/2)*cell,n.r,zs+Math.floor(j/cols)*cell)});zs+=Math.ceil(Q.length/cols)*cell+L*.5});
+ S.ecken.push(new T.Vector3(x-(cols/2)*cell-L*2,0,z-w),new T.Vector3(x+(cols/2)*cell+L*8,Hb+L*2,zs),new T.Vector3(xr-w,0,z));SKY.ecken.push(...S.ecken);SKY.posten=S}
+function postenBeschriften(L,hh){const S=SKY&&SKY.posten;if(!S)return;
+ marke(S.titel,S.x,L*.05,S.z+S.w+L*.7,hh*1.0,'#10203c').center.set(.5,.5);   /* vor dem Turm am Boden (oben überdeckte er die Firmenüberschrift) */
+ S.links.forEach(t=>marke(t.txt,S.x+S.w/2+L*1.0,t.y,S.z+S.w/2+L*.9,hh*.85,'#10203c').center.set(0,.5));
+ S.rechts.forEach(t=>marke(t.txt,S.x-S.w*1.3-S.w*.4-L*.45,t.y,S.z+S.w*.4+L*.9,hh*.85,t.farbe).center.set(1,.5));
+ S.reihen.forEach(r=>marke(r.txt,r.x,L*.05,r.z,hh*.75,'#4a5a75').center.set(1,.5))}
 function crmKurz(n){const t=String(n.name||'');return t.includes(' · ')?t.split(' · ').slice(1).join(' · '):t}
 function skyBuehneBeschriften(L,hh){const S=SKY.buehne;if(!S)return;   // Überschrift „Aufgeklappt …“ seit Version 53 in der Legende oben (überlappte Sammelkörper-Beschriftung)
 
@@ -1906,7 +1944,8 @@ function skyBuehneBeschriften(L,hh){const S=SKY.buehne;if(!S)return;   // Übers
  (SKY.bloecke||[]).forEach(K=>{marke(K.titel+' · '+Math.round(K.S).toLocaleString('de-DE')+' h',K.x,K.top+L*1.6,K.z,hh*1.0,'#10203c').center.set(.5,.5);
   K.teile.forEach(t=>marke(t.txt,K.x+K.w/2+L*1.0,t.y,K.z+K.w/2+L*.9,hh*.9,'#10203c').center.set(0,.5))})}
 function skyKoerper(e){if(!SKY||!SKY.koerper.length||!skyG.visible)return null;treffer(e);const hit=ray.intersectObjects(SKY.koerper.map(k=>k.m),false)[0];return hit?Object.assign({d:hit.distance,iid:hit.instanceId},SKY.koerper.find(k=>k.m===hit.object)):null}
-function skyKlick(e,i){if(layout==='reise'&&SKY&&i<0){const sk=skyKoerper(e);if(sk&&sk.mas){$('chr').style.display='none';hinweisZeigen(sk.mas);return true}return false}
+function skyKlick(e,i){if(i>=0&&postenKlick(N[i]))return false;   /* V140: Klick auf Angebot/Auftrag/Rechnung mit Posten = Posten aufklappen (Auswahl bleibt) */
+ if(layout==='reise'&&SKY&&i<0){const sk=skyKoerper(e);if(sk&&sk.mas){$('chr').style.display='none';hinweisZeigen(sk.mas);return true}return false}
  if(layout!=='skyline'||!SKY)return false;const sw=skyKoerper(e),sk=i<0||(sw&&sw.warn&&sw.d<ray.ray.origin.distanceTo(N[i].pos)-N[i].r*.5)?sw:null;if(sk&&sk.warn){clearTimeout(SKY_KL);$('chr').style.display='none';lageberichtZeigen(sk.f);return true}const f=i>=0&&SKY.F.includes(N[i])?N[i]:sk&&!sk.typ?sk.f:null,geh=!!f&&(i>=0||!!(sk&&sk.geb));
  if(!f&&!(sk&&sk.typ))return false;clearTimeout(SKY_KL);
  const tue=()=>{SKY_KL_F=null;if(sk&&sk.typ)SKY_KL_T={typ:sk.typ,t:performance.now()};if(geh){$('chr').style.display='none';lageberichtZeigen(f);return}   /* Version 67: Einzelklick auf das Gehry-Gebäude = Lagebericht (Handlungsliste) der Firma, Klick auf den Turm = aufklappen */
@@ -1942,8 +1981,8 @@ function reise(L){while(skyG.children.length){const c=skyG.children.pop();c.geom
  const jetzt=Date.now(),heute=jetzt>=qStart(q0)&&jetzt<qStart(q1+1)?xT(jetzt):null;if(heute!=null)strich(heute,L*.14,0xd9480f,L*.08);
  /* V134 (Wunsch des Nutzers): Firmenname als Überschrift hinten über dem Teppich (voller Name, eine Zeile, 2D), Einpassen nimmt sie mit */
  const kopf=F.length===1?{f:F[0],x:(xa+xe)/2,y:Hm+L*3,z:zA-L*.3,a:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*.3),b:new T.Vector3((xa+xe)/2,Hm+L*3,zA-L*.3)}:null;if(kopf)SKY.ecken.push(kopf.a,kopf.b);
- SKY.reise={q0,nq,Q,xa,xe,typen,sp,Bz,heute,zA,zE,t2:T2,kopf};skyG.visible=true}
-function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;const L=abstand(),hh=L*.55,zl=R.zE+L*.4,st=Math.max(1,Math.ceil(R.nq/24));
+ SKY.reise={q0,nq,Q,xa,xe,typen,sp,Bz,heute,zA,zE,t2:T2,kopf};postenTurm(L);/* V140 */skyG.visible=true}
+function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;postenBeschriften(abstand(),abstand()*.55);   /* V140 */const L=abstand(),hh=L*.55,zl=R.zE+L*.4,st=Math.max(1,Math.ceil(R.nq/24));
  for(let j=0;j<R.nq;j+=st){const x=R.xa+(j+.5)*R.Q;marke(qName(R.q0+j),x,L*.05,zl+L*.6,hh*.75,'#2a3b5c').center.set(.5,.5);marke(qName(R.q0+j),x,L*.05,R.zA-L*.9,hh*.75,'#2a3b5c').center.set(.5,.5)}   // Version 49: auch an der hinteren Kante
  if(R.heute!=null){marke('heute',R.heute,L*.05,zl+L*1.6,hh*.85,'#c46a00').center.set(.5,.5);marke('heute',R.heute,L*.05,R.zA-L*1.9,hh*.85,'#c46a00').center.set(.5,.5)}
  if(R.kopf){/* V135 (Wunsch des Nutzers): Firmenname fest in der senkrechten Ebene der hinteren Teppichkante, dreht sich nicht zur Kamera */const K2=R.kopf,hk=Math.max(hh*2.6,(R.xe-R.xa)*.03),sm=marke(firmenName(K2.f),K2.x,K2.y,K2.z,hk,'#10203c'),w=sm.scale.x;schrift.remove(sm);const sp=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:sm.material.map,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false}));sm.material.dispose();sp.scale.set(w,hk,1);sp.position.set(K2.x,K2.y,K2.z);sp.center=new T.Vector2(.5,.5);sp.userData.reiseKopf=true;schrift.add(sp);K2.a.set(K2.x-w/2,K2.y+hk/2,K2.z);K2.b.set(K2.x+w/2,K2.y-hk/2,K2.z);
@@ -2358,7 +2397,7 @@ const CRM_TYPEN={
  tZN:{label:'Zeitnachweise (gebündelt)',color:'#5d7593',size:.6}};
 const CRM_STATUS={pending:'offen',work:'in Arbeit',review:'in Prüfung',approved:'freigegeben',billing:'in Abrechnung',finished:'abgeschlossen',onHold:'zurückgestellt',inactive:'inaktiv',active:'aktiv',shipped:'versendet',closed:'geschlossen',canceled:'storniert',cancelled:'storniert'};
 const CRM_ROLLEN={Person:'Bearbeiter',Reviewer:'Prüfer',Responsible:'Verantwortlich',BillingSheet:'Billing Sheet',CustomerCompany:'Kunde',Customer:'Kunde',Contact:'Kontakt',CustomerContact:'Kontakt',SalesPerson:'Vertrieb',Company:'Firma',Contract:'Auftrag',Project:'Projekt',Resource:'Ressource'};
-function crmZahl(v){if(typeof v==='number')return v;if(v==null)return NaN;const t=String(v).trim();if(!/^-?[\d.]*,?\d+$|^-?\d+(\.\d+)?$/.test(t))return NaN;
+function crmZahl(v){if(typeof v==='number')return v;if(v==null)return NaN;const t=String(v).trim().replace(/\s*€$/,'');   /* V140: Beträge der Posten stehen teils als „10.080,00 €“ */if(!/^-?[\d.]*,?\d+$|^-?\d+(\.\d+)?$/.test(t))return NaN;
  return /,/.test(t)?parseFloat(t.replace(/\./g,'').replace(',','.')):parseFloat(t)}
 function crmMs(v){const x=crmZahl(v);return isFinite(x)&&x>1e11?x:NaN}
 function crmDatum(v){const t=crmMs(v);return isFinite(t)?new Date(t).toISOString().slice(0,10):''}
@@ -2431,6 +2470,7 @@ function crmZuDaten(busse,rels,opt){opt=opt||{};
  const kopf={};edges.forEach(e=>{if(e.type==='position')kopf[e.from]=byId[e.to]});
  nodes.forEach(n=>{const k=kopf[n.id];if(k&&k.start&&(!n.start||/^t(SII|CTI|OFI)$/.test(n.type)))n.start=k.start});
  crmAngebotAuftrag(nodes,edges,byId,rt);
+ crmPosten(nodes,edges,byId);   /* V140: Angebots-, Auftrags- und Rechnungsposten nach Art (Kauf, Miete, Dienstleistung …), Summen am Kopf */
  const vorher=crmFaktenVorher(nodes,edges,byId);   // Version 24: Batch-Daten vor dem Bündeln
  crmAnteile(nodes,edges,byId);const bsBatches=crmBsBatches(nodes,edges,byId);   /* Version 127: Einzelbatches je Billing Sheet vor dem Bündeln merken (zweiter Teppich der Kundenreise) */
  if(!opt.einzeln)crmBuendeln(nodes,edges,byId,rt,types);else{crmAnteile(nodes,edges,byId);nodes.forEach(n=>{if(n.anteile)n.meta.Ressourcen=crmAnteilText(n.anteile,byId);if(n.anteileKunde)n.meta['Für Kundenpersonen']=crmAnteilText(n.anteileKunde,byId)})}
@@ -2461,6 +2501,38 @@ const CRM_ACHSEN=[
  {name:'Kundenportfolio: Umsatz · Marge · Wachstum',x:'Umsatz 12 Monate',y:'Marge',z:'Wachstum ggü. Vorjahr',note:'Nur Firmen (wie 3Deep). Rechts = viel Umsatz, oben = hohe Marge, vorne = wachsend. Mit nur einer Firma ein einzelner Punkt; aussagekräftig, sobald mehrere Firmen im Export sind.'}];
 function crmNachbarn(edges){const nb={};edges.forEach(e=>{(nb[e.from]=nb[e.from]||[]).push(e.to);(nb[e.to]=nb[e.to]||[]).push(e.from)});return nb}
 const crmTag=864e5,crmIso=t=>isFinite(t)?new Date(t).toISOString().slice(0,10):'',crmEu=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',crmH=x=>x.toLocaleString('de-DE',{maximumFractionDigits:2})+' h',crmP=x=>x.toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
+/* V140 (Wunsch des Nutzers): Posten mit Preismodell. cSpec bzw. Preisart des VK: PLC = Kauflizenz, PSC = Wartung zur Kauflizenz, ALC/ASC/YLC/YSC/QLC/QSC/MLC/MSC (auch DIV-…, TBL…) = Miete,
+   Projekt Service = Dienstleistung, Kurs Service = Kurs, Discount/Nachlass = Nachlass. Produktstamm aus cDataModel (Trigram, PrdNumber, Portfolio, LicensingScheme, DSOffering, DefaultSupportLevel, ProductUnit). */
+const POSTEN_ARTEN={Kauf:'#1f5fbf',Wartung:'#74a7ea',Miete:'#2e9e6a',Dienstleistung:'#d9730d',Kurs:'#e0a526',Hardware:'#7a7f87',Sonstiges:'#a3abb6',Entfällt:'#5b6472',Nachlass:'#d63939'};
+function crmPostenArt(spec,zusatz){const s=String(spec||'').trim(),u=s.toUpperCase().replace(/^DIV-/,'');
+ if(/discount|nachlass|rabatt/i.test(s))return['Nachlass',''];if(/kurs/i.test(s))return['Kurs',''];if(/service|dienstleist/i.test(s))return['Dienstleistung',''];if(/hardware/i.test(s))return['Hardware',''];
+ if(u==='PLC')return['Kauf',''];if(u==='PSC')return['Wartung','jährlich'];
+ const m=u.match(/^(A|Y|Q|M)(LC|SC)$/);if(m)return['Miete',{A:'jährlich',Y:'jährlich',Q:'vierteljährlich',M:'monatlich'}[m[1]]];if(/^TBL/.test(u))return['Miete',''];
+ if(/dienstleist/i.test(zusatz||''))return['Dienstleistung',''];if(/kurs/i.test(zusatz||''))return['Kurs',''];if(/hardware/i.test(zusatz||''))return['Hardware',''];return['Sonstiges','']}
+function crmPosten(nodes,edges,byId){const kopfVon={};edges.forEach(e=>{if(e.type==='position'&&byId[e.from]&&/^t(OFI|CTI|SII)$/.test(byId[e.from].type))kopfVon[e.from]=byId[e.to]});
+ const fE=x=>x.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2})+' €',S=new Map();
+ nodes.forEach(n=>{if(!/^t(OFI|CTI|SII)$/.test(n.type))return;const d=n._d||{},m=n.meta,q=Array.isArray(d.cPrice)?d.cPrice:[],vk=q.find(x=>x&&x.name==='VK')||q[0],pr=vk&&Array.isArray(vk.prices)&&vk.prices[0],tot=vk&&Array.isArray(vk.total)&&vk.total[0];
+  const dm=(d.cDataModel&&d.cDataModel.data)||{},w=k=>{const v=dm[k]&&dm[k].value;return v==null?'':String(v).trim()},det={};(Array.isArray(d.cDetails)?d.cDetails:[]).forEach(x=>{if(x&&x.key)det[x.key]=String(x.value==null?'':x.value)});
+  const spec=String(d.cSpec||(pr&&pr.type&&pr.type.key)||'').trim(),proz=((tot&&tot.unit&&tot.unit.key)||(pr&&pr.unit&&pr.unit.key))==='%';
+  let[art,per]=crmPostenArt(spec,det.Zusatzinfos);if(proz)art='Nachlass';
+  const ep=isFinite(n._preis)?n._preis:crmZahl(det['VK-Einzelpreis']),mg=isFinite(n._menge)?n._menge:pr&&pr.quantity?crmZahl(pr.quantity.key):NaN;let b=n.betrag;
+  if(proz){m['Nachlass in %']=(isFinite(b)?b:crmZahl(pr&&pr.value&&pr.value.key)).toLocaleString('de-DE')+' %';delete n.betrag;delete m.Betrag;n.wert=NaN;b=NaN}   /* %-Nachlass: Wirkung in € steht nur im Angebotswert */
+  else if(isFinite(b)&&b<0&&art!=='Nachlass')art='Entfällt';   /* negative Menge: bestehende Lizenz entfällt (z. B. Ablösung durch Cloud), kein Nachlass */
+  n.posArt=art;n.color=POSTEN_ARTEN[art];m.Art=art==='Entfällt'?'entfällt (negative Menge)':art;if(spec)m.Preismodell=spec;if(per)m.Abrechnung=per;
+  [['Produkt',w('Trigram')||w('ProductName')],['Produktnummer',w('PrdNumber')],['Portfolio',w('Portfolio')||w('DSPortfolio')],['Lizenzschema',w('LicensingScheme')],['Angebotsart',w('DSOffering')],['Support',w('DefaultSupportLevel')],['Einheit',w('ProductUnit')]].forEach(([k,v])=>{if(v&&v!=='-')m[k]=v});
+  if(isFinite(ep)&&!proz)m.Einzelpreis=fE(ep);if(isFinite(mg))m.Menge=mg.toLocaleString('de-DE');if(isFinite(n._ek))m.EK=fE(n._ek);
+  const titel=String(d.cTitle||'').trim()||n._nr||n.id;n.name=(isFinite(mg)&&mg!==1?mg.toLocaleString('de-DE')+' × ':'')+titel+(spec&&art!=='Nachlass'?' ('+spec+')':'');
+  const k=kopfVon[n.id];if(!k)return;if(!S.has(k))S.set(k,{n:0,art:{},jahr:0,h:0,summe:0,proz:0});const s=S.get(k);s.n++;if(proz)s.proz++;
+  if(isFinite(b)){s.art[art]=(s.art[art]||0)+b;s.summe+=b;if(art==='Miete'||art==='Wartung')s.jahr+=b*({vierteljährlich:4,monatlich:12}[per]||1)}
+  if(art==='Dienstleistung'&&/stunde/i.test(w('ProductUnit'))&&isFinite(mg))s.h+=mg});
+ S.forEach((s,k)=>{const m=k.meta;m.Posten=String(s.n);let brutto=0;Object.keys(s.art).forEach(a=>{if(s.art[a]>0&&a!=='Nachlass'&&a!=='Entfällt')brutto+=s.art[a]});
+  const NAME={Kauf:'Kauf (einmalig)',Wartung:'Wartung',Miete:'Miete',Dienstleistung:'Dienstleistung',Kurs:'Kurs',Hardware:'Hardware',Sonstiges:'Sonstiges',Entfällt:'Entfällt (negative Mengen)',Nachlass:'Nachlass (€-Posten)'};
+  if(brutto)m['Summe Posten vor Abzügen']=fE(brutto);Object.keys(NAME).forEach(a=>{if(s.art[a])m[NAME[a]]=fE(s.art[a])});
+  const rest=isFinite(k.betrag)?k.betrag-s.summe:NaN;if(isFinite(rest)&&Math.abs(rest)>=.5)m[rest<0?'Nachlass (%-Posten, Sondernachlass)':'Differenz zum Angebotswert']=fE(rest);
+  const ab=(s.art.Nachlass||0)+(isFinite(rest)&&rest<0?rest:0);if(brutto&&ab)m['Nachlass-Anteil']=(Math.abs(ab)/brutto*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %';
+  if(s.jahr)m['Miete + Wartung pro Jahr (neu, hochgerechnet)']=fE(s.jahr);if(s.h)m['Dienstleistung Stunden']=s.h.toLocaleString('de-DE')+' h';
+  {const d=k._d||{},q=(Array.isArray(d.cPriceDetails)?d.cPriceDetails:[]).concat(Array.isArray(d.cPrice)?d.cPrice:[]).find(x=>x&&x.name==='EK'),t=q&&Array.isArray(q.total)&&q.total[0],ek=t&&t.result?crmZahl(t.result.key):NaN,vk=k.betrag;if(isFinite(ek)&&!m.EK)m.EK=fE(ek);if(isFinite(ek)&&isFinite(vk)&&vk>0&&!m.Marge)m.Marge=((vk-ek)/vk*100).toLocaleString('de-DE',{maximumFractionDigits:1})+' %'}
+  k.posten={brutto,art:s.art,rest:isFinite(rest)?rest:0,netto:isFinite(k.betrag)?k.betrag:s.summe}})}
 // Version 21: Angebot → Auftrag aus dem Angebotsfeld cContract (nicht als Beziehung im Export)
 function crmAngebotAuftrag(nodes,edges,byId,rt){nodes.forEach(n=>{if(n.type!=='tOF')return;const c=n._d.cContract;if(!c||typeof c!=='object')return;
  Object.keys(c).forEach(id=>{const a=byId[id];if(!a||a.type!=='tCT')return;edges.push({from:n.id,to:id,type:rt('beauftragt',{label:'führte zu Auftrag',color:'#f08c00'})});
