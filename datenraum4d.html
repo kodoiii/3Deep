@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="143">
+<meta name="4deep-darstellung" content="144">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -121,7 +121,7 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #shls .hf{display:inline-block;width:70px;height:6px;background:#1c2740;border-radius:3px;overflow:hidden;margin-left:auto}#shls .hf i{display:block;height:100%;background:#74a7ea}
 #shls .mo{display:grid;grid-template-columns:12px 105px 1fr 160px 130px 34px 50px;align-items:center;gap:6px;padding:2px 0}#shls .mo .pz{text-align:right;font-weight:600}#shls .mo .sp,#shls .mo .sp2{color:var(--mu);font-size:11.5px}#shls .mo .sp2{text-align:right}
 #shls .mo button{padding:1px 0;font-size:15px;line-height:1.2}#shls .im{color:#b996f0;font-size:12px}#shls i.pk{display:inline-block;width:10px;height:10px;border-radius:2px}
-#shls .zu{margin-top:4px;font-size:11.5px;color:#e0c070}#shls .zu a{color:#9cc3ff;cursor:pointer;text-decoration:underline}
+#shop .fehler{margin:10px 0;padding:8px 10px;border:1px solid #ff6b6b;border-radius:8px;color:#ffb3b3;background:rgba(214,57,57,.12)}#shls .zu{margin-top:4px;font-size:11.5px;color:#e0c070}#shls .zu a{color:#9cc3ff;cursor:pointer;text-decoration:underline}
 #shbk{overflow:auto;min-height:0;border-left:1px solid var(--rand);padding-left:10px}#shop #bk{position:static!important;display:block!important;width:auto;max-height:none;box-shadow:none;border:none;background:none;padding:0;backdrop-filter:none}#shop #bkx{display:none}#shop #bkfi{display:none}#shop #bkti{width:100%}#shop #bk input[type=number]{width:62px}#shop #bk td:nth-child(3),#shop #bk th:nth-child(3){display:none}
 #bk{right:10px;top:60px;width:min(620px,calc(100% - 300px));max-height:calc(100% - 80px);overflow:auto;z-index:18;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:12px}#bk h2{font-size:15px;margin:0 18px 6px 0}#bk h2 i,#bk i.pk{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}#bk .x{position:absolute;right:10px;top:6px;cursor:pointer;color:var(--mu);font-size:16px}#bk table{border-collapse:collapse;width:100%}#bk th{text-align:left;color:var(--mu);font-weight:600;padding:2px 4px}#bk td{padding:3px 4px;border-top:1px solid #1c2740;vertical-align:top}#bk .r{text-align:right;white-space:nowrap}#bk .m{color:var(--mu);font-size:11px}#bk input{background:#0e1628;color:var(--tx);border:1px solid var(--rand);border-radius:4px;padding:2px 4px}#bk input[type=number]{width:84px;text-align:right}#bk #bknl{width:56px}#bk #bkti{width:58%}#bk input.ab{border-color:#ff8c1a;background:#3a2410}#bk .w{cursor:pointer;color:var(--mu)}#bk .su{margin-top:8px}#bk .su tr.t td{border-top:1px solid var(--rand)}#bk .kopf{margin-bottom:6px}#bk .kn,#bk .vs{margin:8px 0 4px}#bk button{margin:2px 4px 2px 0;padding:4px 8px;background:#16213a;color:var(--tx);border:1px solid var(--rand);border-radius:6px;cursor:pointer}#bk button:disabled{opacity:.45;cursor:default}#bk .vs button{border-color:#74a7ea}
 #prof{width:340px;max-height:calc(100% - 16px);overflow:auto;display:none;z-index:20;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:12px}
@@ -250,7 +250,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 143 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 144 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -2868,7 +2868,7 @@ function katTabelle(){const el=$('kattab');if(!KAT){el.style.display='none';retu
 // ---------- V142 (Auftrag des Nutzers): Angebotsbaukasten – eigenes Angebot aus den Katalogeinträgen zusammenstellen ----------
 // Entwurf im Browser gemerkt (4d_baukasten); Nachlass in % für das ganze Angebot; CSV und JSON (CRM-Format busses/rels + Entwurf zum Wiederladen);
 // „geplantes Angebot“: Entwurf als Angebot mit Posten (plan:true) in die geladenen Daten → Kundenreise der Firma mit Postenturm. Nie im Katalog (kein Feld kat).
-let BK={titel:'Angebotsentwurf',firma:'',nl:0,pos:[]};try{const j=JSON.parse(localStorage.getItem('4d_baukasten')||'null');if(j&&Array.isArray(j.pos))BK=Object.assign(BK,j)}catch(_){}
+let BK={titel:'Angebotsentwurf',firma:'',nl:0,pos:[]};try{const j=JSON.parse(localStorage.getItem('4d_baukasten')||'null');if(j&&Array.isArray(j.pos))BK=Object.assign(BK,j,{pos:j.pos.filter(p=>p&&typeof p==='object'),titel:String(j.titel||'Angebotsentwurf'),firma:String(j.firma||'')})}catch(_){}   /* V144: gemerkter Entwurf geprüft */
 const BK_FARBE='#8e5bd6',BK_PLAN='plan:angebot';
 function bkMerken(){try{localStorage.setItem('4d_baukasten',JSON.stringify(BK))}catch(_){}}
 const bkJahr=p=>({vierteljährlich:4,monatlich:12})[p.per]||1;
@@ -2949,7 +2949,11 @@ function shopProdukte(){const L=katAlle(),M=new Map(),KP=new Map();
  return{M,KP,L}}
 function shopZusammen(p,S){if(p.n<2)return[];const z=new Map();p.A.forEach(a=>(S.KP.get(a)||[]).forEach(k=>{if(k!==p.k)z.set(k,(z.get(k)||0)+1)}));
  return[...z.entries()].filter(([k,n])=>n>=2&&n/p.n>=.3).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,n])=>({p:S.M.get(k),n}))}
-function shopOeffnen(){SHOP.auf=true;const el=$('shop');el.style.display='grid';$('shbk').appendChild($('bk'));bkZeigen.auf=true;bkZeigen();shopMalen();schliesseProfil()}
+function shopFehler(wo,e){console.error('Angebot zusammenstellen ('+wo+'):',e);const z=wo==='Entwurf'?$('shbk'):$('shls');if(!z)return;const d=document.createElement('div');d.className='fehler';
+ d.innerHTML='<b>Fehler beim Aufbau ('+esc(wo)+'):</b> '+esc(e&&e.message||e)+'<div class="m">'+esc(String(e&&e.stack||'').split('\n').slice(1,3).join(' · '))+'</div>'+(wo==='Entwurf'?'<button>Entwurf zurücksetzen</button>':'');z.appendChild(d);
+ const b=d.querySelector('button');if(b)b.onclick=()=>{BK={titel:'Angebotsentwurf',firma:'',nl:0,pos:[]};bkMerken();d.remove();try{bkZeigen.auf=true;bkZeigen()}catch(e2){shopFehler('Entwurf',e2)}}}
+/* V144: Produktliste und Entwurf getrennt aufbauen – ein Fehler im einen lässt den anderen stehen und wird sichtbar gemeldet (Rückmeldung: Fenster blieb leer) */
+function shopOeffnen(){SHOP.auf=true;const el=$('shop');el.style.display='grid';$('shbk').appendChild($('bk'));schliesseProfil();try{shopMalen()}catch(e){shopFehler('Produkte',e)}try{bkZeigen.auf=true;bkZeigen()}catch(e){shopFehler('Entwurf',e)}}
 function shopZu(){SHOP.auf=false;$('shop').style.display='none';document.body.appendChild($('bk'));$('bk').style.display='none'}
 function shopMalen(){if(!SHOP.auf)return;const S=shopProdukte();SHOP.S=S;const F=bkFirmen(),pfs=new Map();
  S.M.forEach(p=>{if(!pfs.has(p.portfolio))pfs.set(p.portfolio,{name:p.portfolio,P:0,A:new Set()});const x=pfs.get(p.portfolio);x.P++;p.A.forEach(a=>x.A.add(a))});
