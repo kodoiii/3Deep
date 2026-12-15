@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="144">
+<meta name="4deep-darstellung" content="145">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -250,7 +250,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 144 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 145 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -2769,9 +2769,10 @@ function klPfad(n){const v=(n.o.meta||{})[klAttr()];return v==null||v===''?null:
 // Nicht in Preise/Volumen: „Entfällt“ (negative Mengen, Ablösung), Nachlässe (%- und €-Posten); sie werden gezählt bzw. als Nachlass des Angebots gezeigt.
 const katG=new T.Group();katG.visible=false;scene.add(katG);let KAT=null,KAT_HOEHE='umsatz',KAT_SORT={s:'volumen',ab:true},KAT_PF='',KDAT=null,KAT_ZEIT=24;try{const z=localStorage.getItem('4d_kat_zeit');if(z!=null&&isFinite(+z))KAT_ZEIT=+z}catch(_){}   /* V143: Zeitraum in Monaten (0 = alle), gewähltes Portfolio im 3D-Katalog */
 const KAT_ARTEN=['Kauf','Wartung','Miete','Dienstleistung','Kurs','Hardware','Sonstiges'];
-const katE=(x,st)=>isFinite(x)?x.toLocaleString('de-DE',{minimumFractionDigits:st==null?0:st,maximumFractionDigits:st==null?0:st})+' €':'–';
-const katEp=x=>!isFinite(x)?'–':katE(x,Math.abs(x)<1000&&Math.round(x)!==x?2:0);
-const katD=t=>isFinite(t)?new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}):'–';
+const katZ=x=>typeof x==='number'&&isFinite(x);   /* V145: null (aus gemerktem Entwurf/JSON) ist keine Zahl – isFinite(null) wäre true */
+const katE=(x,st)=>katZ(x)?x.toLocaleString('de-DE',{minimumFractionDigits:st==null?0:st,maximumFractionDigits:st==null?0:st})+' €':'–';
+const katEp=x=>!katZ(x)?'–':katE(x,Math.abs(x)<1000&&Math.round(x)!==x?2:0);
+const katD=t=>katZ(t)?new Date(t).toLocaleDateString('de-DE',{timeZone:'UTC',day:'2-digit',month:'2-digit',year:'numeric'}):'–';
 const katMed=a=>{if(!a.length)return NaN;const b=a.slice().sort((x,y)=>x-y),m=b.length>>1;return b.length%2?b[m]:(b[m-1]+b[m])/2};
 function katHat(){return N.some(n=>n.o&&n.o.posArt&&n.o.kat)}
 function katAb(){return KAT_ZEIT>0?(HEUTE||Date.now())-KAT_ZEIT*30.4375*864e5:-Infinity}
@@ -2875,17 +2876,17 @@ const bkJahr=p=>({vierteljährlich:4,monatlich:12})[p.per]||1;
 function bkSummen(){const art={};let brutto=0,jahr=0;BK.pos.forEach(p=>{const s=(+p.mg||0)*(+p.ep||0);p.summe=s;art[p.art]=(art[p.art]||0)+s;brutto+=s;if(p.art==='Miete'||p.art==='Wartung')jahr+=s*bkJahr(p)});
  const nl=Math.max(0,Math.min(100,+BK.nl||0)),ab=brutto*nl/100;return{art,brutto,nl,ab,netto:brutto-ab,jahr}}
 function bkDazu(e,mg){if(!e)return;const p=BK.pos.find(x=>x.mk===e.mk);if(p)p.mg=(+p.mg||0)+(mg||1);
- else BK.pos.push({mk:e.mk,produkt:e.produkt,tri:e.tri||'',bez:e.bez,art:e.art,spec:e.spec,per:e.per,einheit:e.einheit,portfolio:e.portfolio,mg:mg||1,ep:isFinite(e.median)?e.median:0,med:e.median,min:e.min,max:e.max});
+ else BK.pos.push({mk:e.mk,produkt:e.produkt,tri:e.tri||'',bez:e.bez,art:e.art,spec:e.spec,per:e.per,einheit:e.einheit,portfolio:e.portfolio,mg:mg||1,ep:katZ(e.median)?e.median:0,med:e.median,min:e.min,max:e.max});
  bkMerken();bkZeigen();katRinge()}
 function bkVorschlaege(){const KL=katAlle();const V=[];BK.pos.forEach(p=>{if(p.art!=='Kauf')return;if(BK.pos.some(q=>q.art==='Wartung'&&q.produkt===p.produkt&&q.portfolio===p.portfolio))return;
  const w=KL.find(e=>e.art==='Wartung'&&e.produkt===p.produkt&&e.portfolio===p.portfolio);if(w&&!V.some(v=>v.e===w))V.push({e:w,mg:+p.mg||1})});return V}
-function bkAbweichung(p){return isFinite(p.min)&&isFinite(p.max)&&(p.ep<p.min*.9||p.ep>p.max*1.1)}
+function bkAbweichung(p){return katZ(p.min)&&katZ(p.max)&&(p.ep<p.min*.9||p.ep>p.max*1.1)}
 function bkFirmen(){const ft=firmenTyp();return ft?N.filter(n=>n.ty===ft&&!n.o.plan).sort((a,b)=>firmenName(a).localeCompare(firmenName(b),'de')):[]}
 function bkZeigen(){const el=$('bk');if(el.style.display==='none'&&!bkZeigen.auf)return;bkZeigen.auf=false;const S=bkSummen(),F=bkFirmen(),V=bkVorschlaege(),eh=p=>p.einheit&&p.einheit!=='Stück'?' / '+p.einheit:'',planDa=N.some(n=>n.id===BK_PLAN);
  const NAME={Kauf:'Kauf (einmalig)',Wartung:'Wartung',Miete:'Miete',Dienstleistung:'Dienstleistung',Kurs:'Kurs',Hardware:'Hardware',Sonstiges:'Sonstiges'};
  el.innerHTML='<span class="x" id="bkx">✕</span><h2><i style="background:'+BK_FARBE+'"></i>Angebotsentwurf</h2>'+
   '<div class="kopf"><input id="bkti" value="'+esc(BK.titel)+'" title="Titel des Entwurfs"> <select id="bkfi" title="Firma (für das geplante Angebot in der Kundenreise)"><option value="">(keine Firma)</option>'+F.map(f=>'<option value="'+esc(f.id)+'"'+(f.id===BK.firma?' selected':'')+'>'+esc(firmenName(f))+'</option>').join('')+'</select></div>'+
-  (BK.pos.length?'<div class="tw"><table><tr><th>Pos</th><th>Produkt / Leistung</th><th>Modell</th><th class="r">Menge</th><th class="r">Einzelpreis €</th><th class="r">Summe</th><th></th></tr>'+BK.pos.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><i class="pk" style="background:'+POSTEN_ARTEN[p.art]+'"></i>'+esc(p.produkt+(p.bez&&p.bez!==p.produkt?' – '+p.bez:''))+'<div class="m">'+esc(p.art+(p.per?' · '+p.per:'')+(p.einheit?' · '+p.einheit:''))+(isFinite(p.med)?' · bisher Median '+esc(katEp(p.med))+(p.min!==p.max?' ('+esc(katEp(p.min))+' – '+esc(katEp(p.max))+')':''):'')+'</div></td><td>'+esc(p.spec)+'</td>'+
+  (BK.pos.length?'<div class="tw"><table><tr><th>Pos</th><th>Produkt / Leistung</th><th>Modell</th><th class="r">Menge</th><th class="r">Einzelpreis €</th><th class="r">Summe</th><th></th></tr>'+BK.pos.map((p,i)=>'<tr><td>'+(i+1)+'</td><td><i class="pk" style="background:'+POSTEN_ARTEN[p.art]+'"></i>'+esc(p.produkt+(p.bez&&p.bez!==p.produkt?' – '+p.bez:''))+'<div class="m">'+esc(p.art+(p.per?' · '+p.per:'')+(p.einheit?' · '+p.einheit:''))+(katZ(p.med)?' · bisher Median '+esc(katEp(p.med))+(p.min!==p.max?' ('+esc(katEp(p.min))+' – '+esc(katEp(p.max))+')':''):'')+'</div></td><td>'+esc(p.spec)+'</td>'+
    '<td class="r"><input type="number" step="any" data-i="'+i+'" data-f="mg" value="'+(+p.mg||0)+'"></td><td class="r"><input type="number" step="any" data-i="'+i+'" data-f="ep" value="'+(+p.ep||0)+'"'+(bkAbweichung(p)?' class="ab" title="Außerhalb der bisherigen Spanne ('+esc(katEp(p.min))+' – '+esc(katEp(p.max))+')"':'')+'>'+esc(eh(p))+'</td><td class="r">'+esc(katE(p.summe,2))+'</td><td><span class="w" data-w="'+i+'" title="Position entfernen">✕</span></td></tr>').join('')+'</table></div>':
    '<div class="m" style="margin:8px 0">Noch leer. Im Portfolio-Katalog einen Block anklicken und „＋ ins Angebot“ wählen.</div>')+
   (V.length?'<div class="vs">'+V.map((v,j)=>'<button data-v="'+j+'" title="Wartung zum gewählten Kauf-Produkt (bisheriger Median)">＋ Wartung '+esc(v.e.produkt)+' ('+esc(v.e.spec)+', '+esc(katEp(v.e.median))+')</button>').join(' ')+'</div>':'')+
@@ -2906,7 +2907,7 @@ function bkZeigen(){const el=$('bk');if(el.style.display==='none'&&!bkZeigen.auf
  $('bkjson').onclick=()=>fin2Laden(new Blob([JSON.stringify(bkJson(),null,1)],{type:'application/json'}),'angebotsentwurf.json');
  $('bkleer').onclick=()=>{BK.pos=[];BK.nl=0;bkMerken();bkZeigen();katRinge()};if(SHOP.auf){const sf=$('shf');if(sf)sf.value=BK.firma;shopListe()}}
 function bkOeffnen(){bkZeigen.auf=true;bkZeigen()}
-function bkCsv(){const S=bkSummen(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',z=v=>isFinite(v)?v.toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:2}):'';const f=N.find(n=>n.id===BK.firma);
+function bkCsv(){const S=bkSummen(),q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"',z=v=>katZ(v)?v.toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:2}):'';const f=N.find(n=>n.id===BK.firma);
  const L=[[q('Angebotsentwurf'),q(BK.titel)],[q('Firma'),q(f?firmenName(f):'')],[q('Datum'),q(katD(Date.now()))],[],
   ['Pos','Art','Portfolio','Produkt','Bezeichnung','Preismodell','Abrechnung','Einheit','Menge','Einzelpreis (€)','Summe (€)','bisher Median (€)','bisher min (€)','bisher max (€)'].map(q)];
  BK.pos.forEach((p,i)=>L.push([i+1,p.art,p.portfolio,p.produkt,p.bez,p.spec,p.per,p.einheit,z(+p.mg),z(+p.ep),z(p.summe),z(p.med),z(p.min),z(p.max)].map(q)));
