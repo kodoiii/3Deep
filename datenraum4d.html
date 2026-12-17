@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="147">
+<meta name="4deep-darstellung" content="148">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -250,7 +250,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 147 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 148 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1912,8 +1912,8 @@ function skyBlock(L,f,x,z){const C=Array.isArray(D.skyline.anteile)?D.skyline.an
   B.top=Math.max(y,yf+L*.7);SKY.ecken.push(new T.Vector3(x-w,0,z-w),new T.Vector3(x+w+L*9,B.top+L*2.5,z+w));xa=x+w+L*10.5});   /* Version 69 (Wunsch des Nutzers): Aufwandstürme näher zusammen (vorher L*15) */
  // Version 128 (Wunsch des Nutzers): dritter Turm = Summe der Zeitnachweise (Batches) der Firma: unten nicht abrechenbar (Frost, hell), darüber abgerechnet (dunkelgrün, glänzend),
  // oben noch nicht abgerechnet (hellgrün, matt). Quelle daten.bsBatches (Batches mit Billing Sheet).
- {const BB=D.bsBatches;let nab=0,abg=0,abA=0,off=0;if(BB)N.forEach(n=>{if(n.ty!=='tBS'||!BB[n.id]||firmaVon(n)!==f)return;BB[n.id].L.forEach(q=>{nab+=Math.max(0,q.aw-q.h);if(q.re&&q.au)abA+=q.h;else if(q.re)abg+=q.h;else off+=q.h})});
-  const S=nab+abg+abA+off;if(S>0){const TT=[['nicht abrechenbar',nab,'#cfe9d4','frost'],['abgerechnet',abg,'#2b8a3e','glanz'],['abgerechnet über Auftrag',abA,'#1c7c6c','glanz'],['nicht abgerechnet',off,'#8ce99a','matt']].filter(a=>a[1]>0),mh=L*1.6,Hb=L*7,HA=TT.map(a=>a[1]/S*Hb),w=L*2.2,x=xa,CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,L*.56,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:'Zeitnachweise (Summe)',teile:[]};SKY.bloecke.push(B);
+ {const BB=D.bsBatches;let nab=0,abg=0,abA=0,off=0;if(BB)N.forEach(n=>{if(n.ty!=='tBS'||!BB[n.id]||firmaVon(n)!==f)return;BB[n.id].L.forEach(q=>{nab+=Math.max(0,q.aw-q.h);if(q.re){const b=bswBezH(q);abg+=b;abA+=q.h-b}else off+=q.h})});   /* V148: abgerechnet = bezahlt + erlassen (Stunden-Äquivalente) */
+  const S=nab+abg+abA+off;if(S>0){const TT=[['nicht abrechenbar',nab,'#cfe9d4','frost'],['abgerechnet, bezahlt (≈)',abg,'#2b8a3e','glanz'],['abgerechnet, erlassen (≈)',abA,'#f08c00','matt'],['nicht abgerechnet',off,'#8ce99a','matt']].filter(a=>a[1]>0),mh=L*1.6,Hb=L*7,HA=TT.map(a=>a[1]/S*Hb),w=L*2.2,x=xa,CM=[];let y=0;HA.forEach(h=>{CM.push(y+h/2);y+=h});const YL=skyZeilen(CM,L*.56,Hb);y=0;let yf=-1e9;skyLeiter(x,z,w,L,CM,YL);const B={x,z,Hb,S,w,titel:'Zeitnachweise (Summe)',teile:[]};SKY.bloecke.push(B);
    TT.forEach(([name,v,col,art],j)=>{const h=HA[j];
     const mat=art==='glanz'?new T.MeshPhysicalMaterial({color:col,roughness:.15,metalness:.1,clearcoat:1,clearcoatRoughness:.05}):art==='frost'?new T.MeshPhysicalMaterial({color:col,roughness:.85,transparent:true,opacity:.6}):new T.MeshStandardMaterial({color:col,roughness:1});
     const m=new T.Mesh(new T.BoxGeometry(w,h*.96,w),mat);m.position.set(x,y+h/2,z);m.castShadow=art!=='frost';m.receiveShadow=true;skyG.add(m);const ym=YL[j];yf=ym;
@@ -2028,10 +2028,12 @@ function bswAuswahl(F){return bswKandidaten(F).filter(n=>BSW.sel.has(n.id)).map(
 function bswOffen(x){return x.h>.005&&!x.re}
 // V147 (Wunsch des Nutzers): zweites Häkchen „nicht abrechenbar“ (BSW.nab). Ist eines der Häkchen gesetzt, entfallen abgerechnete Aufwände; gezeigt wird, was zu einem gesetzten Häkchen passt.
 function bswNab(x){return !x.re&&x.aw-x.h>.005}
-function bswFilter(){return !!(BSW.offen||BSW.nab)}
-function bswSichtbar(x){return !bswFilter()||BSW.offen&&bswOffen(x)||BSW.nab&&bswNab(x)}
-function bswFilterText(){return [BSW.offen?'noch nicht abgerechnet':'',BSW.nab?'nicht abrechenbar':''].filter(Boolean).join(' + ')}
-function bswAbr(x){return x.re?(x.au?'abgerechnet über Auftrag '+x.au+' ('+x.re+')':'abgerechnet in '+x.re):x.inRe?'in Rechnung '+x.inRe+' (Rechnung noch nicht abgeschlossen)':x.h>.005?'noch nicht abgerechnet':'nicht abrechenbar'}   // V146   // noch nicht abgerechnet: abrechenbare Stunden ohne Rechnung
+function bswErl(x){return !!x.re&&x.deck!=null&&x.deck<.995&&x.h>.005}   // V148: abgerechnet, aber (teilweise) erlassen
+function bswBezH(x){return x.re?x.h*(x.deck!=null?x.deck:1):0}
+function bswFilter(){return !!(BSW.offen||BSW.nab||BSW.erl)}
+function bswSichtbar(x){return !bswFilter()||BSW.offen&&bswOffen(x)||BSW.nab&&bswNab(x)||BSW.erl&&bswErl(x)}
+function bswFilterText(){return [BSW.offen?'noch nicht abgerechnet':'',BSW.nab?'nicht abrechenbar':'',BSW.erl?'erlassen':''].filter(Boolean).join(' + ')}
+function bswAbr(x){return x.re?(x.au?'abgerechnet über Auftrag '+x.au+' ('+x.re+')':'abgerechnet in '+x.re)+(x.deck!=null?' · bezahlt ≈ '+Math.round(x.deck*100)+' %':''):x.inRe?'in Rechnung '+x.inRe+' (Rechnung noch nicht abgeschlossen)':x.h>.005?'noch nicht abgerechnet':'nicht abrechenbar'}   // V146   // noch nicht abgerechnet: abrechenbare Stunden ohne Rechnung
 function bswHaupt(x){const k=Object.keys(x.wer);return k.sort((a,b)=>x.wer[b]-x.wer[a])[0]||'ohne Ersteller'}
 function bswTipp(x){const nb=x.aw-x.h;return x.nr+' · '+bswD(x.t)+' · '+bswH(x.aw)+' Arbeitszeit'+(nb>.005?' ('+bswH(x.h)+' abrechenbar)':'')+' · '+Object.keys(x.wer).join(', ')+' · '+bswAbr(x)+' · '+x.bs}
 // Aufbau im Layout „Kundenreise“ (aus reise()): liefert die hintere/vordere Kante des Teppichs
@@ -2081,10 +2083,10 @@ function bswZeigen(){const el=$('bsw');if(!el)return;const K=layout==='reise'&&S
  const B=D.bsBatches,mehrF=new Set(K.map(firmaVon)).size>1,A=bswAuswahl(SKY.F),fa=new Map(A.map(a=>[a.n.id,a.farbe]));let h='<div class="k" id="bswk" title="Auf- und zuklappen">'+(BSW.zu?'▸':'▾')+' Billing Sheets <small>'+(A.length?A.length+' gewählt · zweiter Teppich vorn':'wählen → Batches auf einem zweiten Teppich')+'</small></div>';
  if(!BSW.zu){let fz=null;h+='<div class="l">';K.forEach(n=>{const r=B[n.id],f=firmenName(firmaVon(n));if(mehrF&&f!==fz){fz=f;h+='<div class="f">'+esc(f||'ohne Firma')+'</div>'}
    const aw=r.L.reduce((a,x)=>a+x.aw,0);h+='<label><input type="checkbox" data-bs="'+esc(n.id)+'"'+(BSW.sel.has(n.id)?' checked':'')+'><i style="background:'+bswFarbe(n.id)+(fa.get(n.id)?'':';opacity:.35')+'"></i>'+esc(r.nr)+(r.titel?' · '+esc(r.titel.slice(0,40)):'')+' <small>'+bswH(aw)+' · '+r.L.length+'</small></label>'});
-  h+='</div>'+(A.length?'<div class="b"><button id="bswn">keine</button>'+(K.length>1?'<button id="bswa">alle</button>':'')+'</div>'+'<label style="margin:2px 0 4px"><input type="checkbox" id="bswo"'+(BSW.offen?' checked':'')+'>nur noch nicht abgerechnet <small>(offen: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswOffen).reduce((u,x)=>u+x.h,0),0))+')</small></label><label style="margin:0 0 4px"><input type="checkbox" id="bswb"'+(BSW.nab?' checked':'')+'>nicht abrechenbar <small>(ohne Rechnung: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswNab).reduce((u,x)=>u+x.aw-x.h,0),0))+')</small></label><div class="m" style="opacity:.7;margin:0 0 4px">'+(bswFilter()?'abgerechnete Aufwände ausgeblendet · ':'')+'Säule = ein Zeitnachweis, Höhe = Arbeitszeit · Rechtsklick = Profilkarte</div>'+bswStatistik(A):(K.length>1?'<div class="b"><button id="bswa">alle</button></div>':''))}
+  h+='</div>'+(A.length?'<div class="b"><button id="bswn">keine</button>'+(K.length>1?'<button id="bswa">alle</button>':'')+'</div>'+'<label style="margin:2px 0 4px"><input type="checkbox" id="bswo"'+(BSW.offen?' checked':'')+'>nur noch nicht abgerechnet <small>(offen: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswOffen).reduce((u,x)=>u+x.h,0),0))+')</small></label><label style="margin:0 0 4px"><input type="checkbox" id="bswb"'+(BSW.nab?' checked':'')+'>nicht abrechenbar <small>(ohne Rechnung: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswNab).reduce((u,x)=>u+x.aw-x.h,0),0))+')</small></label><label style="margin:0 0 4px"><input type="checkbox" id="bswe"'+(BSW.erl?' checked':'')+'>erlassen <small>(abgerechnet, nicht bezahlt: ≈ '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswErl).reduce((u,x)=>u+x.h-bswBezH(x),0),0))+')</small></label><div class="m" style="opacity:.7;margin:0 0 4px">'+(bswFilter()?(BSW.erl?'bezahlte':'abgerechnete')+' Aufwände ausgeblendet · ':'')+'Säule = ein Zeitnachweis, Höhe = Arbeitszeit · Rechtsklick = Profilkarte</div>'+bswStatistik(A):(K.length>1?'<div class="b"><button id="bswa">alle</button></div>':''))}
  el.innerHTML=h;el.style.display='block';$('bswk').onclick=()=>{BSW.zu=!BSW.zu;bswZeigen()};
  el.querySelectorAll('input[data-bs]').forEach(c=>c.onchange=()=>{if(c.checked)BSW.sel.add(c.dataset.bs);else BSW.sel.delete(c.dataset.bs);bswNeu()});
- const ko=$('bswo');if(ko)ko.onchange=()=>{BSW.offen=ko.checked;bswNeu()};const kb=$('bswb');if(kb)kb.onchange=()=>{BSW.nab=kb.checked;bswNeu()};const kn=$('bswn'),ka=$('bswa');if(kn)kn.onclick=()=>{BSW.sel.clear();bswNeu()};if(ka)ka.onclick=()=>{K.forEach(n=>BSW.sel.add(n.id));bswNeu()}}
+ const ko=$('bswo');if(ko)ko.onchange=()=>{BSW.offen=ko.checked;bswNeu()};const kb=$('bswb');if(kb)kb.onchange=()=>{BSW.nab=kb.checked;bswNeu()};const ke=$('bswe');if(ke)ke.onchange=()=>{BSW.erl=ke.checked;bswNeu()};const kn=$('bswn'),ka=$('bswa');if(kn)kn.onclick=()=>{BSW.sel.clear();bswNeu()};if(ka)ka.onclick=()=>{K.forEach(n=>BSW.sel.add(n.id));bswNeu()}}
 function bswNeu(){setzeLayout('reise',false);bswKamera()}
 // Kamera auf den zweiten Teppich (Zeitraum der Batches, mit Beschriftung links und dem Rand der letzten Firmenbahn); ohne Auswahl Gesamtansicht
 function bswKamera(){const R=SKY&&SKY.reise,t=R&&R.t2;if(!t){heim();return}const L=abstand(),W=t.xMax-t.xMin+L*17,P=[new T.Vector3(Math.max(R.xa-L*6,t.xMin-L*12-(innerWidth>900?W*.3:0)),0,t.z0-L*3),new T.Vector3(t.xMax+L*5,t.Ht,t.z1+L*2.5),new T.Vector3(t.xMin,t.Ht,t.z0)];
@@ -2092,7 +2094,7 @@ function bswKamera(){const R=SKY&&SKY.reise,t=R&&R.t2;if(!t){heim();return}const
 function bswStatistik(A){const L=[];A.forEach(a=>a.r.L.forEach(x=>{if(bswSichtbar(x))L.push(x)}));if(!L.length)return'';const aw=L.reduce((s,x)=>s+x.aw,0),hb=L.reduce((s,x)=>s+x.h,0),abg=L.filter(x=>x.re).reduce((s,x)=>s+x.h,0),ts=L.map(x=>x.t).filter(isFinite).sort((a,b)=>a-b);
  const W={},PR={},KU={};L.forEach(x=>{const s=Object.values(x.wer).reduce((a,b)=>a+b,0)||1;Object.keys(x.wer).forEach(k=>{const w=W[k]=W[k]||{aw:0,h:0,n:0};w.aw+=x.aw*x.wer[k]/s;w.h+=x.h*x.wer[k]/s;w.n++});if(x.pruefer)PR[x.pruefer]=(PR[x.pruefer]||0)+1;x.kunde.forEach(k=>KU[k]=(KU[k]||0)+1)});
  const tr=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>',pc=(x,g)=>g>0?' ('+Math.round(x/g*100)+' %)':'';
- let h='<div class="s"><table>'+tr('Batches',L.length+' · Ø '+bswH(aw/L.length))+tr('Arbeitszeit',bswH(aw))+tr('abrechenbar',bswH(hb)+pc(hb,aw))+(aw-hb>.005?tr('nicht abrechenbar',bswH(aw-hb)+pc(aw-hb,aw)):'')+(bswFilter()?(BSW.offen?tr('noch nicht abgerechnet',bswH(L.filter(bswOffen).reduce((s,x)=>s+x.h,0))):''):tr('davon abgerechnet',bswH(abg)+' · offen '+bswH(Math.max(0,hb-abg))))+tr('Zeitraum',ts.length?bswD(ts[0])+' – '+bswD(ts[ts.length-1]):'–');
+ let h='<div class="s"><table>'+tr('Batches',L.length+' · Ø '+bswH(aw/L.length))+tr('Arbeitszeit',bswH(aw))+tr('abrechenbar',bswH(hb)+pc(hb,aw))+(aw-hb>.005?tr('nicht abrechenbar',bswH(aw-hb)+pc(aw-hb,aw)):'')+(bswFilter()?(BSW.offen?tr('noch nicht abgerechnet',bswH(L.filter(bswOffen).reduce((s,x)=>s+x.h,0))):''):tr('davon abgerechnet',bswH(abg)+' · offen '+bswH(Math.max(0,hb-abg)))+(abg-L.reduce((q,x)=>q+bswBezH(x),0)>.005?tr('abgerechnet: bezahlt / erlassen','≈ '+bswH(L.reduce((q,x)=>q+bswBezH(x),0))+' / ≈ '+bswH(abg-L.reduce((q,x)=>q+bswBezH(x),0))):''))+tr('Zeitraum',ts.length?bswD(ts[0])+' – '+bswD(ts[ts.length-1]):'–');
  A.forEach(a=>{const La=a.r.L.filter(bswSichtbar),s=La.reduce((q,x)=>q+x.aw,0);if(a.r.soll>0||A.length>1)h+=tr('<i style="background:'+a.farbe+'"></i>'+esc(a.r.nr),bswH(s)+(a.r.soll>0&&!bswFilter()?' von '+bswH(a.r.soll)+' Soll ('+Math.round(s/a.r.soll*100)+' %)':'')+(isFinite(a.r.satz)?' · '+eur(La.reduce((q,x)=>q+x.h,0)*a.r.satz):''))});
  h+='</table><div class="u">Angelegt von (Ersteller)</div><table>'+Object.keys(W).sort((a,b)=>W[b].aw-W[a].aw).map(k=>tr(esc(k),bswH(W[k].aw)+pc(W[k].aw,aw)+' · '+W[k].n+' Batches')).join('')+'</table>';
  const pk=Object.keys(PR).sort((a,b)=>PR[b]-PR[a]),kk=Object.keys(KU).sort((a,b)=>KU[b]-KU[a]);
@@ -2499,8 +2501,8 @@ function crmZuDaten(busse,rels,opt){opt=opt||{};
  const kopf={};edges.forEach(e=>{if(e.type==='position')kopf[e.from]=byId[e.to]});
  nodes.forEach(n=>{const k=kopf[n.id];if(k&&k.start&&(!n.start||/^t(SII|CTI|OFI)$/.test(n.type)))n.start=k.start});
  crmAngebotAuftrag(nodes,edges,byId,rt);
- crmAbrechnung(nodes,edges,byId,rt);   /* V146: abgerechnet über Rechnungsposition oder (Projekt) über Auftrag */
  crmPosten(nodes,edges,byId);   /* V140: Angebots-, Auftrags- und Rechnungsposten nach Art (Kauf, Miete, Dienstleistung …), Summen am Kopf */
+ crmAbrechnung(nodes,edges,byId,rt);   /* V146/V148: abgerechnet über Rechnungsposition oder (Projekt) über Auftrag; bezahlt/erlassen (braucht die Postenarten) */
  const vorher=crmFaktenVorher(nodes,edges,byId);   // Version 24: Batch-Daten vor dem Bündeln
  crmAnteile(nodes,edges,byId);const bsBatches=crmBsBatches(nodes,edges,byId);   /* Version 127: Einzelbatches je Billing Sheet vor dem Bündeln merken (zweiter Teppich der Kundenreise) */
  if(!opt.einzeln)crmBuendeln(nodes,edges,byId,rt,types);else{crmAnteile(nodes,edges,byId);nodes.forEach(n=>{if(n.anteile)n.meta.Ressourcen=crmAnteilText(n.anteile,byId);if(n.anteileKunde)n.meta['Für Kundenpersonen']=crmAnteilText(n.anteileKunde,byId)})}
@@ -2591,15 +2593,34 @@ function crmAbrechnung(nodes,edges,byId,rt){const fertig=n=>!!n&&/^finished$/i.t
  nodes.forEach(c=>{const R=reAu[c.id];if(c.type!=='tCT'||!R)return;R.sort((a,b)=>(a.start||'').localeCompare(b.start||''));c.meta['Rechnungen zum Auftrag']=reTxt(R);
   const fe=R.filter(fertig).filter(s=>isFinite(s.betrag));if(fe.length)c.meta['Rechnungsbetrag (abgeschlossen)']=crmEu(fe.reduce((a,s)=>a+s.betrag,0))});
  nodes.forEach(b=>{if(b.type!=='tBS')return;const A=auVon[b.id]||[],R=[].concat(...A.map(a=>reAu[a.id]||[]));if(R.length)b.meta['Rechnungen zum Auftrag']=reTxt(R)});
- nodes.forEach(n=>{if(n.type!=='tBA')return;const h=isFinite(n._h)?n._h:0;
+ // V148 (Wunsch des Nutzers): Was hat der Kunde tatsächlich bezahlt? Wert = abrechenbare Stunden × Stundensatz des Billing Sheets.
+ // Weg 1: Betrag der Rechnungsposition, nach Stunden auf ihre Batches verteilt. Weg 2: Dienstleistung in den abgeschlossenen Rechnungen des Auftrags
+ // (Posten der Art Dienstleistung oder Sonstiges; Lizenzen = Kauf/Miete/Wartung, Hardware, Kurse, Entfällt, Nachlass zählen nicht), verteilt auf alle
+ // abgeschlossenen Projektstunden des Auftrags, höchstens 100 %. Nachlass auf die ganze Rechnung anteilig. Rest = erlassen (anteilige Schätzung, daher „≈“).
+ const DL=/^(Dienstleistung|Sonstiges)$/,posVon={},baVon={};edges.forEach(e=>{const f=byId[e.from],t=byId[e.to];if(!f||!t)return;
+  if(e.type==='position'&&f.type==='tSII'&&t.type==='tSI')(posVon[t.id]=posVon[t.id]||[]).push(f);if(e.type==='abgerechnet'&&f.type==='tBA')(baVon[t.id]=baVon[t.id]||[]).push(f)});
+ const faktor=s=>{const P=s.posten;return P&&P.brutto>0&&isFinite(P.netto)&&P.netto>=0&&P.netto<P.brutto?P.netto/P.brutto:1};
+ const dlEu=s=>(posVon[s.id]||[]).filter(p=>DL.test(p.posArt||'')&&isFinite(p.betrag)&&p.betrag>0).reduce((a,p)=>a+p.betrag,0)*faktor(s);
+ const hv=n=>isFinite(n._h)&&n._h>0?n._h:0,satz=n=>{const b=bsVon[n.id];return b&&isFinite(b._satz)&&b._satz>0?b._satz:NaN},pz=x=>Math.round(x*100)+' %';
+ const geld=(n,bez)=>{const h=hv(n),w=h*satz(n);if(!(w>0)||!isFinite(bez))return;const d=Math.min(1,Math.max(0,bez/w));Object.assign(n._abr,{wert:w,bez:w*d,deck:d});
+  n.meta['Wert der Stunden']=crmEu(w)+' ('+crmH(h)+' × '+satz(n).toLocaleString('de-DE')+' €)';n.meta['Bezahlt']='≈ '+crmEu(w*d)+' ('+pz(d)+')';if(w*(1-d)>=.5)n.meta['Erlassen']='≈ '+crmEu(w*(1-d))+' ('+pz(1-d)+')'};
+ const pool={};
+ nodes.forEach(n=>{if(n.type!=='tBA')return;const h=hv(n);
   const si=[...new Set((sii[n.id]||[]).map(p=>kopf[p]).filter(Boolean))],fe=si.filter(fertig);
-  if(fe.length){n._abr={art:'rechnung',si:fe};n.meta.Abrechnung='abgerechnet in '+nrn(fe);return}
+  if(fe.length){n._abr={art:'rechnung',si:fe};n.meta.Abrechnung='abgerechnet in '+nrn(fe);
+   let bez=0;(sii[n.id]||[]).forEach(pid=>{const p=byId[pid],k=kopf[pid];if(!p||!fertig(k)||!isFinite(p.betrag))return;const S=(baVon[pid]||[]).reduce((a,b)=>a+hv(b),0);if(S>0)bez+=p.betrag*faktor(k)*h/S});geld(n,bez);return}
   if(si.length){n._abr={art:'inRechnung',si};n.meta.Abrechnung='in Rechnung '+nrn(si)+' (Rechnung noch nicht abgeschlossen)';return}
   n.meta.Abrechnung=h>.005?'noch nicht abgerechnet':'nicht abrechenbar';if(!(h>.005))return;
   const bs=bsVon[n.id];if(!bs||!/^proje[ck]t$/i.test(String((bs._d||{}).cSpec||'').trim()))return;
-  const A=auVon[bs.id]||[],R=[].concat(...A.map(a=>(reAu[a.id]||[]).filter(fertig)));if(!R.length)return;
-  if(fertig(n)){n._abr={art:'auftrag',si:R,au:A};n.meta.Abrechnung='abgerechnet über Auftrag '+nrn(A)+' ('+nrn(R)+')'}
-  else n.meta['Hinweis Abrechnung']='Auftrag '+nrn(A)+' hat schon Rechnungen ('+nrn(R)+'); Batch ist „'+stt(n)+'“ und zählt daher noch nicht als abgerechnet'})}
+  const A=auVon[bs.id]||[],R0=[].concat(...A.map(a=>(reAu[a.id]||[]).filter(fertig)));if(!R0.length)return;
+  const R=R0.filter(s=>dlEu(s)>0);
+  if(!R.length){n.meta['Hinweis Abrechnung']='Auftrag '+nrn(A)+' hat nur Rechnungen ohne Dienstleistung ('+nrn(R0)+': Lizenzen, Hardware o. Ä.) – Stunden nicht berechnet';return}
+  if(fertig(n)){n._abr={art:'auftrag',si:R,au:A};n.meta.Abrechnung='abgerechnet über Auftrag '+nrn(A)+' ('+nrn(R)+')';const k=A.map(a=>a.id).join('|');(pool[k]=pool[k]||{R,L:[]}).L.push(n)}
+  else n.meta['Hinweis Abrechnung']='Auftrag '+nrn(A)+' hat schon Rechnungen mit Dienstleistung ('+nrn(R)+'); Batch ist „'+stt(n)+'“ und zählt daher noch nicht als abgerechnet'});
+ Object.values(pool).forEach(P=>{const dl=P.R.reduce((a,s)=>a+dlEu(s),0),W=P.L.reduce((a,n)=>a+hv(n)*satz(n),0);if(!(W>0))return;const d=Math.min(1,dl/W);P.L.forEach(n=>{geld(n,hv(n)*satz(n)*d);n._abr.dl=dl;n._abr.W=W})});
+ // Summen an Billing Sheet und Auftrag
+ const sum={};nodes.forEach(n=>{if(n.type!=='tBA'||!n._abr||!(n._abr.wert>0))return;const b=bsVon[n.id];if(!b)return;[b,...(n._abr.au||auVon[b.id]||[])].forEach(z=>{const s=sum[z.id]=sum[z.id]||{w:0,b:0,dl:null};s.w+=n._abr.wert;s.b+=n._abr.bez;if(n._abr.dl!=null&&z.type==='tCT')s.dl=n._abr.dl})});
+ Object.keys(sum).forEach(id=>{const z=byId[id],s=sum[id];z.meta['Abgerechnete Stunden: Wert']=crmEu(s.w);z.meta['Abgerechnete Stunden: bezahlt']='≈ '+crmEu(s.b)+' ('+pz(s.b/s.w)+')';if(s.w-s.b>=.5)z.meta['Abgerechnete Stunden: erlassen']='≈ '+crmEu(s.w-s.b)+' ('+pz(1-s.b/s.w)+')';if(s.dl!=null)z.meta['Dienstleistung in Rechnungen (Auftrag)']=crmEu(s.dl)})}
 // Version 21: Batches bündeln – abgerechnete je Rechnung (seit Version 22 je Rechnung und Billing Sheet), übrige je Billing Sheet und Monat
 // Version 127 (Wunsch des Nutzers): Batches (tBA) je Billing Sheet (tBS) als kleine Liste für den zweiten Teppich der Kundenreise – auch wenn die Batches später gebündelt werden.
 // Je Batch: Nummer, Datum, abrechenbare Stunden h, Arbeitszeit aw, Ersteller (Ressourcen tRS, Feld anteile), Kundenpersonen, Prüfer, Rechnung (über die Rechnungsposition).
@@ -2609,7 +2630,7 @@ function crmBsBatches(nodes,edges,byId){const zuBS={},zuSII={},siiSI={},R={};
  nodes.forEach(n=>{if(n.type!=='tBA'||!zuBS[n.id])return;const b=byId[zuBS[n.id]];if(!b)return;const t=Date.parse(n.start);
   if(!R[b.id])R[b.id]={nr:b._nr,titel:String((b._d||{}).cTitle||'').trim(),satz:b._satz,soll:crmZahl((b._d||{}).cTargetHour),L:[]};
   let wer=namen(n.anteile);if(!Object.keys(wer).length){const v=n.meta.Verantwortlich;wer={[v?String(v).replace(/@.*$/,''):'ohne Ersteller']:isFinite(n._aw)?n._aw:0}}
-  R[b.id].L.push({id:n.id,nr:n._nr,bs:b._nr,bsId:b.id,meta:Object.assign({},n.meta),t:isFinite(t)?t:NaN,h:isFinite(n._h)?n._h:0,aw:isFinite(n._aw)?n._aw:(isFinite(n._h)?n._h:0),wer,kunde:Object.keys(namen(n.anteileKunde)),pruefer:n.meta['Prüfer']||'',st:n._st||'',re:n._abr&&n._abr.art!=='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',au:n._abr&&n._abr.art==='auftrag'?n._abr.au.map(q=>q._nr).join(', '):'',inRe:n._abr&&n._abr.art==='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',hinw:n.meta['Hinweis Abrechnung']||''})});
+  R[b.id].L.push({id:n.id,nr:n._nr,bs:b._nr,bsId:b.id,meta:Object.assign({},n.meta),t:isFinite(t)?t:NaN,h:isFinite(n._h)?n._h:0,aw:isFinite(n._aw)?n._aw:(isFinite(n._h)?n._h:0),wer,kunde:Object.keys(namen(n.anteileKunde)),pruefer:n.meta['Prüfer']||'',st:n._st||'',re:n._abr&&n._abr.art!=='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',au:n._abr&&n._abr.art==='auftrag'?n._abr.au.map(q=>q._nr).join(', '):'',inRe:n._abr&&n._abr.art==='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',hinw:n.meta['Hinweis Abrechnung']||'',deck:n._abr&&n._abr.deck!=null?n._abr.deck:null,wert:n._abr&&n._abr.wert||0})});
  Object.values(R).forEach(r=>r.L.sort((a,b)=>(a.t||0)-(b.t||0)));return R}
 // Version 39 (Wunsch des Nutzers, A): wer hat gearbeitet – je Zeitnachweis Stunden je Person/Ressource (Feld anteile {id: Stunden}; Arbeitszeit, sonst Stunden),
 // ohne Prüfer, Verantwortliche, Kontakte; mehrere Bearbeiter teilen sich die Stunden. Gebündelt: Summe, Attribut „Ressourcen“ mit Prozent, Linie zur Person dicker nach Anteil.
@@ -2631,7 +2652,7 @@ function crmBuendeln(nodes,edges,byId,rt,types){crmAnteile(nodes,edges,byId);con
   const z={id,type:'tZN',name:'Zeitnachweise '+(si?si._nr:g.mon)+(bs?' · '+bs._nr:''),meta:{Batches:String(g.L.length),Stunden:crmH(h).replace(' h',''),Arbeitszeit:crmH(aw).replace(' h',''),'Nicht abrechenbar':aw-h>.005?crmH(aw-h).replace(' h',''):'',Von:crmIso(ts[0]),Bis:crmIso(ts[ts.length-1])},
    stufe:g.L.every(n=>n.stufe==='kristall')?'kristall':'roh',_teile:g.L.map(n=>n.id),_h:h,_aw:aw,wert:h,_anz:g.L.length};
   [['anteile','Ressourcen'],['anteileKunde','Für Kundenpersonen']].forEach(([f,t])=>{const A={};g.L.forEach(n=>Object.entries(n[f]||{}).forEach(([id,h])=>A[id]=(A[id]||0)+h));if(Object.keys(A).length){z[f]=A;z.meta[t]=crmAnteilText(A,byId)}});
-  if(!z.meta['Nicht abrechenbar'])delete z.meta['Nicht abrechenbar'];  if(si)z.meta.Rechnung=si._nr;{const ab=(art)=>{const L=g.L.filter(n=>n._abr&&n._abr.art===art);return L.length?crmH(L.reduce((q,n)=>q+(isFinite(n._h)?n._h:0),0))+' · '+[...new Set([].concat(...L.map(n=>n._abr.si.map(q=>q._nr))))].join(', '):''};const ua=ab('auftrag'),ir=ab('inRechnung');if(ua)z.meta['Abgerechnet über Auftrag']=ua;if(ir)z.meta['In Rechnung (nicht abgeschlossen)']=ir}   /* V146 */if(bs)z.meta['Billing Sheet']=bs._nr;const pk=Object.keys(pr).sort((a,b)=>pr[b]-pr[a]);if(pk.length)z.meta['Prüfer']=pk.slice(0,3).join(', ');
+  if(!z.meta['Nicht abrechenbar'])delete z.meta['Nicht abrechenbar'];  if(si)z.meta.Rechnung=si._nr;{const ab=(art)=>{const L=g.L.filter(n=>n._abr&&n._abr.art===art);return L.length?crmH(L.reduce((q,n)=>q+(isFinite(n._h)?n._h:0),0))+' · '+[...new Set([].concat(...L.map(n=>n._abr.si.map(q=>q._nr))))].join(', '):''};const ua=ab('auftrag'),ir=ab('inRechnung');if(ua)z.meta['Abgerechnet über Auftrag']=ua;if(ir)z.meta['In Rechnung (nicht abgeschlossen)']=ir;const gw=g.L.filter(n=>n._abr&&n._abr.wert>0),W=gw.reduce((q,n)=>q+n._abr.wert,0),Bz=gw.reduce((q,n)=>q+n._abr.bez,0);if(W>0){z.meta['Bezahlt']='≈ '+crmEu(Bz)+' von '+crmEu(W)+' ('+Math.round(Bz/W*100)+' %)';if(W-Bz>=.5)z.meta['Erlassen']='≈ '+crmEu(W-Bz)}}   /* V148 */   /* V146 */if(bs)z.meta['Billing Sheet']=bs._nr;const pk=Object.keys(pr).sort((a,b)=>pr[b]-pr[a]);if(pk.length)z.meta['Prüfer']=pk.slice(0,3).join(', ');
   if(ts.length)z.start=new Date(ts[0]).toISOString();nodes.push(z);byId[id]=z;g.L.forEach(n=>neu[n.id]=id);
   if(si)edges.push({from:id,to:si.id,type:rt('zn_rechnung',{label:'Zeitnachweise der Rechnung',color:'#2fb36d',hierarchy:true})})});
  const ges=new Set(),E2=[];edges.forEach(e=>{if(e.type==='abgerechnet'&&neu[e.from])return;const f=neu[e.from]||e.from,t=neu[e.to]||e.to;if(f===t)return;const k=f+'|'+t+'|'+e.type;if(ges.has(k))return;ges.add(k);E2.push(Object.assign({},e,{from:f,to:t}))});
