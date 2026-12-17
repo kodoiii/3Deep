@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="146">
+<meta name="4deep-darstellung" content="147">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -250,7 +250,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 146 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 147 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1924,12 +1924,14 @@ function skyBlock(L,f,x,z){const C=Array.isArray(D.skyline.anteile)?D.skyline.an
    Turm links = Summe der Posten vor Abzügen, Abschnitte je Art streng linear (Kauf, Wartung, Miete, Dienstleistung …); Spalte rechts von oben nach unten =
    Abzüge im selben Maßstab (Entfällt = negative Mengen, Nachlass als €-Posten, Nachlass aus %-Posten/Sondernachlass = Rest bis zum Angebotswert);
    goldene Linie = Angebotswert. Davor die einzelnen Posten je Art in Reihen, Volumen nach Betrag. */
-let POSTEN_AUF=null;const POSTEN_REIHE=['Kauf','Wartung','Miete','Dienstleistung','Kurs','Hardware','Sonstiges','Entfällt','Nachlass'];
+let POSTEN_AUF=null,POSTEN_ANS='';   /* V147: Ansicht (skyline/reise), in der der Postenturm aufgeklappt wurde */
+const POSTEN_REIHE=['Kauf','Wartung','Miete','Dienstleistung','Kurs','Hardware','Sonstiges','Entfällt','Nachlass'];
 function postenVon(kopf){const P=[];E.forEach(k=>{if(k.e.type==='position'&&k.b===kopf&&/^t(OFI|CTI|SII)$/.test(k.a.ty))P.push(k.a)});return P}
 function postenKlick(n){if(!n||!(layout==='skyline'||layout==='reise')||!SKY||!n.o.posten||!postenVon(n).length)return false;
- POSTEN_AUF=POSTEN_AUF===n.id?null:n.id;nutzerSteuert();setzeLayout(layout,false);
+ POSTEN_AUF=POSTEN_AUF===n.id?null:n.id;POSTEN_ANS=layout;nutzerSteuert();setzeLayout(layout,false);
  const P=POSTEN_AUF&&SKY&&SKY.posten?SKY.posten.ecken:null;if(P){const z=heimZiel(P.map(p=>({ziel:p,r:abstand()})));if(z){K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true}}else heim();neu();return true}
-function postenTurm(L){if(!SKY)return;SKY.posten=null;if(!POSTEN_AUF)return;const kopf=N.find(n=>n.id===POSTEN_AUF);if(!kopf||kopf.skyAus||!kopf.o.posten)return;
+function postenTurm(L){if(!SKY)return;SKY.posten=null;if(POSTEN_AUF&&POSTEN_ANS!==layout)POSTEN_AUF=null;   /* V147: Wechsel Skyline ↔ Kundenreise klappt den Turm zu */
+ if(!POSTEN_AUF)return;const kopf=N.find(n=>n.id===POSTEN_AUF);if(!kopf||kopf.skyAus||!kopf.o.posten)return;
  const P=postenVon(kopf).filter(n=>!typAus[n.ty]),pd=kopf.o.posten,brutto=pd.brutto;if(!P.length||!(brutto>0))return;
  const zMax=Math.max(...SKY.ecken.map(v=>v.z),kopf.ziel.z),x=kopf.ziel.x,z=zMax+L*3.5,Hb=L*8,w=L*2.2,sk=v=>Math.abs(v)/brutto*Hb,eur0=v=>Math.round(v).toLocaleString('de-DE')+' €';
  const box=(bx,y0,hh,bz,col,op,ww)=>{if(!(hh>0))return;const m=new T.Mesh(new T.BoxGeometry(ww||w,hh*.97,ww||w),new T.MeshStandardMaterial({color:col,roughness:.4,metalness:.05,transparent:op<1,opacity:op}));m.position.set(bx,y0+hh/2,bz);m.castShadow=m.receiveShadow=true;skyG.add(m)};
@@ -2011,7 +2013,7 @@ function reiseBeschriften(){const R=SKY&&SKY.reise;if(!R)return;postenBeschrifte
  SKY.info.forEach(I=>{if(!R.kopf){marke(firmenName(I.f),R.xa-L*6,I.f.r*2+L*1.2,I.zb,hh*1.2,'#10203c').center.set(.5,.5);marke('Umsatz '+eur(I.u),R.xa-L*6,I.f.r*2+L*.45,I.zb,hh*.75,'#2a3b5c').center.set(.5,.5)}
   R.typen.forEach((t,r)=>marke((TY[t]||{}).label||t,R.xa-L*1,L*.12+hh*.4,/* V130: über dem Teppich, nicht mehr unten abgeschnitten */I.zs+L*.6+r*R.sp,hh*.75,'#4a5a75').center.set(1,.5))});
  SKY.sammel.forEach(g=>{marke(g.txt,g.x,g.h+L*.5,g.z,hh*.85,'#1f6b38').center.set(.5,.5)});
- legendeOben(esc('Kundenreise · je Firma eine Bahn · Säulen = Umsatz je Quartal · Spuren = Objekte am Datum'+((D.skyline.reiseOhne||[]).length?' (ohne '+D.skyline.reiseOhne.map(t=>(TY[t]||{}).label||t).join(', ')+')':'')+' · ⚠ = Hinweise der Handlungsliste'+(R.t2?' · vorn: Batches der gewählten Billing Sheets (Höhe = Arbeitszeit'+(BSW.offen?', nur noch nicht abgerechnet':'')+')':'')));if(R.t2)reiseTeppich2Beschriften(R,L,hh)}
+ legendeOben(esc('Kundenreise · je Firma eine Bahn · Säulen = Umsatz je Quartal · Spuren = Objekte am Datum'+((D.skyline.reiseOhne||[]).length?' (ohne '+D.skyline.reiseOhne.map(t=>(TY[t]||{}).label||t).join(', ')+')':'')+' · ⚠ = Hinweise der Handlungsliste'+(R.t2?' · vorn: Batches der gewählten Billing Sheets (Höhe = Arbeitszeit'+(bswFilter()?', nur '+bswFilterText():'')+')':'')));if(R.t2)reiseTeppich2Beschriften(R,L,hh)}
 // ---------- Version 127 (Wunsch des Nutzers): Kundenreise mit zweitem Teppich für Billing Sheets ----------
 // Feld oben links („Billing Sheets“) bzw. Knopf in der Profilkarte eines Billing Sheets: gewählte Billing Sheets zeigen ihre einzelnen Batches (daten.bsBatches, beim CRM-Import gemerkt)
 // auf einem zweiten Teppich vor den Firmenbahnen, gleiche Zeitachse. Eine Spur je Ersteller (Ressource), Säule je Batch (Höhe = Arbeitszeit, unten abrechenbar in der Farbe des
@@ -2024,12 +2026,17 @@ function bswKandidaten(F){const B=D&&D.bsBatches;if(!B)return[];const fs=new Set
  return N.filter(n=>n.ty==='tBS'&&B[n.id]&&B[n.id].L.length&&(!fs.size||fs.has(firmaVon(n)))).sort((a,b)=>(firmenName(firmaVon(a))||'').localeCompare(firmenName(firmaVon(b))||'')||(a.t0||0)-(b.t0||0))}
 function bswAuswahl(F){return bswKandidaten(F).filter(n=>BSW.sel.has(n.id)).map(n=>({n,r:D.bsBatches[n.id],farbe:bswFarbe(n.id)}))}
 function bswOffen(x){return x.h>.005&&!x.re}
+// V147 (Wunsch des Nutzers): zweites Häkchen „nicht abrechenbar“ (BSW.nab). Ist eines der Häkchen gesetzt, entfallen abgerechnete Aufwände; gezeigt wird, was zu einem gesetzten Häkchen passt.
+function bswNab(x){return !x.re&&x.aw-x.h>.005}
+function bswFilter(){return !!(BSW.offen||BSW.nab)}
+function bswSichtbar(x){return !bswFilter()||BSW.offen&&bswOffen(x)||BSW.nab&&bswNab(x)}
+function bswFilterText(){return [BSW.offen?'noch nicht abgerechnet':'',BSW.nab?'nicht abrechenbar':''].filter(Boolean).join(' + ')}
 function bswAbr(x){return x.re?(x.au?'abgerechnet über Auftrag '+x.au+' ('+x.re+')':'abgerechnet in '+x.re):x.inRe?'in Rechnung '+x.inRe+' (Rechnung noch nicht abgeschlossen)':x.h>.005?'noch nicht abgerechnet':'nicht abrechenbar'}   // V146   // noch nicht abgerechnet: abrechenbare Stunden ohne Rechnung
 function bswHaupt(x){const k=Object.keys(x.wer);return k.sort((a,b)=>x.wer[b]-x.wer[a])[0]||'ohne Ersteller'}
 function bswTipp(x){const nb=x.aw-x.h;return x.nr+' · '+bswD(x.t)+' · '+bswH(x.aw)+' Arbeitszeit'+(nb>.005?' ('+bswH(x.h)+' abrechenbar)':'')+' · '+Object.keys(x.wer).join(', ')+' · '+bswAbr(x)+' · '+x.bs}
 // Aufbau im Layout „Kundenreise“ (aus reise()): liefert die hintere/vordere Kante des Teppichs
 function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*Bz+Bz/2+L*2.2,alle=[];
- BT.forEach(b=>b.r.L.forEach(x=>{x.bs=x.bs||b.r.nr;if(!BSW.offen||bswOffen(x))alle.push({x,b})}));if(!alle.length)return null;   /* Version 129: Häkchen „nur noch nicht abgerechnet“ */
+ BT.forEach(b=>b.r.L.forEach(x=>{x.bs=x.bs||b.r.nr;if(bswSichtbar(x))alle.push({x,b})}));if(!alle.length)return null;   /* Version 129: Häkchen „nur noch nicht abgerechnet“ */
  const P=new Map();alle.forEach(({x})=>{const h=bswHaupt(x);if(!P.has(h))P.set(h,{name:h,aw:0,h:0,n:0});const p=P.get(h);p.aw+=x.aw;p.h+=x.h;p.n++});
  let rows=[...P.values()].sort((a,b)=>b.aw-a.aw);if(rows.length>12){const rest={name:'weitere ('+(rows.length-11)+')',aw:0,h:0,n:0,weitere:new Set()};rows.slice(11).forEach(r=>{rest.aw+=r.aw;rest.h+=r.h;rest.n+=r.n;rest.weitere.add(r.name)});rows=rows.slice(0,11).concat(rest)}
  const rowOf=x=>{const h=bswHaupt(x);let i=rows.findIndex(r=>r.name===h);if(i<0)i=rows.length-1;return i};
@@ -2050,7 +2057,7 @@ function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*B
  // hinten: Arbeitszeit je Quartal (Säulen) und aufgelaufene Arbeitszeit als Treppe gegen die Sollstunden
  const qs=new Array(nq).fill(0);alle.forEach(({x})=>{if(isFinite(x.t)){const q=quartal(x.t)-q0;if(q>=0&&q<nq)qs[q]+=x.aw}});const qmax=Math.max(1e-9,...qs),Hq=L*3,sq=[];
  qs.forEach((v,j)=>{if(!(v>0))return;const h=Math.max(L*.12,v/qmax*Hq),m=new T.Mesh(new T.BoxGeometry(Q*.6,h,L*.6),new T.MeshStandardMaterial({color:0x17a2a2,roughness:.4,transparent:true,opacity:.8}));m.position.set(xa+(j+.5)*Q,h/2,zSaeule);m.castShadow=true;skyG.add(m);sq.push({x:xa+(j+.5)*Q,h,txt:bswH(v)})});
- const soll=!BSW.offen&&BT.every(b=>b.r.soll>0)?BT.reduce((a,b)=>a+b.r.soll,0):0,sum=alle.reduce((a,{x})=>a+x.aw,0),sumH=alle.reduce((a,{x})=>a+x.h,0),Ht=L*4.2,ymax=Math.max(sum,soll)||1,yT=v=>L*.1+v/ymax*Ht;
+ const soll=!bswFilter()&&BT.every(b=>b.r.soll>0)?BT.reduce((a,b)=>a+b.r.soll,0):0,sum=alle.reduce((a,{x})=>a+x.aw,0),sumH=alle.reduce((a,{x})=>a+x.h,0),Ht=L*4.2,ymax=Math.max(sum,soll)||1,yT=v=>L*.1+v/ymax*Ht;
  const zeitL=alle.filter(a=>isFinite(a.x.t)).sort((a,b)=>a.x.t-b.x.t),seg=[];let cum=0,xv=xa;zeitL.forEach(({x})=>{const px=xT(x.t);seg.push([xv,cum,px,cum]);seg.push([px,cum,px,cum+x.aw]);cum+=x.aw;xv=px});seg.push([xv,cum,xe,cum]);
  const dk=L*.07,TM=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:0x0b5f63}),seg.length);TM.frustumCulled=false;
  seg.forEach(([xa1,y1,xb,y2],j)=>{const ya=yT(y1),yb=yT(y2);m4.makeScale(Math.max(dk,Math.abs(xb-xa1)+dk),Math.max(dk,Math.abs(yb-ya)+dk),dk);m4.setPosition((xa1+xb)/2,(ya+yb)/2,zTreppe);TM.setMatrixAt(j,m4)});skyG.add(TM);
@@ -2061,8 +2068,8 @@ function reiseTeppich2(BT,o){const {Bz,F,xa,xe,xT,q0,nq,Q,L}=o,z0=(F.length-1)*B
  /* V131 (Wunsch des Nutzers): je Zeile eine Personenfigur rechts neben den Batches, Kürzel und Stunden darüber */
  {const g0=geo('bust'),bb=(g0.boundingBox||(g0.computeBoundingBox(),g0.boundingBox)),fs=L*.95/Math.max(.01,bb.max.y-bb.min.y),pc=(TY.tRS||TY.tPE||{}).color||'#8a9099';
   rows.forEach((r,i)=>{const m=new T.Mesh(g0.clone(),new T.MeshStandardMaterial({color:r.weitere?'#b8c0cc':pc,roughness:.5,metalness:.05}));m.scale.setScalar(fs);m.position.set(xMax+L*2.2,L*.07-bb.min.y*fs,zr0+i*sp2+sp2/2);m.castShadow=m.receiveShadow=true;skyG.add(m);r.fy=L*.07+L*.95});}
- return{offen:!!BSW.offen,z0,z1,rows,sp2,zr0,zSaeule,zTreppe,sq,soll,sum,sumH,cumY:yT(sum),sollY:yT(soll),BT,n:alle.length,xMin,xMax,Ht}}
-function reiseTeppich2Beschriften(R,L,hh){const t=R.t2,tit=(t.BT.length===1?'Billing Sheet '+t.BT[0].r.nr+(t.BT[0].r.titel?' · '+t.BT[0].r.titel:''):t.BT.length+' Billing Sheets')+(t.offen?' · nur noch nicht abgerechnet':''),xl=Math.max(R.xa,t.xMin-L*1.2),zt=t.z1+L*3.4;
+ return{offen:bswFilter(),z0,z1,rows,sp2,zr0,zSaeule,zTreppe,sq,soll,sum,sumH,cumY:yT(sum),sollY:yT(soll),BT,n:alle.length,xMin,xMax,Ht}}
+function reiseTeppich2Beschriften(R,L,hh){const t=R.t2,tit=(t.BT.length===1?'Billing Sheet '+t.BT[0].r.nr+(t.BT[0].r.titel?' · '+t.BT[0].r.titel:''):t.BT.length+' Billing Sheets')+(t.offen?' · nur '+bswFilterText():''),xl=Math.max(R.xa,t.xMin-L*1.2),zt=t.z1+L*3.4;
  marke(tit,xl,L*1.5,zt,hh*1.15,'#0b5f63').center.set(1,.5);
  marke(t.n+' Batches · '+bswH(t.sum)+' Arbeitszeit · '+bswH(t.sumH)+' abrechenbar'+(t.soll>0?' · Soll '+bswH(t.soll)+' ('+Math.round(t.sum/t.soll*100)+' %)':''),xl,L*.5,zt,hh*.8,'#2a3b5c').center.set(1,.5);
  t.rows.forEach((r,i)=>{const sp=marke(r.name+' · '+bswH(r.aw),t.xMax+L*2.2,(r.fy||L*1.2)+L*.25,t.zr0+i*t.sp2+t.sp2/2,hh*.95,'#1d4a4c');sp.center.set(.5,0);sp.userData.entw=1;deckelSetzen(sp,22,12)});   /* V131: über der Personenfigur; entwirren() blendet verdeckte Schriften aus */   /* Version 128: rechts neben den Batches (links verdeckte das Feld die Namen), ganz über dem Boden */
@@ -2074,19 +2081,19 @@ function bswZeigen(){const el=$('bsw');if(!el)return;const K=layout==='reise'&&S
  const B=D.bsBatches,mehrF=new Set(K.map(firmaVon)).size>1,A=bswAuswahl(SKY.F),fa=new Map(A.map(a=>[a.n.id,a.farbe]));let h='<div class="k" id="bswk" title="Auf- und zuklappen">'+(BSW.zu?'▸':'▾')+' Billing Sheets <small>'+(A.length?A.length+' gewählt · zweiter Teppich vorn':'wählen → Batches auf einem zweiten Teppich')+'</small></div>';
  if(!BSW.zu){let fz=null;h+='<div class="l">';K.forEach(n=>{const r=B[n.id],f=firmenName(firmaVon(n));if(mehrF&&f!==fz){fz=f;h+='<div class="f">'+esc(f||'ohne Firma')+'</div>'}
    const aw=r.L.reduce((a,x)=>a+x.aw,0);h+='<label><input type="checkbox" data-bs="'+esc(n.id)+'"'+(BSW.sel.has(n.id)?' checked':'')+'><i style="background:'+bswFarbe(n.id)+(fa.get(n.id)?'':';opacity:.35')+'"></i>'+esc(r.nr)+(r.titel?' · '+esc(r.titel.slice(0,40)):'')+' <small>'+bswH(aw)+' · '+r.L.length+'</small></label>'});
-  h+='</div>'+(A.length?'<div class="b"><button id="bswn">keine</button>'+(K.length>1?'<button id="bswa">alle</button>':'')+'</div>'+'<label style="margin:2px 0 4px"><input type="checkbox" id="bswo"'+(BSW.offen?' checked':'')+'>nur noch nicht abgerechnet <small>(offen: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswOffen).reduce((u,x)=>u+x.h,0),0))+')</small></label><div class="m" style="opacity:.7;margin:0 0 4px">Säule = ein Zeitnachweis, Höhe = Arbeitszeit · Rechtsklick = Profilkarte</div>'+bswStatistik(A):(K.length>1?'<div class="b"><button id="bswa">alle</button></div>':''))}
+  h+='</div>'+(A.length?'<div class="b"><button id="bswn">keine</button>'+(K.length>1?'<button id="bswa">alle</button>':'')+'</div>'+'<label style="margin:2px 0 4px"><input type="checkbox" id="bswo"'+(BSW.offen?' checked':'')+'>nur noch nicht abgerechnet <small>(offen: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswOffen).reduce((u,x)=>u+x.h,0),0))+')</small></label><label style="margin:0 0 4px"><input type="checkbox" id="bswb"'+(BSW.nab?' checked':'')+'>nicht abrechenbar <small>(ohne Rechnung: '+bswH(A.reduce((q,a)=>q+a.r.L.filter(bswNab).reduce((u,x)=>u+x.aw-x.h,0),0))+')</small></label><div class="m" style="opacity:.7;margin:0 0 4px">'+(bswFilter()?'abgerechnete Aufwände ausgeblendet · ':'')+'Säule = ein Zeitnachweis, Höhe = Arbeitszeit · Rechtsklick = Profilkarte</div>'+bswStatistik(A):(K.length>1?'<div class="b"><button id="bswa">alle</button></div>':''))}
  el.innerHTML=h;el.style.display='block';$('bswk').onclick=()=>{BSW.zu=!BSW.zu;bswZeigen()};
  el.querySelectorAll('input[data-bs]').forEach(c=>c.onchange=()=>{if(c.checked)BSW.sel.add(c.dataset.bs);else BSW.sel.delete(c.dataset.bs);bswNeu()});
- const ko=$('bswo');if(ko)ko.onchange=()=>{BSW.offen=ko.checked;bswNeu()};const kn=$('bswn'),ka=$('bswa');if(kn)kn.onclick=()=>{BSW.sel.clear();bswNeu()};if(ka)ka.onclick=()=>{K.forEach(n=>BSW.sel.add(n.id));bswNeu()}}
+ const ko=$('bswo');if(ko)ko.onchange=()=>{BSW.offen=ko.checked;bswNeu()};const kb=$('bswb');if(kb)kb.onchange=()=>{BSW.nab=kb.checked;bswNeu()};const kn=$('bswn'),ka=$('bswa');if(kn)kn.onclick=()=>{BSW.sel.clear();bswNeu()};if(ka)ka.onclick=()=>{K.forEach(n=>BSW.sel.add(n.id));bswNeu()}}
 function bswNeu(){setzeLayout('reise',false);bswKamera()}
 // Kamera auf den zweiten Teppich (Zeitraum der Batches, mit Beschriftung links und dem Rand der letzten Firmenbahn); ohne Auswahl Gesamtansicht
 function bswKamera(){const R=SKY&&SKY.reise,t=R&&R.t2;if(!t){heim();return}const L=abstand(),W=t.xMax-t.xMin+L*17,P=[new T.Vector3(Math.max(R.xa-L*6,t.xMin-L*12-(innerWidth>900?W*.3:0)),0,t.z0-L*3),new T.Vector3(t.xMax+L*5,t.Ht,t.z1+L*2.5),new T.Vector3(t.xMin,t.Ht,t.z0)];
  nutzerSteuert();K.gier=-.12;K.nick=.55;const z=heimZiel(P.map(q=>({ziel:q,r:L*.5})));if(!z)return;K.zZiel.copy(z.c);K.zDist=z.d;K.flug=true;neu()}
-function bswStatistik(A){const L=[];A.forEach(a=>a.r.L.forEach(x=>{if(!BSW.offen||bswOffen(x))L.push(x)}));if(!L.length)return'';const aw=L.reduce((s,x)=>s+x.aw,0),hb=L.reduce((s,x)=>s+x.h,0),abg=L.filter(x=>x.re).reduce((s,x)=>s+x.h,0),ts=L.map(x=>x.t).filter(isFinite).sort((a,b)=>a-b);
+function bswStatistik(A){const L=[];A.forEach(a=>a.r.L.forEach(x=>{if(bswSichtbar(x))L.push(x)}));if(!L.length)return'';const aw=L.reduce((s,x)=>s+x.aw,0),hb=L.reduce((s,x)=>s+x.h,0),abg=L.filter(x=>x.re).reduce((s,x)=>s+x.h,0),ts=L.map(x=>x.t).filter(isFinite).sort((a,b)=>a-b);
  const W={},PR={},KU={};L.forEach(x=>{const s=Object.values(x.wer).reduce((a,b)=>a+b,0)||1;Object.keys(x.wer).forEach(k=>{const w=W[k]=W[k]||{aw:0,h:0,n:0};w.aw+=x.aw*x.wer[k]/s;w.h+=x.h*x.wer[k]/s;w.n++});if(x.pruefer)PR[x.pruefer]=(PR[x.pruefer]||0)+1;x.kunde.forEach(k=>KU[k]=(KU[k]||0)+1)});
  const tr=(a,b)=>'<tr><td>'+a+'</td><td>'+b+'</td></tr>',pc=(x,g)=>g>0?' ('+Math.round(x/g*100)+' %)':'';
- let h='<div class="s"><table>'+tr('Batches',L.length+' · Ø '+bswH(aw/L.length))+tr('Arbeitszeit',bswH(aw))+tr('abrechenbar',bswH(hb)+pc(hb,aw))+(aw-hb>.005?tr('nicht abrechenbar',bswH(aw-hb)+pc(aw-hb,aw)):'')+(BSW.offen?tr('noch nicht abgerechnet',bswH(hb)):tr('davon abgerechnet',bswH(abg)+' · offen '+bswH(Math.max(0,hb-abg))))+tr('Zeitraum',ts.length?bswD(ts[0])+' – '+bswD(ts[ts.length-1]):'–');
- A.forEach(a=>{const La=a.r.L.filter(x=>!BSW.offen||bswOffen(x)),s=La.reduce((q,x)=>q+x.aw,0);if(a.r.soll>0||A.length>1)h+=tr('<i style="background:'+a.farbe+'"></i>'+esc(a.r.nr),bswH(s)+(a.r.soll>0&&!BSW.offen?' von '+bswH(a.r.soll)+' Soll ('+Math.round(s/a.r.soll*100)+' %)':'')+(isFinite(a.r.satz)?' · '+eur(La.reduce((q,x)=>q+x.h,0)*a.r.satz):''))});
+ let h='<div class="s"><table>'+tr('Batches',L.length+' · Ø '+bswH(aw/L.length))+tr('Arbeitszeit',bswH(aw))+tr('abrechenbar',bswH(hb)+pc(hb,aw))+(aw-hb>.005?tr('nicht abrechenbar',bswH(aw-hb)+pc(aw-hb,aw)):'')+(bswFilter()?(BSW.offen?tr('noch nicht abgerechnet',bswH(L.filter(bswOffen).reduce((s,x)=>s+x.h,0))):''):tr('davon abgerechnet',bswH(abg)+' · offen '+bswH(Math.max(0,hb-abg))))+tr('Zeitraum',ts.length?bswD(ts[0])+' – '+bswD(ts[ts.length-1]):'–');
+ A.forEach(a=>{const La=a.r.L.filter(bswSichtbar),s=La.reduce((q,x)=>q+x.aw,0);if(a.r.soll>0||A.length>1)h+=tr('<i style="background:'+a.farbe+'"></i>'+esc(a.r.nr),bswH(s)+(a.r.soll>0&&!bswFilter()?' von '+bswH(a.r.soll)+' Soll ('+Math.round(s/a.r.soll*100)+' %)':'')+(isFinite(a.r.satz)?' · '+eur(La.reduce((q,x)=>q+x.h,0)*a.r.satz):''))});
  h+='</table><div class="u">Angelegt von (Ersteller)</div><table>'+Object.keys(W).sort((a,b)=>W[b].aw-W[a].aw).map(k=>tr(esc(k),bswH(W[k].aw)+pc(W[k].aw,aw)+' · '+W[k].n+' Batches')).join('')+'</table>';
  const pk=Object.keys(PR).sort((a,b)=>PR[b]-PR[a]),kk=Object.keys(KU).sort((a,b)=>KU[b]-KU[a]);
  if(pk.length)h+='<div class="u">Prüfer</div><table>'+pk.slice(0,5).map(k=>tr(esc(k),PR[k]+' Batches')).join('')+'</table>';
