@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="149">
+<meta name="4deep-darstellung" content="150">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -250,7 +250,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <div id="lg"></div>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 149 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 150 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -2033,7 +2033,7 @@ function bswBezH(x){return x.re?x.h*(x.deck!=null?x.deck:1):0}
 function bswFilter(){return !!(BSW.offen||BSW.nab||BSW.erl)}
 function bswSichtbar(x){return !bswFilter()||BSW.offen&&bswOffen(x)||BSW.nab&&bswNab(x)||BSW.erl&&bswErl(x)}
 function bswFilterText(){return [BSW.offen?'noch nicht abgerechnet':'',BSW.nab?'nicht abrechenbar':'',BSW.erl?'erlassen':''].filter(Boolean).join(' + ')}
-function bswAbr(x){return x.re?(x.au?'abgerechnet über Auftrag '+x.au+' ('+x.re+')':'abgerechnet in '+x.re)+(x.deck!=null?' · bezahlt ≈ '+Math.round(x.deck*100)+' %':''):x.inRe?'in Rechnung '+x.inRe+' (Rechnung noch nicht abgeschlossen)':x.h>.005?'noch nicht abgerechnet':'nicht abrechenbar'}   // V146   // noch nicht abgerechnet: abrechenbare Stunden ohne Rechnung
+function bswAbr(x){return x.re?(x.au?'abgerechnet über Auftrag '+x.au+' ('+x.re+')':'abgerechnet in '+x.re+(x.mon?' (über Monat)':''))+(x.deck!=null?' · bezahlt ≈ '+Math.round(x.deck*100)+' %':''):x.inRe?'in Rechnung '+x.inRe+' (Rechnung noch nicht abgeschlossen)':x.h>.005?'noch nicht abgerechnet':'nicht abrechenbar'}   // V146   // noch nicht abgerechnet: abrechenbare Stunden ohne Rechnung
 function bswHaupt(x){const k=Object.keys(x.wer);return k.sort((a,b)=>x.wer[b]-x.wer[a])[0]||'ohne Ersteller'}
 function bswTipp(x){const nb=x.aw-x.h;return x.nr+' · '+bswD(x.t)+' · '+bswH(x.aw)+' Arbeitszeit'+(nb>.005?' ('+bswH(x.h)+' abrechenbar)':'')+' · '+Object.keys(x.wer).join(', ')+' · '+bswAbr(x)+' · '+x.bs}
 // Aufbau im Layout „Kundenreise“ (aus reise()): liefert die hintere/vordere Kante des Teppichs
@@ -2618,6 +2618,21 @@ function crmAbrechnung(nodes,edges,byId,rt){const fertig=n=>!!n&&/^finished$/i.t
   if(fertig(n)){n._abr={art:'auftrag',si:R0,au:A};n.meta.Abrechnung='abgerechnet über Auftrag '+nrn(A)+' ('+nrn(R.length?R:R0)+')';if(!R.length)n.meta['Hinweis Abrechnung']='Rechnungen des Auftrags ('+nrn(R0)+') enthalten keine Dienstleistung (nur Lizenzen, Hardware o. Ä.) – Stunden nicht berechnet, also erlassen';
    A.forEach(a=>edges.push({from:n.id,to:a.id,type:rt('abgerechnet_auftrag',{label:'abgerechnet über Auftrag',color:'#2fb36d'})}));const k=A.map(a=>a.id).join('|');(pool[k]=pool[k]||{R0,L:[]}).L.push(n)}
   else n.meta['Hinweis Abrechnung']='Auftrag '+nrn(A)+' hat schon Rechnungen ('+nrn(R0)+(R.length?'':', ohne Dienstleistung')+'); Batch ist „'+stt(n)+'“ und zählt daher noch nicht als abgerechnet'});
+ // V150 (Wunsch des Nutzers): Weg 3 – Dienstleistungsrechnungen (oft Mindestbetrag/Mindestumsatz) ohne Positionen zu Batches, die im Feld „Auftrag“
+ // nur Billing Sheets nennen (BS…/DL…). Zuordnung über den Monat: Rechnungsmonat aus dem Titel („10/2021“), sonst PeriodeEnde/PeriodeStart, sonst Vormonat
+ // des Rechnungsdatums. Abgeschlossene, noch freie Batches desselben Billing Sheets vom Monat nach der vorigen solchen Rechnung bis zum Rechnungsmonat,
+ // höchstens drei Monate zurück. Gutschriften (negativer Betrag) zählen nicht. Betrag nach Stunden verteilt.
+ {const bsNr={};nodes.forEach(n=>{if(n.type==='tBS'&&n._nr)(bsNr[n._nr]=bsNr[n._nr]||[]).push(n)});const mon=t=>{const d=new Date(t);return d.getUTCFullYear()*12+d.getUTCMonth()},mTxt=m=>String(m%12+1).padStart(2,'0')+'/'+Math.floor(m/12);
+  const hatBa=s=>(posVon[s.id]||[]).some(p=>(baVon[p.id]||[]).length),proBs={};
+  nodes.forEach(s=>{if(s.type!=='tSI'||!fertig(s)||hatBa(s)||!(s.betrag>0))return;const refs=[...new Set(crmAuftragFeld(s._d).match(/\b(?:BS|DL)\d{6}\b/g)||[])].map(x=>bsNr[x]).filter(L=>L&&L.length===1).map(L=>L[0]);if(!refs.length)return;
+   const d=s._d||{},det={};(Array.isArray(d.cDetails)?d.cDetails:[]).forEach(x=>{if(x&&x.key)det[x.key]=x.value});const tm=String(d.cTitle||'').match(/\b(0?[1-9]|1[0-2])\/(20\d\d)\b/);
+   const M=tm?(+tm[2])*12+(+tm[1]-1):crmMs(det.PeriodeEnde)?mon(crmMs(det.PeriodeEnde)):crmMs(det.PeriodeStart)?mon(crmMs(det.PeriodeStart)):s.start?mon(Date.parse(s.start))-1:NaN;if(!isFinite(M))return;
+   refs.forEach(b=>(proBs[b.id]=proBs[b.id]||[]).push({s,M}))});
+  const zu=new Map();Object.keys(proBs).forEach(bid=>{const L=proBs[bid].sort((a,b)=>a.M-b.M);let vor=-Infinity;L.forEach(x=>{x.von=Math.max(vor+1,x.M-2);vor=Math.max(vor,x.M)});
+   nodes.forEach(n=>{if(n.type!=='tBA'||n._abr||!fertig(n)||!(hv(n)>.005)||!bsVon[n.id]||bsVon[n.id].id!==bid||!n.start)return;const m=mon(Date.parse(n.start)),x=L.find(x=>m>=x.von&&m<=x.M);if(!x)return;
+    if(!zu.has(x.s))zu.set(x.s,{x,L:[]});zu.get(x.s).L.push(n)})});
+  zu.forEach(({x,L},s)=>{const S=L.reduce((a,n)=>a+hv(n),0),eu=dlEu(s)>0?dlEu(s):s.betrag;L.forEach(n=>{n._abr={art:'monat',si:[s]};n.meta.Abrechnung='abgerechnet in '+(s._nr||s.id)+' (Zuordnung über Monat '+mTxt(x.M)+' und Billing Sheet)';
+    if(n.meta['Hinweis Abrechnung'])delete n.meta['Hinweis Abrechnung'];edges.push({from:n.id,to:s.id,type:rt('abgerechnet_monat',{label:'abgerechnet in (laut Monat und Billing Sheet der Rechnung)',color:'#2fb36d'})});geld(n,S>0?eu*hv(n)/S:NaN)})})}
  Object.values(pool).forEach(P=>{const dl=P.R0.reduce((a,s)=>a+dlEu(s),0),W=P.L.reduce((a,n)=>a+hv(n)*satz(n),0);if(!(W>0))return;const d=Math.min(1,dl/W);P.L.forEach(n=>{geld(n,hv(n)*satz(n)*d);n._abr.dl=dl;n._abr.W=W})});
  // Summen an Billing Sheet und Auftrag
  const sum={};nodes.forEach(n=>{if(n.type!=='tBA'||!n._abr||!(n._abr.wert>0))return;const b=bsVon[n.id];if(!b)return;[b,...(n._abr.au||auVon[b.id]||[])].forEach(z=>{const s=sum[z.id]=sum[z.id]||{w:0,b:0,dl:null};s.w+=n._abr.wert;s.b+=n._abr.bez;if(n._abr.dl!=null&&z.type==='tCT')s.dl=n._abr.dl})});
@@ -2631,7 +2646,7 @@ function crmBsBatches(nodes,edges,byId){const zuBS={},zuSII={},siiSI={},R={};
  nodes.forEach(n=>{if(n.type!=='tBA'||!zuBS[n.id])return;const b=byId[zuBS[n.id]];if(!b)return;const t=Date.parse(n.start);
   if(!R[b.id])R[b.id]={nr:b._nr,titel:String((b._d||{}).cTitle||'').trim(),satz:b._satz,soll:crmZahl((b._d||{}).cTargetHour),L:[]};
   let wer=namen(n.anteile);if(!Object.keys(wer).length){const v=n.meta.Verantwortlich;wer={[v?String(v).replace(/@.*$/,''):'ohne Ersteller']:isFinite(n._aw)?n._aw:0}}
-  R[b.id].L.push({id:n.id,nr:n._nr,bs:b._nr,bsId:b.id,meta:Object.assign({},n.meta),t:isFinite(t)?t:NaN,h:isFinite(n._h)?n._h:0,aw:isFinite(n._aw)?n._aw:(isFinite(n._h)?n._h:0),wer,kunde:Object.keys(namen(n.anteileKunde)),pruefer:n.meta['Prüfer']||'',st:n._st||'',re:n._abr&&n._abr.art!=='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',au:n._abr&&n._abr.art==='auftrag'?n._abr.au.map(q=>q._nr).join(', '):'',inRe:n._abr&&n._abr.art==='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',hinw:n.meta['Hinweis Abrechnung']||'',deck:n._abr&&n._abr.deck!=null?n._abr.deck:null,wert:n._abr&&n._abr.wert||0})});
+  R[b.id].L.push({id:n.id,nr:n._nr,bs:b._nr,bsId:b.id,meta:Object.assign({},n.meta),t:isFinite(t)?t:NaN,h:isFinite(n._h)?n._h:0,aw:isFinite(n._aw)?n._aw:(isFinite(n._h)?n._h:0),wer,kunde:Object.keys(namen(n.anteileKunde)),pruefer:n.meta['Prüfer']||'',st:n._st||'',re:n._abr&&n._abr.art!=='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',mon:!!(n._abr&&n._abr.art==='monat'),au:n._abr&&n._abr.art==='auftrag'?n._abr.au.map(q=>q._nr).join(', '):'',inRe:n._abr&&n._abr.art==='inRechnung'?n._abr.si.map(q=>q._nr).join(', '):'',hinw:n.meta['Hinweis Abrechnung']||'',deck:n._abr&&n._abr.deck!=null?n._abr.deck:null,wert:n._abr&&n._abr.wert||0})});
  Object.values(R).forEach(r=>r.L.sort((a,b)=>(a.t||0)-(b.t||0)));return R}
 // Version 39 (Wunsch des Nutzers, A): wer hat gearbeitet – je Zeitnachweis Stunden je Person/Ressource (Feld anteile {id: Stunden}; Arbeitszeit, sonst Stunden),
 // ohne Prüfer, Verantwortliche, Kontakte; mehrere Bearbeiter teilen sich die Stunden. Gebündelt: Summe, Attribut „Ressourcen“ mit Prozent, Linie zur Person dicker nach Anteil.
