@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="periculum-babylon" content="1">
+<title>PERICULUM – Babylon.js</title>
+<style>
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,sans-serif}
+canvas{display:block;width:100vw;height:100vh;outline:none}
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfe;background:#000;cursor:pointer;letter-spacing:.3em;font-weight:200;font-size:28px}
+#start small{margin-top:18px;font-size:13px;letter-spacing:.05em;opacity:.6}
+#info{position:fixed;left:10px;bottom:8px;color:#8fa;font:12px monospace;display:none;white-space:pre}
+</style>
+<script src="babylon.js"></script>
+<script src="babylonjs.materials.min.js"></script>
+<script src="periculum-texturen.js"></script>
+<script src="periculum-schrift.js"></script>
+<script src="periculum-musik.js"></script>
+</head><body>
+<canvas id="c"></canvas>
+<div id="start">PERICULUM<small>Laden …</small></div>
+<div id="info"></div>
+<audio id="musik" src="periculum-musik.mp3" preload="auto"></audio>
+<script>
+/* PERICULUM – Neufassung mit Babylon.js (30 s), gleiche Handlung und Musik wie beschwoerung4d.html.
+   Naturalistische Szenerie (Gelände mit Gras, Fels, Kiefern, Nebel, echte Milchstraße), zwei Beschwörende in Kapuzenroben,
+   Effekte: volumetrische Lichtstrahlen, Blitzbögen, Funken, Glut, Staub, Druckwelle, Hitzeflimmern, Schärfentiefe, Bloom, Filmkorn.
+   Live: Zeit aus der Musik. Bildweise: ?offline&w=1280&h=720 → FILM.bild(t) liefert JPEG (tools/film-rendern.js mit FILM_DATEI=periculum/periculum.html). */
+'use strict';
+var Q=new URLSearchParams(location.search),OFF=Q.has('offline'),W=+Q.get('w')||0,H=+Q.get('h')||0;
+var DAUER=30,AKKORD=22.206,TAU=Math.PI*2;
+var V3=BABYLON.Vector3,C3=BABYLON.Color3,C4=BABYLON.Color4;
+function cl(x,a,b){return x<a?a:x>b?b:x}
+function lin(t,a,b){return cl((t-a)/(b-a),0,1)}
+function sm(x){x=cl(x,0,1);return x*x*(3-2*x)}
+function eio(x){x=cl(x,0,1);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+function eout(x){x=cl(x,0,1);return 1-Math.pow(1-x,3)}
+function mix(a,b,u){return a+(b-a)*u}
+function huell(t,a,b,e,u){return sm(lin(t,a,a+e))*(1-sm(lin(t,b-u,b)))}
+function rng(seed){var s=seed>>>0||1;return function(){s^=s<<13;s>>>=0;s^=s>>>17;s^=s<<5;s>>>=0;return s/4294967296}}
+function v(x,y,z){return new V3(x,y,z)}
+function hash2(x,y){var h=Math.sin(x*127.1+y*311.7)*43758.5453;return h-Math.floor(h)}
+function vnoise(x,y){var ix=Math.floor(x),iy=Math.floor(y),fx=x-ix,fy=y-iy;fx=fx*fx*(3-2*fx);fy=fy*fy*(3-2*fy);
+  var a=hash2(ix,iy),b=hash2(ix+1,iy),c=hash2(ix,iy+1),d=hash2(ix+1,iy+1);return mix(mix(a,b,fx),mix(c,d,fx),fy)*2-1}
+function fbm2(x,y,o){var s=0,a=.5,f=1;for(var i=0;i<(o||4);i++){s+=a*vnoise(x*f,y*f);f*=2.03;a*=.5}return s}
+
+/* ---------- Gelände (wie beschwoerung4d.html): Plateau mit Brunnen, Abgrund davor, Berge dahinter ---------- */
+function kanteZ(x){return 9.3+1.1*fbm2(x*.09+3.1,1.7,3)+.35*Math.sin(x*.7)}
+function abgrund(x,z){var k=kanteZ(x);return sm(lin(z,k,k+5.5))*Math.exp(-Math.pow(x/48,2))*(1-sm(lin(z,70,110)))}
+function hoehe(x,z){var r=Math.hypot(x,z);
+  var berge=48*Math.exp(-(Math.pow((x+40)/22,2)+Math.pow((z+46)/19,2)))+31*Math.exp(-(Math.pow((x-44)/27,2)+Math.pow((z+32)/15,2)))
+           +20*Math.exp(-(Math.pow((x-4)/70,2)+Math.pow((z+105)/22,2)))+14*Math.exp(-(Math.pow((x+70)/30,2)+Math.pow((z+8)/26,2)));
+  var n=fbm2(x*.028,z*.028,5)*7+fbm2(x*.17,z*.17,3)*1.1;if(berge>2){var rg=1-Math.abs(fbm2(x*.06+4.2,z*.06-1.3,5));berge+=berge*(.32*rg*rg-.12)+berge*.06*fbm2(x*.25,z*.25,3)}
+  var grund=berge+n*(.4+.6*sm(lin(r,15,60)))+1.5*sm(lin(r,14,40));
+  var plat=1-sm(lin(r,9.5,17));
+  var h=mix(grund,fbm2(x*.5,z*.5,2)*.05+fbm2(x*1.3,z*1.3,2)*.04,plat);
+  var a=abgrund(x,z);
+  if(a>0){h-=a*27;var sch=a*(1-a)*4;h+=sch*(fbm2(x*.45,z*.45,4)*3.2+fbm2(x*1.6,z*1.6,3)*.9+.9*Math.sin(h*.9+fbm2(x*.2,z*.2,2)*4))}
+  return h}
+function neigung(x,z){var e=.25;var dx=hoehe(x+e,z)-hoehe(x-e,z),dz=hoehe(x,z+e)-hoehe(x,z-e);return 1/Math.sqrt(1+(dx*dx+dz*dz)/(4*e*e))} /* = Normalen-y */
+
+/* ---------- Motor, Szene ---------- */
+var CAN=document.getElementById('c');
+if(OFF){CAN.style.width=W+'px';CAN.style.height=H+'px'}
+var ENG=new BABYLON.Engine(CAN,true,{preserveDrawingBuffer:true,stencil:true,antialias:true},true);
+ENG.setHardwareScalingLevel(1);
+if(OFF){ENG.getCaps().parallelShaderCompile=null}
+var SZ=new BABYLON.Scene(ENG);SZ.useRightHandedSystem=true;
+SZ.clearColor=new C4(0,0,0,1);SZ.ambientColor=new C3(0,0,0);
+SZ.fogMode=BABYLON.Scene.FOGMODE_EXP2;SZ.fogDensity=.0042;SZ.fogColor=new C3(.016,.022,.04);
+SZ.skipPointerMovePicking=true;SZ.autoClear=true;
+var KAM=new BABYLON.FreeCamera('kam',v(0,7.5,29),SZ);KAM.minZ=.08;KAM.maxZ=2600;KAM.fovMode=BABYLON.Camera.FOVMODE_VERTICAL_FIXED;
+function groesse(){if(OFF){ENG.setSize(W,H)}else ENG.resize()}
+groesse();
+
+/* ---------- Texturen aus dem Programm ---------- */
+function leinwand(w,h,mal,name){var t=new BABYLON.DynamicTexture(name||'lw',{width:w,height:h},SZ,true);var x=t.getContext();mal(x,w,h);t.update(false);t.wrapU=t.wrapV=BABYLON.Texture.WRAP_ADDRESSMODE;return t}
+function hoeheZuNormal(src,w,h,staerke){var x=src.getContext('2d'),d=x.getImageData(0,0,w,h).data,o=new Uint8ClampedArray(w*h*4);
+  function g(i,j){i=(i+w)%w;j=(j+h)%h;return d[(j*w+i)*4]/255}
+  for(var j=0;j<h;j++)for(var i=0;i<w;i++){var dx=(g(i+1,j)-g(i-1,j))*staerke,dy=(g(i,j+1)-g(i,j-1))*staerke,l=Math.sqrt(dx*dx+dy*dy+1),k=(j*w+i)*4;
+    o[k]=(-dx/l*.5+.5)*255;o[k+1]=(dy/l*.5+.5)*255;o[k+2]=(1/l*.5+.5)*255;o[k+3]=255}
+  return o}
+function normalTex(w,h,mal,staerke,name){var c=document.createElement('canvas');c.width=w;c.height=h;mal(c.getContext('2d'),w,h);var px=hoeheZuNormal(c,w,h,staerke);
+  var t=new BABYLON.RawTexture(px,w,h,BABYLON.Engine.TEXTUREFORMAT_RGBA,SZ,true,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.name=name||'n';t.wrapU=t.wrapV=1;return t}
+function steinMal(x,w,h,basis,seed){var r=rng(seed);x.fillStyle=basis;x.fillRect(0,0,w,h);
+  for(var k=0;k<30;k++){var cx=r()*w,cy=r()*h,rr=40+r()*120,g=x.createRadialGradient(cx,cy,0,cx,cy,rr),c=(r()<.5?'0,0,0':'255,250,240');g.addColorStop(0,'rgba('+c+','+(.04+r()*.07)+')');g.addColorStop(1,'rgba('+c+',0)');x.fillStyle=g;x.fillRect(cx-rr,cy-rr,2*rr,2*rr)}
+  for(var i=0;i<w*h/14;i++){var gg=r();x.fillStyle='rgba('+(gg<.5?0:255)+','+(gg<.5?0:255)+','+(gg<.5?0:250)+','+(.03+r()*.06)+')';var s=1+r()*3;x.fillRect(r()*w,r()*h,s,s)}
+  for(var k2=0;k2<70;k2++){x.strokeStyle='rgba(0,0,0,'+(.08+r()*.12)+')';x.lineWidth=.6+r()*1.4;x.beginPath();var px=r()*w,py=r()*h;x.moveTo(px,py);for(var j=0;j<7;j++){px+=(r()-.5)*44;py+=(r()-.5)*44;x.lineTo(px,py)}x.stroke()}
+  /* Flechten */
+  for(var f=0;f<90;f++){x.fillStyle='rgba('+(110+r()*40|0)+','+(120+r()*30|0)+','+(80+r()*20|0)+','+(.05+r()*.08)+')';x.beginPath();x.arc(r()*w,r()*h,2+r()*10,0,TAU);x.fill()}}
+var STEIN=leinwand(512,512,function(x,w,h){steinMal(x,w,h,'#7d7a74',3)},'stein');
+var STEINN=normalTex(512,512,function(x,w,h){steinMal(x,w,h,'#808080',3)},6,'steinN');
+var STOFFN=normalTex(256,256,function(x,w,h){var r=rng(41);x.fillStyle='#808080';x.fillRect(0,0,w,h);
+  for(var i=0;i<w;i+=2){x.fillStyle='rgba(255,255,255,'+(.05+.05*Math.sin(i*.9))+')';x.fillRect(i,0,1,h)}
+  for(var j=0;j<h;j+=2){x.fillStyle='rgba(0,0,0,'+(.05+.04*Math.sin(j*1.3))+')';x.fillRect(0,j,w,1)}
+  for(var k=0;k<400;k++){x.fillStyle='rgba(0,0,0,'+(r()*.08)+')';x.fillRect(r()*w,r()*h,1+r()*3,1)}},3,'stoffN');
+var HAUTN=normalTex(128,128,function(x,w,h){var r=rng(5);x.fillStyle='#808080';x.fillRect(0,0,w,h);for(var i=0;i<1600;i++){x.fillStyle='rgba(0,0,0,'+r()*.12+')';x.fillRect(r()*w,r()*h,1,1)}},2,'hautN');
+var RUNEN=leinwand(2048,1024,function(x,w,h){x.fillStyle='#000';x.fillRect(0,0,w,h);var r=rng(77);x.strokeStyle='#fff';x.lineCap='round';x.lineJoin='round';
+  for(var i=0;i<18;i++){var cx=(i+.5)*w/18,cy=h*.64,s=h*.045;x.lineWidth=6;x.beginPath();x.moveTo(cx,cy-s);x.lineTo(cx,cy+s);
+    var n=2+(r()*3|0);for(var j=0;j<n;j++){var y0=cy-s+r()*2*s,dx=(r()<.5?-1:1)*s*.6;x.moveTo(cx,y0);x.lineTo(cx+dx,y0+(r()-.5)*s)}
+    if(r()<.4){x.moveTo(cx-s*.5,cy);x.arc(cx,cy,s*.5,Math.PI,0)}x.stroke()}
+  x.globalCompositeOperation='lighter';x.filter='blur(6px)';x.drawImage(x.canvas,0,0);x.filter='none'},'runen');
+var NEBELT=leinwand(512,512,function(x,w,h){var r=rng(5);x.fillStyle='#000';x.fillRect(0,0,w,h);for(var i=0;i<300;i++){var cx=r()*w,cy=r()*h,rr=30+r()*90;var g=x.createRadialGradient(cx,cy,0,cx,cy,rr);g.addColorStop(0,'rgba(255,255,255,.09)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;
+  for(var ox=-1;ox<=1;ox++)for(var oy=-1;oy<=1;oy++){x.save();x.translate(ox*w,oy*h);x.fillRect(cx-rr,cy-rr,2*rr,2*rr);x.restore()}}},'nebel');
+function kopie(dt,name){var c=dt.getContext().canvas,t=new BABYLON.DynamicTexture(name||dt.name,{width:c.width,height:c.height},SZ,true);t.getContext().drawImage(c,0,0);t.update(false);t.wrapU=t.wrapV=1;return t}
+function klon(t){return t instanceof BABYLON.DynamicTexture?kopie(t):t.clone()}
+function bildTex(url,name){var t=new BABYLON.Texture(url,SZ,false,false,BABYLON.Texture.TRILINEAR_SAMPLINGMODE);t.name=name;t.anisotropicFilteringLevel=8;return t}
+var GRAS_T=bildTex(PERITEX.gras,'gras'),ERDE_T=bildTex(PERITEX.erde,'erde'),FELS_N=bildTex(PERITEX.felsN,'felsN'),GRAS_N=bildTex(PERITEX.grasN,'grasN');
+
+/* ---------- Himmel: echte Milchstraße (Würfeltextur), Horizontschein ---------- */
+var MW=BABYLON.CubeTexture.CreateFromImages(['px','py','pz','nx','ny','nz'].map(function(k){return PERITEX['mw_'+k]}),SZ);
+BABYLON.Effect.ShadersStore.himmelVertexShader='precision highp float;attribute vec3 position;uniform mat4 world,viewProjection;varying vec3 vD;void main(){vD=position;vec4 p=viewProjection*world*vec4(position,1.);gl_Position=p.xyww;}';
+BABYLON.Effect.ShadersStore.himmelFragmentShader=[
+ 'precision highp float;varying vec3 vD;uniform samplerCube mw;uniform vec3 uE1,uE2,uE3;uniform float uHell,uBlitz;',
+ 'void main(){vec3 d=normalize(vD);float el=d.y;',
+ ' vec3 q=vec3(-dot(d,uE1),dot(d,uE2),-dot(d,uE3));vec3 s=textureCube(mw,q).rgb;s=mix(vec3(dot(s,vec3(.3,.5,.2))),s,.55);s=pow(s,vec3(1.6))*1.9;',
+ ' vec3 c=mix(vec3(.022,.03,.06),vec3(.004,.006,.016),smoothstep(-.02,.5,el));',
+ ' c+=vec3(.035,.04,.065)*exp(-max(el,0.)*10.);',
+ ' c+=s*smoothstep(-.03,.12,el)*uHell;',
+ ' c+=vec3(.25,.9,.4)*uBlitz*exp(-max(el,0.)*3.);',
+ ' c*=smoothstep(-.12,.0,el)*.9+.1;',
+ ' gl_FragColor=vec4(c,1.);}'].join('\n');
+var HIMMEL=BABYLON.MeshBuilder.CreateBox('himmel',{size:2000,sideOrientation:BABYLON.Mesh.BACKSIDE},SZ);HIMMEL.infiniteDistance=true;HIMMEL.isPickable=false;
+var HIMMAT=new BABYLON.ShaderMaterial('himmel',SZ,'himmel',{attributes:['position'],uniforms:['world','viewProjection','uE1','uE2','uE3','uHell','uBlitz'],samplers:['mw']});
+HIMMAT.backFaceCulling=false;HIMMAT.disableDepthWrite=true;HIMMAT.setTexture('mw',MW);HIMMAT.setFloat('uHell',1);HIMMAT.setFloat('uBlitz',0);
+(function(){/* galaktisches Zentrum (Würfel −x) hinter den Brunnen, etwas über den Horizont, Band schräg */
+  var gc=v(.35,-.12,-.93).normalize(),up=v(0,1,0),b=up.subtract(gc.scale(V3.Dot(up,gc))).normalize(),sd=V3.Cross(gc,b);
+  var w=-.6,b2=b.scale(Math.cos(w)).add(sd.scale(Math.sin(w))).normalize(),e3=V3.Cross(gc,b2);
+  HIMMAT.setVector3('uE1',gc);HIMMAT.setVector3('uE2',b2);HIMMAT.setVector3('uE3',e3)})();
+HIMMEL.material=HIMMAT;HIMMEL.renderingGroupId=0;
+
+/* ---------- Licht ---------- */
+var MOND=new BABYLON.DirectionalLight('mond',v(30,-38,-22).normalize(),SZ);MOND.position=v(-30,38,22);MOND.diffuse=new C3(.62,.7,.92);MOND.specular=new C3(.5,.6,.9);MOND.intensity=.75;
+MOND.shadowMinZ=1;MOND.shadowMaxZ=120;MOND.autoUpdateExtends=false;MOND.orthoLeft=-17;MOND.orthoRight=17;MOND.orthoTop=17;MOND.orthoBottom=-17;
+var HIMLICHT=new BABYLON.HemisphericLight('himmelslicht',v(0,1,0),SZ);HIMLICHT.diffuse=new C3(.1,.12,.19);HIMLICHT.groundColor=new C3(.015,.02,.02);HIMLICHT.specular=new C3(0,0,0);HIMLICHT.intensity=.4;
+var GRUENL=new BABYLON.PointLight('gruen',v(0,1.6,0),SZ);GRUENL.diffuse=new C3(.35,1,.45);GRUENL.specular=new C3(.3,.9,.4);GRUENL.intensity=0;GRUENL.range=22;
+var GRUENL2=new BABYLON.PointLight('gruen2',v(0,-2,10.6),SZ);GRUENL2.diffuse=new C3(.35,1,.45);GRUENL2.intensity=0;GRUENL2.range=12;
+var SCHATTEN=new BABYLON.ShadowGenerator(2048,MOND);SCHATTEN.usePercentageCloserFiltering=true;SCHATTEN.filteringQuality=BABYLON.ShadowGenerator.QUALITY_MEDIUM;SCHATTEN.bias=.0016;SCHATTEN.normalBias=.045;SCHATTEN.darkness=.15;
+var SCHATTEN2=new BABYLON.ShadowGenerator(1024,GRUENL);SCHATTEN2.usePoissonSampling=true;SCHATTEN2.bias=.004;SCHATTEN2.darkness=0;
+function wirft(m,beide){SCHATTEN.addShadowCaster(m);if(beide)SCHATTEN2.addShadowCaster(m)}
+
+/* ---------- Gelände-Meshes mit Mischtextur (Gras, Fels, Erde) ---------- */
+function gelaende(name,groesse,seg,cx,cz,loch,mischAufl){var P=[],N=[],UV=[],I=[],n=seg+1;
+  for(var j=0;j<n;j++)for(var i=0;i<n;i++){var x=cx-groesse/2+groesse*i/seg,z=cz-groesse/2+groesse*j/seg,y=hoehe(x,z);if(loch&&Math.abs(x)<35.5&&z>-31.5&&z<39.5)y-=3;P.push(x,y,z);UV.push(i/seg,j/seg)}
+  for(var j2=0;j2<seg;j2++)for(var i2=0;i2<seg;i2++){var a=j2*n+i2,b=a+1,c=a+n,d=c+1;if(!loch){var xm=P[a*3]+groesse/seg/2,zm=P[a*3+2]+groesse/seg/2;if(Math.abs(xm)<35.8&&zm>7.8&&zm<31.8&&abgrund(xm,zm)>.02)continue}I.push(a,b,c,b,d,c)}
+  BABYLON.VertexData.ComputeNormals(P,I,N);
+  var vd=new BABYLON.VertexData();vd.positions=P;vd.indices=I;vd.normals=N;vd.uvs=UV;var me=new BABYLON.Mesh(name,SZ);vd.applyToMesh(me);
+  /* Mischkarte: R = Gras, G = Fels, B = Erde */
+  var M=mischAufl,HG=new Float32Array((M+2)*(M+2)),zel=groesse/M;
+  for(var gj=0;gj<M+2;gj++)for(var gi=0;gi<M+2;gi++)HG[gj*(M+2)+gi]=hoehe(cx-groesse/2+zel*(gi-.5),cz-groesse/2+zel*(gj-.5));
+  var mk=leinwand(M,M,function(x){var im=x.createImageData(M,M);for(var jj=0;jj<M;jj++)for(var ii=0;ii<M;ii++){
+      var X=cx-groesse/2+groesse*(ii+.5)/M,Z=cz-groesse/2+groesse*(jj+.5)/M,o=(jj+1)*(M+2)+ii+1,y=HG[o],gx=(HG[o+1]-HG[o-1])/(2*zel),gz=(HG[o+M+2]-HG[o-M-2])/(2*zel),ny=1/Math.sqrt(1+gx*gx+gz*gz),r=Math.hypot(X,Z);
+      var fels=1-sm(lin(ny,.6,.86)),hn=fbm2(X*.35,Z*.35,3)*.5+.5,erde=(1-sm(lin(r,5.2,9.5)))*.55+sm(lin(hn,.55,.85))*.45+sm(lin(y,26,40))*.6;
+      fels=cl(fels+sm(lin(y,-2,-8))*.6+sm(lin(fbm2(X*.8,Z*.8,2),.25,.5))*.35,0,1);erde=cl(erde*(1-fels),0,1);var gras=cl(1-fels-erde,0,1),s=gras+fels+erde;
+      var k=(jj*M+ii)*4;im.data[k]=gras/s*255;im.data[k+1]=fels/s*255;im.data[k+2]=erde/s*255;im.data[k+3]=255}x.putImageData(im,0,0)},name+'misch');
+  mk.wrapU=mk.wrapV=BABYLON.Texture.CLAMP_ADDRESSMODE;
+  var m=new BABYLON.TerrainMaterial(name+'mat',SZ);m.mixTexture=mk;
+  var g=klon(GRAS_T),f=klon(STEIN),e=klon(ERDE_T),gn=klon(GRAS_N),fn=klon(FELS_N),en=klon(STEINN),k1=groesse/3.2,k2=groesse/7,k3=groesse/5;
+  e.level=.5;g.level=.85;g.uScale=g.vScale=gn.uScale=gn.vScale=k1;f.uScale=f.vScale=fn.uScale=fn.vScale=k2;e.uScale=e.vScale=en.uScale=en.vScale=k3;
+  m.diffuseTexture1=g;m.diffuseTexture2=f;m.diffuseTexture3=e;m.bumpTexture1=gn;m.bumpTexture2=fn;m.bumpTexture3=en;
+  m.diffuseColor=new C3(.34,.38,.32);m.specularColor=new C3(.03,.035,.04);m.specularPower=12;
+  me.material=m;me.receiveShadows=true;return me}
+var NAH=gelaende('nah',72,320,0,4,false,512);SCHATTEN.addShadowCaster(NAH);
+var FERN=gelaende('fern',900,240,0,-200,true,384);FERN.material.diffuseColor=new C3(.36,.4,.38);
+
+/* ---------- Felswand des Abgrunds: eigenes Netz, zerklüftet, Textur entlang der Wand ---------- */
+var WANDMAT=new BABYLON.PBRMaterial('wand',SZ);WANDMAT.albedoTexture=kopie(STEIN,'wandT');WANDMAT.albedoTexture.uScale=WANDMAT.albedoTexture.vScale=1;WANDMAT.bumpTexture=FELS_N.clone();WANDMAT.bumpTexture.uScale=WANDMAT.bumpTexture.vScale=1.6;
+WANDMAT.metallic=0;WANDMAT.roughness=.95;WANDMAT.albedoColor=new C3(.85,.85,.82);
+var WAND=(function(){var x0=-36,x1=36,z0=7.5,z1=32,d=.2,nx=Math.round((x1-x0)/d)+1,nz=Math.round((z1-z0)/d)+1,P=[],UV=[],I=[],A=[],N=[];
+  for(var j=0;j<nz;j++)for(var i=0;i<nx;i++){var x=x0+i*d,z=z0+j*d,y=hoehe(x,z),a=abgrund(x,z);A.push(a);P.push(x,y,z);UV.push(x/5,(y-z*.35)/5)}
+  for(var j2=0;j2<nz-1;j2++)for(var i2=0;i2<nx-1;i2++){var q=j2*nx+i2;if(A[q]<.012&&A[q+1]<.012&&A[q+nx]<.012&&A[q+nx+1]<.012)continue;if(P[q*3+1]<-32)continue;I.push(q,q+1,q+nx,q+1,q+nx+1,q+nx)}
+  BABYLON.VertexData.ComputeNormals(P,I,N);
+  for(var k=0;k<A.length;k++){var a2=A[k],w=sm(lin(a2,.03,.3))*(1-sm(lin(a2,.97,1)));if(w<=0)continue;var X=P[k*3],Y=P[k*3+1],Z=P[k*3+2];
+    var n=fbm2(X*.35+Y*.21,Y*.4-Z*.2,4)*.9+fbm2(X*1.3-Y*.7,Y*1.5+Z*.9,3)*.3+.25*Math.max(0,Math.sin(Y*1.7+fbm2(X*.2,Z*.2,2)*3));
+    P[k*3]+=N[k*3]*n*w;P[k*3+1]+=N[k*3+1]*n*w+.02;P[k*3+2]+=N[k*3+2]*n*w}
+  N=[];BABYLON.VertexData.ComputeNormals(P,I,N);
+  var vd=new BABYLON.VertexData();vd.positions=P;vd.indices=I;vd.normals=N;vd.uvs=UV;var me=new BABYLON.Mesh('wand',SZ);vd.applyToMesh(me);me.material=WANDMAT;me.receiveShadows=true;return me})();
+
+/* ---------- Gras: Halmbüschel als Instanzen, Wind im Shader ---------- */
+BABYLON.Effect.ShadersStore.grasVertexShader=[
+ 'precision highp float;attribute vec3 position;attribute vec2 uv;',
+ '#include<instancesDeclaration>',
+ 'uniform mat4 viewProjection;uniform float uT,uWind;uniform vec3 uGL;uniform float uGLI;uniform vec3 uKam;',
+ 'varying float vH,vV,vF;varying vec3 vW;',
+ 'void main(){',
+ '#include<instancesVertex>',
+ ' vec4 wp=finalWorld*vec4(position,1.);vec3 o=finalWorld[3].xyz;',
+ ' float h=uv.y;vH=h;vV=fract(sin(dot(o.xz,vec2(12.9898,78.233)))*43758.5453);',
+ ' float w=sin(uT*1.3+o.x*.35+o.z*.21)*.6+sin(uT*2.9+o.x*1.1-o.z*.7)*.25;',
+ ' vec3 dg=o-uGL;float nah=exp(-dot(dg.xz,dg.xz)*.012)*uGLI;',
+ ' wp.x+=h*h*(.08*w*uWind+.06*nah*normalize(dg.xz+.001).x);wp.z+=h*h*(.05*w*uWind+.06*nah*normalize(dg.xz+.001).y);',
+ ' vW=wp.xyz;vF=length(uKam-wp.xyz);gl_Position=viewProjection*wp;}'].join('\n');
+BABYLON.Effect.ShadersStore.grasFragmentShader=[
+ 'precision highp float;varying float vH,vV,vF;varying vec3 vW;uniform vec3 uMond,uMondF,uGL,uGLF,uNebelF;uniform float uGLI,uNebelD,uGL2I;uniform vec3 uGL2;',
+ 'void main(){vec3 b=mix(vec3(.09,.13,.06),vec3(.17,.2,.09),vV);b=mix(b,vec3(.2,.19,.12),step(.8,vV));',
+ ' vec3 c=b*(.25+.75*vH)*(uMondF*.7+vec3(.06,.075,.11));',
+ ' vec3 dg=uGL-vW;float d2=dot(dg,dg);c+=b*uGLF*uGLI*(.4+.6*vH)*1.3/(1.+d2*.35);',
+ ' vec3 dg2=uGL2-vW;c+=b*uGLF*uGL2I*.35/(1.+dot(dg2,dg2)*.8);',
+ ' c+=vec3(.06,.08,.12)*pow(vH,3.)*.35;',
+ ' float f=1.-exp(-pow(uNebelD*vF,2.));c=mix(c,uNebelF,f);',
+ ' gl_FragColor=vec4(c,1.);}'].join('\n');
+var GRASMAT=new BABYLON.ShaderMaterial('gras',SZ,'gras',{attributes:['position','uv'],uniforms:['world','viewProjection','uT','uWind','uGL','uGLI','uGLF','uMond','uMondF','uNebelF','uNebelD','uKam','uGL2','uGL2I']});
+GRASMAT.backFaceCulling=false;
+var GRAS=(function(){var r=rng(13),P=[],UV=[],I=[],n=0;
+  for(var b=0;b<14;b++){var a=r()*TAU,rr=Math.sqrt(r())*.2,hh=.12+r()*.24,bx=Math.cos(a)*rr,bz=Math.sin(a)*rr,w=.012+r()*.012,dir=r()*TAU,neig=.1+r()*.25,dx=Math.cos(dir),dz=Math.sin(dir);
+    var px=-dz*w,pz=dx*w;
+    for(var s=0;s<=4;s++){var u=s/4,y=hh*u,o=neig*u*u*hh,ww=1-u*.92;P.push(bx+dx*o-px*ww,y,bz+dz*o-pz*ww, bx+dx*o+px*ww,y,bz+dz*o+pz*ww);UV.push(0,u,1,u)}
+    for(var s2=0;s2<4;s2++){var k=n+s2*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}n+=10}
+  var vd=new BABYLON.VertexData();vd.positions=P;vd.uvs=UV;vd.indices=I;var me=new BABYLON.Mesh('gras',SZ);vd.applyToMesh(me);me.material=GRASMAT;
+  var mats=[],r2=rng(99),m=BABYLON.Matrix.Identity();
+  for(var tries=0;tries<200000&&mats.length<30000*16;tries++){var x=(r2()*2-1)*30,z=-26+r2()*40,rad=Math.hypot(x,z);if(rad>16&&r2()<.5)continue;
+    if(rad<6.9)continue;if(abgrund(x,z)>.02)continue;var ny=neigung(x,z);if(ny<.8)continue;var y=hoehe(x,z);if(y>9)continue;
+    var dichte=(.25+.75*sm(lin(fbm2(x*.25,z*.25,3),-.3,.15)))*(.35+.65*sm(lin(rad,6.9,8.5)));if(r2()>dichte)continue;
+    var sc=.7+r2()*.8;BABYLON.Matrix.ComposeToRef(new V3(sc,sc*(.8+r2()*.5),sc),BABYLON.Quaternion.RotationYawPitchRoll(r2()*TAU,0,0),new V3(x,y-.02,z),m);
+    for(var q=0;q<16;q++)mats.push(m.m[q])}
+  me.thinInstanceSetBuffer('matrix',new Float32Array(mats),16,true);me.alwaysSelectAsActiveMesh=true;me.isPickable=false;return me})();
+
+/* ---------- Felsen und Kiefern ---------- */
+var FELSMAT=new BABYLON.PBRMaterial('fels',SZ);FELSMAT.albedoTexture=STEIN;FELSMAT.bumpTexture=FELS_N;FELSMAT.metallic=0;FELSMAT.roughness=.92;FELSMAT.albedoColor=new C3(.8,.78,.74);
+function felsGeo(seed,sx,sy,sz){var r=rng(seed),ph=r()*10;var me=BABYLON.MeshBuilder.CreateIcoSphere('fels'+seed,{radius:.5,subdivisions:5,updatable:true},SZ);
+  var p=me.getVerticesData(BABYLON.VertexBuffer.PositionKind);for(var q=0;q<p.length;q+=3){var X=p[q],Y=p[q+1],Z=p[q+2];
+    var f=1+.22*fbm2(X*2.2+ph,Y*2.2+Z*1.7,4)+.07*fbm2(X*7+ph,Z*7+Y*5,2);var flach=Math.max(-.32,Math.min(.38,Y*f))/(Y*f||1);var top=Y>0?1-.25*sm(lin(Y,.15,.5)):1;
+    p[q]=X*f*sx*top;p[q+1]=Y*f*sy*(Y>0?1:.6);p[q+2]=Z*f*sz*top}
+  me.updateVerticesData(BABYLON.VertexBuffer.PositionKind,p);var ix=me.getIndices(),nn=[];BABYLON.VertexData.ComputeNormals(p,ix,nn);me.updateVerticesData(BABYLON.VertexBuffer.NormalKind,nn);
+  me.material=FELSMAT;me.receiveShadows=true;return me}
+/* Steinkreis um den Brunnen (wie im Original) */
+(function(){var r=rng(31);for(var i=0;i<22;i++){var th=i/22*TAU+.07,rr=6.2+r()*.3,h=.8+r()*1.2;if(Math.sin(th)>.55&&Math.abs(Math.cos(th))<.5){r();r();r();continue}
+  var b=felsGeo(100+i,1.05,h,.62);b.position.set(Math.cos(th)*rr,h*.42-.05,Math.sin(th)*rr);b.rotation.y=-th+Math.PI/2+(r()-.5)*.2;b.rotation.z=(r()-.5)*.12;wirft(b,true)}
+  /* verstreute Brocken auf dem Plateau und an der Kante */
+  for(var k=0;k<46;k++){var a=r()*TAU,d=7.5+r()*20,x=Math.cos(a)*d,z=Math.sin(a)*d*.8-2;if(abgrund(x,z)>.3)continue;var s=.25+Math.pow(r(),3)*1.6;
+    var f=felsGeo(300+k,s*(1+r()*.6),s*(.5+r()*.5),s*(1+r()*.5));f.position.set(x,hoehe(x,z)+s*.12,z);f.rotation.y=r()*TAU;if(d<16)SCHATTEN.addShadowCaster(f)}})();
+var KIEFERMAT=new BABYLON.StandardMaterial('kiefer',SZ);KIEFERMAT.diffuseColor=new C3(1,1,1);KIEFERMAT.specularColor=new C3(0,0,0);
+var KIEFERN=(function(){var teile=[],r=rng(8);var st=BABYLON.MeshBuilder.CreateCylinder('st',{height:2.4,diameterTop:.06,diameterBottom:.2,tessellation:6},SZ);st.position.y=1.2;teile.push(st);
+  var NS=11;for(var i=0;i<NS;i++){var u=i/NS,h=.55+r()*.25,rad=1.25*Math.pow(1-u,1.1)+.12,y=1.1+u*6.4,c=BABYLON.MeshBuilder.CreateCylinder('kr',{height:h,diameterTop:rad*.35,diameterBottom:rad*2,tessellation:14,subdivisions:2},SZ);
+    var p=c.getVerticesData('position');var ph=r()*TAU;for(var q=0;q<p.length;q+=3){var th=Math.atan2(p[q+2],p[q]),rr=Math.hypot(p[q],p[q+2]),f=1+.35*Math.sin(th*7+ph)*Math.sin(th*3+ph*2)+.2*(r()-.5);
+      var unten=p[q+1]<0?1:0;p[q]*=f;p[q+2]*=f;p[q+1]-=unten*rr*.25*(1+.3*Math.sin(th*5+ph))}
+    c.setVerticesData('position',p);c.position.y=y;c.rotation.y=r()*TAU;teile.push(c)}
+  var k=BABYLON.Mesh.MergeMeshes(teile,true);
+  var p2=k.getVerticesData('position');for(var q2=0;q2<p2.length;q2+=3){p2[q2]+=.12*fbm2(p2[q2+1]*.9,p2[q2]*2,2);p2[q2+2]+=.12*fbm2(p2[q2+1]*.9+7,p2[q2+2]*2,2)}k.setVerticesData('position',p2);
+  var nn=[];BABYLON.VertexData.ComputeNormals(p2,k.getIndices(),nn);k.setVerticesData('normal',nn);k.material=KIEFERMAT;
+  var mats=[],cols=[],m=BABYLON.Matrix.Identity(),r2=rng(17);
+  for(var t=0;t<90000&&mats.length<2800*16;t++){var x=(r2()*2-1)*260,z=-260+r2()*300,rad2=Math.hypot(x,z);if(rad2<34)continue;if(abgrund(x,z)>.05)continue;
+    var y=hoehe(x,z);if(y<1||y>36)continue;var ny=neigung(x,z);if(ny<.7)continue;if(fbm2(x*.03,z*.03,3)<-.08)continue;
+    var sc=.8+r2()*1.3;BABYLON.Matrix.ComposeToRef(new V3(sc*(.8+r2()*.4),sc*(.85+r2()*.5),sc*(.8+r2()*.4)),BABYLON.Quaternion.RotationYawPitchRoll(r2()*TAU,(r2()-.5)*.06,(r2()-.5)*.06),new V3(x,y-.3,z),m);for(var q3=0;q3<16;q3++)mats.push(m.m[q3]);
+    var g=.7+r2()*.6;cols.push(.045*g,.07*g,.048*g*(.8+r2()*.4),1)}
+  k.thinInstanceSetBuffer('matrix',new Float32Array(mats),16,true);k.thinInstanceSetBuffer('color',new Float32Array(cols),4,true);k.alwaysSelectAsActiveMesh=true;return k})();
+GRUENL.excludedMeshes.push(KIEFERN);GRUENL2.excludedMeshes.push(KIEFERN);
+/* abgestorbene Bäume am Plateaurand */
+var HOLZMAT=new BABYLON.PBRMaterial('holz',SZ);HOLZMAT.albedoColor=new C3(.16,.14,.12);HOLZMAT.bumpTexture=STEINN;HOLZMAT.metallic=0;HOLZMAT.roughness=.95;
+function baum(x,z,seed,gr){var r=rng(seed),teile=[];
+  function ast(p,d,len,rad,tiefe){var e=p.add(d.scale(len)),pts=[],n=5;for(var i=0;i<=n;i++){var u=i/n;pts.push(V3.Lerp(p,e,u).add(v((r()-.5)*.08*len,(r()-.5)*.05*len,(r()-.5)*.08*len).scale(i>0&&i<n?1:0)))}
+    teile.push(BABYLON.MeshBuilder.CreateTube('ast',{path:pts,radiusFunction:function(i){return rad*(1-.55*i/n)},tessellation:7,cap:BABYLON.Mesh.CAP_END},SZ));
+    if(tiefe>0){var k=2+(r()*2|0);for(var j=0;j<k;j++){var nd=d.add(v((r()-.5)*1.5,r()*.5-.05,(r()-.5)*1.5)).normalize();ast(e,nd,len*(.55+r()*.2),rad*.5,tiefe-1)}}}
+  ast(v(0,-.3,0),v(.1,1,0).normalize(),2.2*gr,.22*gr,4);var b=BABYLON.Mesh.MergeMeshes(teile,true);b.material=HOLZMAT;b.position.set(x,hoehe(x,z),z);b.rotation.y=r()*TAU;b.receiveShadows=true;SCHATTEN.addShadowCaster(b);return b}
+baum(-12.5,-3.5,3,1.15);baum(13.5,-6,7,1.3);baum(-17,4.5,11,.9);
+
+/* ---------- Nebel im Abgrund und am Boden ---------- */
+BABYLON.Effect.ShadersStore.nebelVertexShader='precision highp float;attribute vec3 position;attribute vec2 uv;uniform mat4 world,viewProjection;varying vec2 vUV;varying vec3 vW;void main(){vec4 w=world*vec4(position,1.);vW=w.xyz;vUV=uv;gl_Position=viewProjection*w;}';
+BABYLON.Effect.ShadersStore.nebelFragmentShader=['precision highp float;varying vec2 vUV;varying vec3 vW;uniform sampler2D tex;uniform vec2 uOff,uRep;uniform vec3 uFarbe,uKam;uniform float uA,uRad;',
+ 'void main(){vec3 d=vW-uKam;float L=length(d);float flach=smoothstep(.04,.35,abs(d.y)/L);float nah=smoothstep(.5,6.,L)*smoothstep(.2,2.5,abs(d.y));',
+ ' float n=texture2D(tex,vUV*uRep+uOff).r*1.6+texture2D(tex,vUV*uRep*2.3-uOff*1.7).r*.8;float rand=smoothstep(0.,.15,vUV.x)*smoothstep(1.,.85,vUV.x)*smoothstep(0.,.15,vUV.y)*smoothstep(1.,.85,vUV.y);',
+ ' float a=n*uA*flach*nah*rand;if(uRad>0.)a*=smoothstep(uRad,uRad*.6,length(vW.xz));gl_FragColor=vec4(uFarbe*a,a);}'].join('\n');
+function nebelMat(name,farbe,rep){var m=new BABYLON.ShaderMaterial(name,SZ,'nebel',{attributes:['position','uv'],uniforms:['world','viewProjection','uOff','uRep','uFarbe','uKam','uA','uRad'],samplers:['tex'],needAlphaBlending:true});
+  m.setTexture('tex',NEBELT);m.setColor3('uFarbe',farbe);m.setVector2('uRep',new BABYLON.Vector2(rep[0],rep[1]));m.setFloat('uRad',0);m.backFaceCulling=false;m.disableDepthWrite=true;m.alphaMode=BABYLON.Engine.ALPHA_PREMULTIPLIED;return m}
+var NEBEL=[];for(var ni=0;ni<8;ni++){var np=BABYLON.MeshBuilder.CreateGround('nebel'+ni,{width:220,height:90},SZ);np.position.set(0,-21+ni*2.4,48);np.material=nebelMat('nebel'+ni,new C3(.3,.38,.58),[2.5,1]);np.metadata={o:.5-ni*.05};NEBEL.push(np);np.isPickable=false;np.alwaysSelectAsActiveMesh=true}
+var BODENNEBEL=[];for(var bi=0;bi<3;bi++){var bp=BABYLON.MeshBuilder.CreateGround('bnebel'+bi,{width:60,height:60},SZ);bp.position.set(0,.25+bi*.35,0);bp.material=nebelMat('bnebel'+bi,new C3(.2,.24,.34),[1.6,1.6]);bp.metadata={o:.09-bi*.025};bp.material.setFloat('uRad',13);BODENNEBEL.push(bp);bp.alwaysSelectAsActiveMesh=true}
+
+/* ---------- Brunnen: Muschelschale aus Stein mit Runen, Sockel ---------- */
+var STEINMAT=new BABYLON.PBRMaterial('steinmat',SZ);STEINMAT.albedoTexture=STEIN;STEINMAT.bumpTexture=STEINN;STEINMAT.metallic=0;STEINMAT.roughness=.85;STEINMAT.albedoColor=new C3(.85,.83,.78);
+var RUNENMAT=STEINMAT.clone('runenmat');RUNENMAT.albedoTexture=STEIN;RUNENMAT.bumpTexture=STEINN;RUNENMAT.emissiveTexture=RUNEN;RUNENMAT.emissiveColor=new C3(0,0,0);
+function schale(){var prof=[[3.55,0],[3.9,.12],[4.12,.38],[4.18,.58],[4.08,.7],[3.86,.72],[3.7,.6],[3.62,.4],[3.45,.26],[2.9,.2],[1.6,.19],[0,.19]];
+  var NT=240,NP=60,P=[],UV=[],I=[],N=[];
+  function pr(s){var f=s*(prof.length-1),i=Math.min(prof.length-2,Math.floor(f)),u=f-i;return [mix(prof[i][0],prof[i+1][0],sm(u)*.3+u*.7),mix(prof[i][1],prof[i+1][1],sm(u)*.3+u*.7)]}
+  for(var a=0;a<=NT;a++){var th=a/NT*TAU,k=1+.055*Math.cos(12*th),wel=.07*Math.cos(12*th);
+    for(var b=0;b<=NP;b++){var s=b/NP,q=pr(s),rr=q[0]*mix(k,1,sm(lin(q[0],3.4,2.6))),yy=q[1]+wel*sm(lin(q[1],.3,.6))*(q[0]>3.4?1:0);
+      P.push(Math.cos(th)*rr,yy,Math.sin(th)*rr);UV.push(a/NT*6,1-s)}}
+  for(var a2=0;a2<NT;a2++)for(var b2=0;b2<NP;b2++){var i0=a2*(NP+1)+b2,i1=i0+NP+1;I.push(i0,i1,i0+1,i0+1,i1,i1+1)}
+  BABYLON.VertexData.ComputeNormals(P,I,N);var vd=new BABYLON.VertexData();vd.positions=P;vd.uvs=UV;vd.indices=I;vd.normals=N;var me=new BABYLON.Mesh('schale',SZ);vd.applyToMesh(me);return me}
+var SCHALE=schale();SCHALE.material=RUNENMAT;SCHALE.receiveShadows=true;wirft(SCHALE,false);
+var SOCKEL_OBEN=.19+.6;
+[[.95,.2],[.82,.2],[.7,.2]].forEach(function(s,i){var c=BABYLON.MeshBuilder.CreateCylinder('sockel'+i,{diameterTop:s[0]*2,diameterBottom:s[0]*2.08,height:s[1],tessellation:48},SZ);c.position.y=.19+s[1]/2+i*s[1];c.material=STEINMAT;c.receiveShadows=true;wirft(c,false)});
+
+/* ---------- Die Beschwörenden: Menschen in Kapuzenroben ---------- */
+function stoff(farbe,glanz){var m=new BABYLON.PBRMaterial('robe',SZ);m.albedoColor=farbe;m.metallic=0;m.roughness=.82;m.bumpTexture=klon(STOFFN);m.bumpTexture.uScale=6;m.bumpTexture.vScale=10;
+  m.sheen.isEnabled=true;m.sheen.intensity=.7;m.sheen.color=glanz;m.sheen.roughness=.45;m.backFaceCulling=false;m.twoSidedLighting=true;return m}
+var HAUT=new BABYLON.PBRMaterial('haut',SZ);HAUT.albedoColor=new C3(.62,.42,.33);HAUT.metallic=0;HAUT.roughness=.55;HAUT.bumpTexture=HAUTN;HAUT.subSurface.isTranslucencyEnabled=true;HAUT.subSurface.translucencyIntensity=.6;HAUT.subSurface.tintColor=new C3(.9,.35,.25);
+var DUNKEL=new BABYLON.PBRMaterial('dunkel',SZ);DUNKEL.albedoColor=new C3(.004,.004,.005);DUNKEL.metallic=0;DUNKEL.roughness=1;
+var KORDEL=new BABYLON.PBRMaterial('kordel',SZ);KORDEL.albedoColor=new C3(.55,.42,.18);KORDEL.metallic=.2;KORDEL.roughness=.6;
+var HUEFTE=.95;
+function hand(s){var teile=[];var pal=BABYLON.MeshBuilder.CreateSphere('pal',{diameterX:.085,diameterY:.1,diameterZ:.035,segments:10},SZ);pal.position.y=-.04;teile.push(pal);
+  [[-.027,.074,.016],[-.009,.084,.017],[.009,.081,.016],[.026,.07,.014]].forEach(function(f){var fi=BABYLON.MeshBuilder.CreateCapsule('fi',{height:f[1],radius:f[2]/2+.002,tessellation:8,subdivisions:2},SZ);fi.position.set(f[0],-.085-f[1]/2+.012,.004);fi.rotation.x=.18;teile.push(fi)});
+  var th=BABYLON.MeshBuilder.CreateCapsule('dau',{height:.06,radius:.011,tessellation:8,subdivisions:2},SZ);th.position.set(s*.045,-.05,.018);th.rotation.z=s*.7;th.rotation.x=.3;teile.push(th);
+  var h=BABYLON.Mesh.MergeMeshes(teile,true);h.material=HAUT;return h}
+function figur(name,farbe,glanz,seed){var r=rng(seed);var wurzel=new BABYLON.TransformNode(name,SZ);var mat=stoff(farbe,glanz);
+  /* Robe: Ringe vom Saum bis zum Hals, Falten, oben elliptisch */
+  var NA=56,NH=46,P=[],UV=[],I=[],PH=[];for(var k=0;k<9;k++)PH.push(r()*TAU);
+  function radius(y){var pts=[[0,.47],[.3,.4],[.6,.335],[.95,.255],[1.15,.255],[1.3,.245],[1.4,.2],[1.48,.11],[1.53,.085]];
+    for(var i=1;i<pts.length;i++)if(y<=pts[i][0]){var p0=pts[Math.max(i-2,0)],p1=pts[i-1],p2=pts[i],p3=pts[Math.min(i+1,pts.length-1)],u=(y-p1[0])/(p2[0]-p1[0]);
+      var m1=(p2[1]-p0[1])/(p2[0]-p0[0]||1)*(p2[0]-p1[0]),m2=(p3[1]-p1[1])/(p3[0]-p1[0]||1)*(p2[0]-p1[0]),u2=u*u,u3=u2*u;
+      return (2*u3-3*u2+1)*p1[1]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*p2[1]+(u3-u2)*m2}return .085}
+  for(var j=0;j<=NH;j++){var y=1.53*j/NH;for(var i=0;i<=NA;i++){var th=i/NA*TAU,rr=radius(y),unten=1-sm(lin(y,.2,1.1));
+    var falte=.034*Math.sin(7*th+PH[0]+y*.8)*unten+.018*Math.sin(13*th+PH[1])*unten+.012*Math.sin(4*th+PH[2]+y*2)+.01*fbm2(th*3,y*4,2);
+    var ex=y>.95?mix(1,1.12,sm(lin(y,.95,1.35))):1,ez=y>.95?mix(.95,.72,sm(lin(y,.95,1.3))):mix(.95,.95,0);
+    var yy=y;if(j==0)yy=.015+.02*Math.sin(5*th+PH[3])+.012*Math.sin(11*th);
+    P.push(Math.sin(th)*(rr+falte)*ex,yy,Math.cos(th)*(rr+falte)*ez);UV.push(i/NA,y/1.53)}}
+  for(var j2=0;j2<NH;j2++)for(var i2=0;i2<NA;i2++){var a=j2*(NA+1)+i2,b=a+1,c=a+NA+1,d=c+1;I.push(a,b,c,b,d,c)}
+  var robe=new BABYLON.Mesh(name+'robe',SZ),vd=new BABYLON.VertexData(),N=[];BABYLON.VertexData.ComputeNormals(P,I,N);vd.positions=P;vd.indices=I;vd.normals=N;vd.uvs=UV;vd.applyToMesh(robe,true);
+  robe.material=mat;robe.parent=wurzel;robe.receiveShadows=true;wirft(robe,true);
+  /* Oberkörper-Gelenk an der Hüfte: Kapuze, Arme, Kordel */
+  var oben=new BABYLON.TransformNode(name+'oben',SZ);oben.parent=wurzel;oben.position.y=HUEFTE;
+  var KY=1.66-HUEFTE;
+  var kap=(function(){var P2=[],U2=[],I2=[],na=40,nb=24,off=.62;/* Kapuze: Kugelschale mit Öffnung vorne, Rand nach vorn gezogen, Zipfel hinten */
+    for(var b=0;b<=nb;b++){var ph=b/nb*Math.PI*.9;for(var a=0;a<=na;a++){var th=off+(TAU-2*off)*a/na,sx=Math.sin(ph)*Math.sin(th),sy=Math.cos(ph),sz=Math.sin(ph)*Math.cos(th);
+      var rand=1-Math.min(Math.abs(a/na-.0),Math.abs(a/na-1))*2;var vor=sm(lin(Math.cos(th),.2,.9))*.07;var zip=-.025*Math.exp(-Math.pow((sy-.55)/.3,2))*sm(lin(-sz,.3,1));
+      P2.push(sx*.165*(1+.06*Math.sin(th*5+ph*3)),KY+sy*.2+(sy<0?sy*.06:0),sz*.19+vor+zip);U2.push(a/na,b/nb)}}
+    for(var b2=0;b2<nb;b2++)for(var a2=0;a2<na;a2++){var q=b2*(na+1)+a2;I2.push(q,q+na+1,q+1,q+1,q+na+1,q+na+2)}
+    var me=new BABYLON.Mesh(name+'kapuze',SZ),vd2=new BABYLON.VertexData(),N2=[];BABYLON.VertexData.ComputeNormals(P2,I2,N2);vd2.positions=P2;vd2.indices=I2;vd2.normals=N2;vd2.uvs=U2;vd2.applyToMesh(me);return me})();
+  kap.material=mat;kap.parent=oben;wirft(kap,true);kap.receiveShadows=true;
+  var leere=BABYLON.MeshBuilder.CreateSphere(name+'gesicht',{diameterX:.24,diameterY:.3,diameterZ:.26,segments:12},SZ);leere.position.set(0,KY-.02,-.01);leere.material=DUNKEL;leere.parent=oben;
+  var kragen=BABYLON.MeshBuilder.CreateTorus(name+'kragen',{diameter:.36,thickness:.09,tessellation:32},SZ);kragen.scaling.z=.72;kragen.position.y=1.47-HUEFTE;kragen.parent=oben;kragen.material=mat;
+  var guertel=BABYLON.MeshBuilder.CreateTorus(name+'kordel',{diameter:.53,thickness:.022,tessellation:40},SZ);guertel.scaling.z=.93;guertel.position.y=0;guertel.parent=oben;guertel.material=KORDEL;
+  var ende=BABYLON.MeshBuilder.CreateTube(name+'kende',{path:[v(.06,0,.24),v(.07,-.2,.27),v(.065,-.45,.28)],radius:.011,tessellation:6},SZ);ende.parent=oben;ende.material=KORDEL;
+  var arme=[-1,1].map(function(s){var sch=new BABYLON.TransformNode(name+'schulter',SZ);sch.parent=oben;sch.position.set(s*.25,1.33-HUEFTE,0);
+    function aermel(r0,r1,len,saum,ph){var Pa=[],Ua=[],Ia=[],na=22,nl=10;for(var l=0;l<=nl;l++){var u=l/nl,rr=mix(r0,r1,Math.pow(u,1.5));for(var a=0;a<=na;a++){var th=a/na*TAU,f=1+.08*Math.sin(th*5+u*3+s+ph)+.04*Math.sin(th*9+ph);
+        var yy=-u*len;if(l==nl&&saum)yy-=saum*(.5+.5*Math.cos(th));Pa.push(Math.sin(th)*rr*f,yy,Math.cos(th)*rr*f);Ua.push(a/na,u)}}
+      for(var l2=0;l2<nl;l2++)for(var a2=0;a2<na;a2++){var q=l2*(na+1)+a2;Ia.push(q,q+1,q+na+1,q+1,q+na+2,q+na+1)}
+      var m=new BABYLON.Mesh(name+'aermel',SZ),vd3=new BABYLON.VertexData(),N3=[];BABYLON.VertexData.ComputeNormals(Pa,Ia,N3);vd3.positions=Pa;vd3.indices=Ia;vd3.normals=N3;vd3.uvs=Ua;vd3.applyToMesh(m);
+      m.material=mat;wirft(m,true);m.receiveShadows=true;return m}
+    var ober=aermel(.078,.092,.32,0,0);ober.parent=sch;
+    var ell=new BABYLON.TransformNode(name+'ellbogen',SZ);ell.parent=sch;ell.position.y=-.3;
+    var kugel=BABYLON.MeshBuilder.CreateSphere(name+'ell',{diameter:.18,segments:10},SZ);kugel.parent=ell;kugel.material=mat;
+    var unter=aermel(.09,.15,.31,.07,1.3);unter.parent=ell;
+    var hd=hand(s);hd.parent=ell;hd.position.set(0,-.27,.0);hd.scaling.setAll(1.3);wirft(hd,true);
+    return {sch:sch,ell:ell,hand:hd}});
+  wurzel.metadata={robe:robe,P0:P.slice(),P:P,I:I,N:N,oben:oben,arme:arme,kap:kap,leere:leere};return wurzel}
+var BLAU=figur('blau',new C3(.03,.06,.2),new C3(.35,.45,.8),11),GELB=figur('gelb',new C3(.4,.25,.045),new C3(.9,.7,.35),23);
+BLAU.position.set(-2.15,.19,1.25);GELB.position.set(2.2,.19,1.05);
+function posieren(f,t,seite){var u=f.metadata;
+  f.rotation.y=Math.atan2(-f.position.x,-f.position.z);
+  var heben=eio(lin(t,5.6,8.6)),hoch=eio(lin(t,13.8,17.5)),zittern=huell(t,15,23,1,1.5),schreck=Math.exp(-Math.pow((t-AKKORD-.35)/.35,2)),verbeug=eio(lin(t,25.2,27.6));
+  var arm=mix(.12,1.45,heben)+.95*hoch-1.25*verbeug+.04*Math.sin(t*31+seite)*zittern;
+  u.arme.forEach(function(a,i){var s=i?1:-1;var bg=.25+.55*heben*(1-.75*hoch)+.3*verbeug;a.sch.rotation.x=-arm+bg*.35;a.sch.rotation.z=s*(.16+.35*hoch-.2*verbeug);a.ell.rotation.x=-bg;a.hand.rotation.x=-.35*heben;a.hand.rotation.z=s*.15*Math.sin(t*1.3+seite)*heben})
+  var beug=.5*(1-eio(lin(t,4.8,7.5)))-.2*hoch-.2*schreck+.72*verbeug+.015*Math.sin(t*1.1+seite);
+  u.oben.rotation.x=beug;
+  /* Robe: oberhalb der Hüfte mitdrehen, Saum im Wind, Atmen */
+  var P0=u.P0,P=u.P,c=Math.cos(beug),s2=Math.sin(beug),wind=.6+.4*Math.sin(t*.7+seite),atem=.004*Math.sin(t*1.9+seite);
+  for(var q=0;q<P0.length;q+=3){var x=P0[q],y=P0[q+1],z=P0[q+2],w=sm(lin(y,HUEFTE-.25,HUEFTE+.18));
+    var unten=1-sm(lin(y,0,1));var th=Math.atan2(x,z);
+    x+=unten*unten*(.016*Math.sin(t*1.6+th*3+y*5+seite)*wind+.008*Math.sin(t*3.7+th*7));z+=unten*unten*.012*Math.sin(t*1.3+th*2+seite)*wind;
+    if(y>HUEFTE){x*=1+atem;z*=1+atem*1.5}
+    var dy=y-HUEFTE,a=beug*w,ca=Math.cos(a),sa=Math.sin(a);var ny=HUEFTE+dy*ca-z*sa,nz=dy*sa+z*ca;
+    P[q]=x;P[q+1]=w>0?ny:y;P[q+2]=w>0?nz:z}
+  BABYLON.VertexData.ComputeNormals(P,u.I,u.N);u.robe.updateVerticesData(BABYLON.VertexBuffer.PositionKind,P);u.robe.updateVerticesData(BABYLON.VertexBuffer.NormalKind,u.N);
+  f.position.y=.19+.008*Math.sin(t*2+seite)}
+
+/* ---------- Grüne Masse: Raymarching (wie Original, Babylon-Shader) ---------- */
+var NSTR=3,NPKT=10;
+BABYLON.Effect.ShadersStore.masseVertexShader='precision highp float;attribute vec3 position;uniform mat4 world,viewProjection;varying vec3 vW;void main(){vec4 w=world*vec4(position,1.);vW=w.xyz;gl_Position=viewProjection*w;}';
+BABYLON.Effect.ShadersStore.masseFragmentShader=['#extension GL_EXT_frag_depth : enable','precision highp float;',
+  'uniform float uT,uMorph,uGol,uEye,uGlow,uWob,uNebelD;uniform vec4 uS['+NSTR*NPKT+'];uniform vec4 uPool,uCol,uOrb[4];uniform vec3 uB0,uB1,uMoon,uNebelF,uKam;uniform mat4 viewProjection;varying vec3 vW;',
+  'float smin(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}',
+  'float kap(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/max(dot(ba,ba),1e-6),0.,1.);return length(pa-ba*h)-mix(ra,rb,h);}',
+  'float saeule(vec3 p){if(uCol.w<.5)return 1e5;vec3 q=p-vec3(0.,'+SOCKEL_OBEN.toFixed(3)+',0.);float y=q.y;',
+  ' vec2 off=vec2(cos(y*1.6-uT*3.2),sin(y*1.6-uT*3.2))*.2*uCol.z;',
+  ' float r=uCol.y*(1.-.3*smoothstep(0.,max(uCol.x,.01),y))+.07*sin(y*5.-uT*7.)*uCol.z;',
+  ' float d=length(q.xz-off)-r;d=max(d,y-uCol.x);d=max(d,-y-.15);',
+  ' for(int i=0;i<4;i++){if(uOrb[i].w>0.)d=smin(d,length(p-uOrb[i].xyz)-uOrb[i].w,.35);}return d;}',
+  'float golem(vec3 p){vec3 q=p-vec3(0.,'+SOCKEL_OBEN.toFixed(3)+',0.);q.y-=.03*sin(uT*1.3);',
+  ' float d=kap(q,vec3(0.,.35,0.),vec3(0.,1.7,0.),.92,.5);',
+  ' d=smin(d,length((q-vec3(0.,2.48,.02))*vec3(1.,.95,1.05))-.47,.28);',
+  ' vec3 qe=vec3(abs(q.x),q.y,q.z);',
+  ' d=smin(d,kap(qe,vec3(.27,2.78,0.),vec3(.43,3.28,-.02),.16,.035),.07);',
+  ' d=smin(d,kap(qe,vec3(.6,1.82,.05),vec3(.98,1.02,.3),.21,.17),.14);',
+  ' d=smin(d,length(qe-vec3(1.,.98,.32))-.2,.08);',
+  ' d=smin(d,kap(qe,vec3(.3,.3,.15),vec3(.36,.05,.3),.3,.26),.2);',
+  ' return d;}',
+  'float karte(vec3 p){float d=1e5;',
+  ' for(int k=0;k<'+NSTR+';k++){for(int j=0;j<'+(NPKT-1)+';j++){vec4 a=uS[k*'+NPKT+'+j],b=uS[k*'+NPKT+'+j+1];if(a.w>.001&&b.w>.001)d=smin(d,kap(p,a.xyz,b.xyz,a.w,b.w),.2);}}',
+  ' if(uPool.z>.01){vec3 q=p-vec3(0.,uPool.y,0.);vec2 dd=vec2(length(q.xz)-uPool.z,abs(q.y)-uPool.w);d=smin(d,min(max(dd.x,dd.y),0.)+length(max(dd,0.))-.06,.3);}',
+  ' float c=1e5;if(uCol.w>.5||uGol>.5){float dc=saeule(p);float dg=uMorph>.001?golem(p):1e5;c=uMorph<=.001?dc:(uMorph>=.999?dg:mix(dc,dg,uMorph));}',
+  ' d=smin(d,c,.35);',
+  ' d+=.03*uWob*sin(p.x*6.3+uT*2.1)*sin(p.y*5.1-uT*3.3)*sin(p.z*6.7+uT*1.7);',
+  ' return d;}',
+  'vec3 nrm(vec3 p){vec2 e=vec2(.004,-.004);return normalize(e.xyy*karte(p+e.xyy)+e.yyx*karte(p+e.yyx)+e.yxy*karte(p+e.yxy)+e.xxx*karte(p+e.xxx));}',
+  'void main(){vec3 ro=uKam,rd=normalize(vW-ro);',
+  ' vec3 iv=1./rd,t0=(uB0-ro)*iv,t1=(uB1-ro)*iv,tn3=min(t0,t1),tf3=max(t0,t1);',
+  ' float tn=max(max(max(tn3.x,tn3.y),tn3.z),0.),tf=min(min(tf3.x,tf3.y),tf3.z);if(tn>tf)discard;',
+  ' float t=tn;bool hit=false;vec3 p;',
+  ' for(int i=0;i<120;i++){p=ro+rd*t;float d=karte(p);if(d<.0015*t+.002){hit=true;break;}t+=d*.85;if(t>tf)break;}',
+  ' if(!hit)discard;',
+  ' vec3 n=nrm(p),vv=-rd;float fr=pow(1.-max(dot(n,vv),0.),2.2);',
+  ' vec3 pa=p*1.7+vec3(0.,-uT*.9,0.);float w1=sin(pa.x*2.3+sin(pa.y*1.9+pa.z*1.3)*2.)*sin(pa.y*2.1+sin(pa.z*2.7+pa.x)*2.)*sin(pa.z*1.9+sin(pa.x*2.2)*2.);float ader=smoothstep(.12,0.,abs(w1));',
+  ' float sss=pow(max(dot(rd,normalize(vec3(0.,'+(SOCKEL_OBEN+1.6).toFixed(2)+',0.)-p)),0.),3.);',
+  ' vec3 basis=vec3(.015,.14,.05),gl=vec3(.3,1.,.4);',
+  ' vec3 c=basis*(.2+.8*max(dot(n,uMoon),0.))+gl*uGlow*(.06+1.1*fr*fr+.3*ader+.18*sss);',
+  ' c+=vec3(.75,.88,1.)*pow(max(dot(reflect(-uMoon,n),vv),0.),80.)*.45;',
+  ' if(uGol>.5){vec3 q=p-vec3(0.,'+SOCKEL_OBEN.toFixed(3)+',0.);q.y-=.03*sin(uT*1.3);vec3 e1=q-vec3(-.17,2.56,.45),e2=q-vec3(.17,2.56,.45);',
+  '  c+=vec3(1.,1.,.8)*uEye*12.*(exp(-dot(e1,e1)/.0035)+exp(-dot(e2,e2)/.0035));}',
+  ' float dist=length(p-ro);c=mix(c,uNebelF,1.-exp(-pow(uNebelD*dist,2.)));',
+  ' gl_FragColor=vec4(c,1.);',
+  ' vec4 cl=viewProjection*vec4(p,1.);gl_FragDepthEXT=(cl.z/cl.w)*.5+.5;}'].join('\n');
+var MASSEMAT=new BABYLON.ShaderMaterial('masse',SZ,'masse',{attributes:['position'],uniforms:['world','viewProjection','uT','uMorph','uGol','uEye','uGlow','uWob','uNebelD','uS','uPool','uCol','uOrb','uB0','uB1','uMoon','uNebelF','uKam']});
+MASSEMAT.backFaceCulling=true;MASSEMAT.cullBackFaces=false;
+var MASSE=BABYLON.MeshBuilder.CreateBox('masse',{size:1},SZ);MASSE.material=MASSEMAT;MASSE.alwaysSelectAsActiveMesh=true;MASSE.isPickable=false;
+var MS={S:new Float32Array(NSTR*NPKT*4),Orb:new Float32Array(16)};
+var PFADE=[-1.7,.25,1.95].map(function(x0,k){var P=[];
+  for(var z=17;z>=9.0;z-=.03){var y=hoehe(x0,z);P.push(v(x0+.15*Math.sin(z*3+k),y+.3,z+.28))}
+  var x1=x0;[[x1,.13,8.2],[x1*.95,.13,6.6],[x1*.9,.13,5.2],[x1*.85,.14,4.5],[x1*.82,.4,4.25],[x1*.8,.72,4.05],[x1*.74,.6,3.7],[x1*.66,.33,3.2],[x1*.5,.27,2.4],[x1*.3,.26,1.6],[x1*.1,.3,.9]]
+    .forEach(function(q){P.push(v(q[0],q[1],q[2]))});
+  var L=[0];for(var i=1;i<P.length;i++)L.push(L[i-1]+V3.Distance(P[i],P[i-1]));var tot=L[L.length-1];
+  return function(u){var s=cl(u,0,1)*tot,i=1;while(i<L.length-1&&L[i]<s)i++;var f=(s-L[i-1])/Math.max(L[i]-L[i-1],1e-6);return V3.Lerp(P[i-1],P[i],f)}});
+var STR_START=[8.0,8.4,8.9];
+var MASSE_GLOW=1;
+function masseStellen(t){var b0=v(1e5,1e5,1e5),b1=v(-1e5,-1e5,-1e5);function box(p,r){b0.minimizeInPlaceFromFloats(p.x-r,p.y-r,p.z-r);b1.maximizeInPlaceFromFloats(p.x+r,p.y+r,p.z+r)}
+  for(var k=0;k<NSTR;k++){var t0=STR_START[k],kopf=eio(lin(t,t0,t0+4.4)),schw=eio(lin(t,t0+2.6,t0+6.4));
+    for(var j=0;j<NPKT;j++){var u=mix(schw,kopf,j/(NPKT-1)),o=(k*NPKT+j)*4;
+      var aktiv=kopf>.001&&schw<.999;var p=PFADE[k](u);var r=aktiv?(.06+.15*Math.sin(Math.PI*Math.pow(j/(NPKT-1),.7))*(1+.35*Math.sin(u*55-t*9+k)))*(1-.5*sm(lin(u,.85,1))):0;
+      MS.S[o]=p.x;MS.S[o+1]=p.y;MS.S[o+2]=p.z;MS.S[o+3]=r;if(r>0)box(p,r+.3)}}
+  var fuell=sm(lin(t,11.8,15.2))*(1-sm(lin(t,15.6,19.5))*.8)*(1-sm(lin(t,19.5,21.5)));
+  MASSEMAT.setVector4('uPool',new BABYLON.Vector4(0,.22,2.5*fuell,.05+.06*fuell));if(fuell>.01)box(v(0,.22,0),2.9*fuell+.4);
+  var colA=t>=13.6&&t<23;var hH=eio(lin(t,13.8,19.4))*3.35;
+  MASSEMAT.setVector4('uCol',new BABYLON.Vector4(Math.max(hH,.01),.42+.2*eio(lin(t,14,19)),1-sm(lin(t,19.5,21.6)),colA?1:0));
+  for(var o2=0;o2<4;o2++){var a=t*2.4+o2*TAU/4,rr=mix(1.6,.6,sm(lin(t,15,20))),hy=SOCKEL_OBEN+.4+((t*.9+o2*.7)%1)*mix(.5,3.2,sm(lin(t,14,19)));
+    var on=huell(t,14.3,21.3,.8,1.2)*.22;MS.Orb[o2*4]=Math.cos(a)*rr;MS.Orb[o2*4+1]=hy;MS.Orb[o2*4+2]=Math.sin(a)*rr;MS.Orb[o2*4+3]=on>.01?on:0}
+  MASSEMAT.setArray4('uS',MS.S);MASSEMAT.setArray4('uOrb',MS.Orb);
+  MASSEMAT.setFloat('uMorph',eio(lin(t,19.4,22.1)));MASSEMAT.setFloat('uGol',t>=19.4?1:0);
+  if(colA||t>=19.4)box(v(0,SOCKEL_OBEN+1.9,0),2.6);
+  MASSEMAT.setFloat('uEye',sm(lin(t,AKKORD-.25,AKKORD+.05))*(1+.25*Math.sin(t*23)*Math.exp(-(t-AKKORD)*.8)));
+  MASSE_GLOW=mix(.55,1.25,sm(lin(t,9.5,16)))+2.2*Math.exp(-Math.max(t-AKKORD,0)*2.2)*(t>=AKKORD-.05?1:0)+.35*sm(lin(t,19,22));
+  MASSEMAT.setFloat('uGlow',MASSE_GLOW);MASSEMAT.setFloat('uWob',mix(1,.35,sm(lin(t,21,24))));MASSEMAT.setFloat('uT',t);
+  MASSEMAT.setVector3('uMoon',MOND.direction.scale(-1));MASSEMAT.setColor3('uNebelF',SZ.fogColor);MASSEMAT.setFloat('uNebelD',SZ.fogDensity);MASSEMAT.setVector3('uKam',KAM.position);
+  if(b1.x<b0.x){MASSE.isVisible=false;return}MASSE.isVisible=true;MASSEMAT.setVector3('uB0',b0);MASSEMAT.setVector3('uB1',b1);
+  MASSE.position.copyFrom(b0.add(b1).scale(.5));MASSE.scaling.copyFrom(b1.subtract(b0))}
+
+/* ---------- Leuchtende Kugel als Quelle der Lichtstrahlen, Glühen ---------- */
+var QUELLMAT=new BABYLON.StandardMaterial('quelle',SZ);QUELLMAT.emissiveColor=new C3(.4,1,.5);QUELLMAT.disableLighting=true;
+var QUELLE=BABYLON.MeshBuilder.CreateSphere('quelle',{diameter:1,segments:16},SZ);QUELLE.material=QUELLMAT;QUELLE.isPickable=false;
+var GLUT=leinwand(256,256,function(x,w,h){var g=x.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)},'glut');
+var GLUEHMAT=new BABYLON.StandardMaterial('glueh',SZ);GLUEHMAT.emissiveTexture=GLUT;GLUEHMAT.opacityTexture=GLUT;GLUEHMAT.emissiveColor=new C3(.25,.9,.38);GLUEHMAT.disableLighting=true;GLUEHMAT.alphaMode=BABYLON.Engine.ALPHA_ADD;GLUEHMAT.disableDepthWrite=true;GLUEHMAT.backFaceCulling=false;
+var GLUEH=BABYLON.MeshBuilder.CreatePlane('glueh',{size:1},SZ);GLUEH.material=GLUEHMAT;GLUEH.billboardMode=BABYLON.Mesh.BILLBOARDMODE_ALL;GLUEH.isPickable=false;GLUEH.applyFog=false;
+
+/* ---------- Punktwolken (Funken, Glut, Staub, Glühwürmchen) im Shader, abhängig nur von t ---------- */
+BABYLON.Effect.ShadersStore.punkteVertexShader=['precision highp float;attribute vec3 position;attribute vec4 zuf;uniform mat4 view,projection;uniform float uT,uA,uH,uPx,uArt,uBurst;uniform vec3 uZ;varying float vA;varying vec3 vC;',
+ 'void main(){vec3 p;float a=0.;vec3 col;',
+ ' if(uArt<.5){float ph=fract(zuf.x+uT*(.08+.12*zuf.y));float w=zuf.z*6.2832+uT*(1.+zuf.w*1.5)+ph*4.;float rr=mix(.5,2.4,zuf.w*zuf.w)*(1.-.5*ph);',
+ '  p=uZ+vec3(cos(w)*rr,ph*uH*1.4,sin(w)*rr);a=uA*sin(ph*3.1416)*(.4+.6*zuf.y);col=mix(vec3(.4,1.,.45),vec3(.9,1.,.7),step(.85,zuf.y));}',
+ ' else if(uArt<1.5){float ph=fract(zuf.x*7.1+uT*.02);p=vec3((zuf.x-.5)*30.,.3+zuf.y*3.5+sin(uT*.4+zuf.z*20.)*.3,(zuf.z-.5)*26.-1.)+vec3(sin(uT*.3+zuf.w*30.)*.6,0.,cos(uT*.25+zuf.w*21.)*.6);',
+ '  a=uA*(.3+.7*zuf.w)*(.5+.5*sin(uT*(1.+zuf.y*2.)+zuf.x*40.));col=vec3(.55,.62,.8);}',
+ ' else {float ph=clamp(uBurst,0.,1.);float w=zuf.z*6.2832;float el=zuf.y*1.2;float sp=(4.+zuf.w*11.)*(1.-pow(1.-ph,2.5));',
+ '  p=uZ+vec3(cos(w)*cos(el)*sp,sin(el)*sp*.5+.3-ph*ph*1.5*zuf.x,sin(w)*cos(el)*sp);a=uA*(1.-ph)*(.5+.5*zuf.x);col=mix(vec3(.5,1.,.55),vec3(.8,.75,.6),step(.5,zuf.x));}',
+ ' vec4 mv=view*vec4(p,1.);gl_Position=projection*mv;gl_PointSize=min(uPx*(2.+3.*zuf.y)*14./-mv.z,6.*uPx);vA=a;vC=col;}'].join('\n');
+BABYLON.Effect.ShadersStore.punkteFragmentShader='precision highp float;varying float vA;varying vec3 vC;void main(){vec2 p=gl_PointCoord-.5;float a=exp(-dot(p,p)*16.)*vA;gl_FragColor=vec4(vC*a*1.4,1.);}';
+var PUNKTMESHES=[];function punkte(name,n,seed,art){var r=rng(seed),P=[],Z=[];for(var i=0;i<n;i++){P.push(0,0,0);Z.push(r(),r(),r(),r())}
+  var IX=[];for(var ii=0;ii<n;ii++)IX.push(ii);var me=new BABYLON.Mesh(name,SZ),vd=new BABYLON.VertexData();vd.positions=P;vd.indices=IX;vd.applyToMesh(me);me.setVerticesData('zuf',Z,false,4);
+  var m=new BABYLON.ShaderMaterial(name,SZ,'punkte',{attributes:['position','zuf'],uniforms:['view','projection','uT','uA','uH','uPx','uArt','uZ','uBurst']});
+  m.pointsCloud=true;m.alphaMode=BABYLON.Engine.ALPHA_ADD;m.needAlphaBlending=function(){return true};m.disableDepthWrite=true;m.backFaceCulling=false;m.setFloat('uArt',art);m.setFloat('uPx',1);m.setFloat('uBurst',0);m.setVector3('uZ',v(0,SOCKEL_OBEN,0));
+  me.material=m;me.alwaysSelectAsActiveMesh=true;me.isPickable=false;PUNKTMESHES.push(me);return m}
+var FUNKEN=punkte('funken',900,55,0),STAUB=punkte('staub',700,66,1),BURST=punkte('burst',1400,77,2);
+
+/* ---------- Blitzbögen zwischen Säule und Händen ---------- */
+var BLITZMAT=new BABYLON.StandardMaterial('blitz',SZ);BLITZMAT.emissiveColor=new C3(.75,1,.8);BLITZMAT.disableLighting=true;BLITZMAT.alphaMode=BABYLON.Engine.ALPHA_ADD;BLITZMAT.alpha=1;BLITZMAT.disableDepthWrite=true;
+var NB=18,BLITZE=[];for(var bk=0;bk<4;bk++){var pts0=[];for(var bq=0;bq<NB;bq++)pts0.push(v(0,bq*.1,0));var tb=BABYLON.MeshBuilder.CreateTube('blitz'+bk,{path:pts0,radius:.012,tessellation:5,updatable:true},SZ);tb.material=BLITZMAT;tb.isPickable=false;tb.applyFog=false;BLITZE.push({m:tb,pts:pts0})}
+var HANDPOS=new V3();
+function blitzeStellen(t){var aktiv=huell(t,15.2,22.9,.4,.3);var figs=[BLAU,BLAU,GELB,GELB];
+  BLITZE.forEach(function(b,k){var f=figs[k],h=f.metadata.arme[k%2].hand;h.computeWorldMatrix(true);f.computeWorldMatrix(true);HANDPOS.copyFrom(h.getAbsolutePosition());
+    var seed=Math.floor(t*14)+k*31,r=rng(seed*2654435761>>>0||7),flack=r()<.55+.4*sm(lin(t,AKKORD-1,AKKORD));var vis=aktiv>.02&&flack;
+    b.m.isVisible=vis;if(!vis)return;
+    var z=v(0,SOCKEL_OBEN+mix(1.2,2.6,sm(lin(t,15,20))),0);var d=z.subtract(HANDPOS),L=d.length();
+    for(var i=0;i<NB;i++){var u=i/(NB-1),amp=Math.sin(Math.PI*u)*L*.12;b.pts[i]=V3.Lerp(HANDPOS,z,u).add(v((r()-.5)*amp,(r()-.5)*amp,(r()-.5)*amp))}
+    BABYLON.MeshBuilder.CreateTube('blitz'+k,{path:b.pts,radius:.01+.012*aktiv,instance:b.m},SZ)});
+  BLITZMAT.emissiveColor.set(.6*aktiv+.2,1.2*aktiv+.3,.7*aktiv+.25)}
+
+/* ---------- Druckwelle beim Schlussakkord: Kugel, Bodenring ---------- */
+BABYLON.Effect.ShadersStore.welleVertexShader='precision highp float;attribute vec3 position,normal;uniform mat4 world,view,projection;varying vec3 vN,vV;void main(){vec4 w=world*vec4(position,1.);vec4 mv=view*w;vN=normalize((view*world*vec4(normal,0.)).xyz);vV=normalize(-mv.xyz);gl_Position=projection*mv;}';
+BABYLON.Effect.ShadersStore.welleFragmentShader='precision highp float;uniform float uA;varying vec3 vN,vV;void main(){float f=pow(1.-abs(dot(normalize(vN),normalize(vV))),7.);gl_FragColor=vec4(vec3(.35,1.,.45)*f*uA,1.);}';
+var WELLEMAT=new BABYLON.ShaderMaterial('welle',SZ,'welle',{attributes:['position','normal'],uniforms:['world','view','projection','uA']});WELLEMAT.alphaMode=BABYLON.Engine.ALPHA_ADD;WELLEMAT.needAlphaBlending=function(){return true};WELLEMAT.disableDepthWrite=true;WELLEMAT.backFaceCulling=false;
+var WELLE=BABYLON.MeshBuilder.CreateSphere('welle',{diameter:2,segments:48},SZ);WELLE.material=WELLEMAT;WELLE.position.set(0,SOCKEL_OBEN+2.4,0);WELLE.isPickable=false;
+BABYLON.Effect.ShadersStore.ringVertexShader='precision highp float;attribute vec3 position;uniform mat4 world,viewProjection;varying vec2 vP;void main(){vec4 w=world*vec4(position,1.);vP=position.xz;gl_Position=viewProjection*w;}';
+BABYLON.Effect.ShadersStore.ringFragmentShader='precision highp float;uniform float uR,uA;varying vec2 vP;void main(){float r=length(vP);float d=r-uR;float a=exp(-d*d*6.)*uA+exp(-max(-d,0.)*1.2)*step(d,0.)*uA*.12;gl_FragColor=vec4(vec3(.4,1.,.5)*a,1.);}';
+var RINGMAT=new BABYLON.ShaderMaterial('ring',SZ,'ring',{attributes:['position'],uniforms:['world','viewProjection','uR','uA']});RINGMAT.alphaMode=BABYLON.Engine.ALPHA_ADD;RINGMAT.needAlphaBlending=function(){return true};RINGMAT.disableDepthWrite=true;RINGMAT.backFaceCulling=false;
+var RING=BABYLON.MeshBuilder.CreateGround('ring',{width:80,height:80,subdivisions:1},SZ);RING.position.y=.35;RING.material=RINGMAT;RING.isPickable=false;
+
+/* ---------- Kamera: Einstellungen (wie Original) ---------- */
+var SHOTS=[
+ {a:0,b:5.2,p0:[0,7.5,29],z0:[-4,70,-90],p1:[0,5.2,25.5],z1:[0,2.2,0],f0:46,f1:38,fok:20,e:function(u){return eio(lin(u,.28,1))}},
+ {a:5.2,b:9.6,orbit:{r0:11.5,r1:10,w0:.42,w1:-.08,h0:3.3,h1:2.5,z:[0,1.1,0]},f0:34,f1:33,fok:'fig'},
+ {a:9.6,b:14.081,p0:[6.5,-12,19.5],z0:[-.3,-6,10.5],p1:[4.6,2.4,16.5],z1:[0,.4,4.6],f0:46,f1:42,fok:'ziel'},
+ {a:14.081,b:19.6,orbit:{r0:8.4,r1:7.4,w0:-.9,w1:.35,h0:2.7,h1:3.2,z:[0,2.2,0]},f0:36,f1:38,fok:'ziel'},
+ {a:19.6,b:25.2,p0:[.9,.85,6.6],z0:[0,2.7,0],p1:[.35,1.05,5.7],z1:[0,3.0,0],f0:42,f1:40,fok:'ziel'},
+ {a:25.2,b:30.01,p0:[0,2.2,8],z0:[0,2.6,0],p1:[0,15,36],z1:[0,6,-30],f0:40,f1:44,fok:'ziel',e:function(u){return eio(u)}}];
+var FOKUS=10;
+function kameraStellen(t){var s=SHOTS[0];for(var i=0;i<SHOTS.length;i++)if(t>=SHOTS[i].a)s=SHOTS[i];
+  var u=lin(t,s.a,s.b),e=s.e?s.e(u):sm(u)*.5+u*.5,p,z;
+  if(s.orbit){var o=s.orbit,w=mix(o.w0,o.w1,e),r=mix(o.r0,o.r1,e);p=v(Math.sin(w)*r,mix(o.h0,o.h1,e),Math.cos(w)*r);z=v(o.z[0],o.z[1],o.z[2])}
+  else{p=v(mix(s.p0[0],s.p1[0],e),mix(s.p0[1],s.p1[1],e),mix(s.p0[2],s.p1[2],e));z=v(mix(s.z0[0],s.z1[0],e),mix(s.z0[1],s.z1[1],e),mix(s.z0[2],s.z1[2],e))}
+  var b=.035*sm(lin(t,15,20.5))*(t<23?1:0)+.22*Math.exp(-Math.max(t-AKKORD,0)*2.8)*(t>=AKKORD?1:0);
+  var sx=Math.sin(t*37.1)+.6*Math.sin(t*61.7+1.3),sy=Math.sin(t*43.3+.7)+.5*Math.sin(t*71.9),sz=Math.sin(t*29.3+2.1);
+  p.addInPlace(v(sx,sy,sz).scale(b*.5));z.addInPlace(v(sx,sy,0).scale(b*.35));
+  KAM.position.copyFrom(p);KAM.upVector=v(Math.sin(b*.6*Math.sin(t*23)),1,0).normalize();KAM.setTarget(z);
+  KAM.fov=mix(s.f0,s.f1,e)*Math.PI/180;
+  FOKUS=s.fok=='fig'?V3.Distance(p,BLAU.position.add(v(0,1.3,0)))*.5+V3.Distance(p,GELB.position.add(v(0,1.3,0)))*.5:s.fok=='ziel'?V3.Distance(p,z):s.fok}
+
+/* ---------- Nachbearbeitung: Lichtstrahlen, Bloom, Schärfentiefe, Tonwerte; eigener Schlusspass ---------- */
+var VLS=new BABYLON.VolumetricLightScatteringPostProcess('strahlen',1,KAM,QUELLE,90,BABYLON.Texture.BILINEAR_SAMPLINGMODE,ENG,false,SZ);
+VLS.exposure=.25;VLS.decay=.965;VLS.weight=.6;VLS.density=.9;VLS.excludedMeshes=[MASSE,GLUEH,WELLE,RING,HIMMEL].concat(PUNKTMESHES,NEBEL,BODENNEBEL);
+var PIPE=new BABYLON.DefaultRenderingPipeline('pipe',true,SZ,[KAM]);
+PIPE.samples=OFF?1:4;PIPE.fxaaEnabled=true;
+PIPE.bloomEnabled=true;PIPE.bloomThreshold=.7;PIPE.bloomWeight=.4;PIPE.bloomKernel=96;PIPE.bloomScale=.5;
+PIPE.depthOfFieldEnabled=true;PIPE.depthOfFieldBlurLevel=BABYLON.DepthOfFieldEffectBlurLevel.Low;PIPE.depthOfField.focalLength=35;PIPE.depthOfField.fStop=2.4;
+PIPE.chromaticAberrationEnabled=true;PIPE.chromaticAberration.aberrationAmount=18;PIPE.chromaticAberration.radialIntensity=1.2;
+PIPE.imageProcessingEnabled=true;var IP=PIPE.imageProcessing;IP.toneMappingEnabled=true;IP.toneMappingType=BABYLON.ImageProcessingConfiguration.TONEMAPPING_ACES;IP.exposure=1.25;IP.contrast=1.15;
+IP.vignetteEnabled=true;IP.vignetteWeight=2.2;IP.vignetteColor=new C4(0,0,0,0);IP.vignetteStretch=.4;
+PIPE.grainEnabled=false;PIPE.sharpenEnabled=false;
+BABYLON.Effect.ShadersStore.endeFragmentShader=['precision highp float;varying vec2 vUV;uniform sampler2D textureSampler,titel;uniform float uT,uSchwarz,uBlitz,uHitze,uTA,uTS,uWR,uWA,uAsp;uniform vec2 uHP,uWP;',
+ 'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}',
+ 'void main(){vec2 uv=vUV;',
+ ' vec2 d=uv-uHP;d.x*=uAsp;float hz=uHitze*exp(-dot(d*vec2(2.2,1.1),d*vec2(2.2,1.1))*6.)*step(uHP.y-.25,uv.y);',
+ ' uv+=vec2(sin(uv.y*90.+uT*9.)+sin(uv.y*41.-uT*6.),sin(uv.x*70.+uT*7.))*.0016*hz;',
+ ' vec2 dw=uv-uWP;dw.x*=uAsp;float r=length(dw);float ring=exp(-pow((r-uWR)*18.,2.))*uWA;uv-=normalize(dw+1e-5)*ring*.018*vec2(1./uAsp,1.);',
+ ' vec3 c=texture2D(textureSampler,uv).rgb;',
+ ' c+=vec3(.35,1.,.45)*ring*.08;',
+ ' c+=vec3(.55,1.,.6)*uBlitz;',
+ ' vec2 tu=(vUV-.5)/uTS;vec2 tt=vec2(tu.x/.72+.5,.5-tu.y/(.72*uAsp*.25));vec4 ti=texture2D(titel,tt);ti*=step(0.,tt.x)*step(tt.x,1.)*step(0.,tt.y)*step(tt.y,1.);c=mix(c,vec3(.85,.95,.9),ti.a*uTA*.95);',
+ ' float g=h(vUV*vec2(1931.,1277.)+fract(uT*7.13)*vec2(91.,37.))-.5;c+=g*.035*(1.-dot(c,vec3(.3,.5,.2))*.6);',
+ ' c*=1.-uSchwarz;gl_FragColor=vec4(c,1.);}'].join('\n');
+var TITEL=new BABYLON.DynamicTexture('titel',{width:2048,height:512},SZ,true);TITEL.hasAlpha=true;
+function titelBauen(){var x=TITEL.getContext(),w=2048,h=512;x.clearRect(0,0,w,h);var txt='PERICULUM',px=210;x.font='200 '+px+'px FilmSchrift, sans-serif';var sp=px*.42,tw=0,i;
+  for(i=0;i<txt.length;i++)tw+=x.measureText(txt[i]).width+(i<txt.length-1?sp:0);var sk=Math.min(1,(w*.9)/tw);x.save();x.translate(w/2,h/2);x.scale(sk,sk);var xx=-tw/2;x.fillStyle='#fff';x.textBaseline='middle';
+  x.shadowColor='rgba(120,255,160,.6)';x.shadowBlur=30;for(i=0;i<txt.length;i++){x.fillText(txt[i],xx,0);xx+=x.measureText(txt[i]).width+sp}x.restore();TITEL.update(false)}
+var EF={uT:0,uSchwarz:1,uBlitz:0,uHitze:0,uTA:0,uTS:1,uWR:0,uWA:0,uHP:new BABYLON.Vector2(.5,.5),uWP:new BABYLON.Vector2(.5,.5)};
+var ENDE=new BABYLON.PostProcess('ende','ende',['uT','uSchwarz','uBlitz','uHitze','uTA','uTS','uWR','uWA','uHP','uWP','uAsp'],['titel'],1,KAM);
+ENDE.onApply=function(e){e.setTexture('titel',TITEL);['uT','uSchwarz','uBlitz','uHitze','uTA','uTS','uWR','uWA'].forEach(function(k){e.setFloat(k,EF[k])});e.setVector2('uHP',EF.uHP);e.setVector2('uWP',EF.uWP);e.setFloat('uAsp',ENG.getRenderWidth()/ENG.getRenderHeight())};
+
+/* ---------- Bild für Zeit t ---------- */
+function projiziere(p){var m=SZ.getTransformMatrix(),vp=KAM.viewport.toGlobal(ENG.getRenderWidth(),ENG.getRenderHeight());var q=V3.Project(p,BABYLON.Matrix.Identity(),m,vp);return {x:q.x/ENG.getRenderWidth(),y:1-q.y/ENG.getRenderHeight(),z:q.z}}
+function effekte(t){
+  EF.uT=t;EF.uSchwarz=1-sm(lin(t,0,1.4))+sm(lin(t,28.4,29.9));
+  EF.uBlitz=.3*Math.exp(-Math.pow((t-AKKORD-.04)/.09,2));
+  EF.uHitze=sm(lin(t,13,17))*(1-.4*sm(lin(t,26,29)));
+  EF.uTA=huell(t,.9,4.7,1.1,1.0);EF.uTS=1+.05*lin(t,.9,4.7);
+  SZ.updateTransformMatrix(true);
+  var hp=projiziere(v(0,SOCKEL_OBEN+1.6,0));EF.uHP.set(hp.x,hp.y);if(hp.z>1||hp.z<0)EF.uHitze=0;
+  var wu=lin(t,AKKORD,AKKORD+2.8),wp=projiziere(v(0,SOCKEL_OBEN+2.4,0));EF.uWP.set(wp.x,wp.y);EF.uWR=eout(wu)*1.3;EF.uWA=t>=AKKORD&&wu<1?(1-wu)*sm(lin(wu,0,.04)):0;
+  /* Runen, Licht */
+  var run=sm(lin(t,9.4,14))*(1.2+.4*Math.sin(t*6.28))+3.2*Math.exp(-Math.max(t-AKKORD,0)*1.6)*(t>=AKKORD?1:0)+.9*sm(lin(t,22,24));
+  RUNENMAT.emissiveColor.set(.3*run,1*run,.42*run);
+  var gl=MASSE_GLOW;
+  GRUENL.intensity=((t>14?1:0)*mix(0,13,sm(lin(t,13.5,19)))*gl/1.25+(t<14?sm(lin(t,11.5,14))*14:0))*(1+1.2*Math.exp(-Math.max(t-AKKORD,0)*2)*(t>=AKKORD?1:0));
+  GRUENL.position.y=SOCKEL_OBEN+mix(.3,2.2,sm(lin(t,14,20)));
+  GRUENL2.intensity=huell(t,9.4,16,1,2)*5;GRUENL2.position.set(.3,mix(-14,.5,eio(lin(t,9.4,14))),13.2);
+  var qh=SOCKEL_OBEN+mix(.3,2,sm(lin(t,14,21)));QUELLE.position.set(0,qh,0);QUELLE.scaling.setAll(mix(.15,.5,sm(lin(t,12,20)))*(1+.4*Math.exp(-Math.max(t-AKKORD,0)*2)*(t>=AKKORD?1:0)));QUELLE.isVisible=t>11.5;
+  QUELLMAT.emissiveColor.set(.4*gl,1*gl,.5*gl);
+  VLS.exposure=sm(lin(t,12,17))*.32*(1+1.8*Math.exp(-Math.max(t-AKKORD,0)*1.5)*(t>=AKKORD?1:0));VLS.isEnabled=t>11.5;
+  GLUEH.position.set(0,qh,0);GLUEH.scaling.setAll(mix(1.5,4.2,sm(lin(t,13,21)))*(1+.8*Math.exp(-Math.max(t-AKKORD,0)*2)*(t>=AKKORD?1:0)));
+  GLUEHMAT.alpha=sm(lin(t,11,15))*.11*Math.min(gl,2.5);GLUEH.isVisible=t>11;
+  FUNKEN.setFloat('uT',t);FUNKEN.setFloat('uA',huell(t,14.2,29.5,1.2,1.5)*(1+1.5*Math.exp(-Math.max(t-AKKORD,0)*1.5)*(t>=AKKORD?1:0)));FUNKEN.setFloat('uH',mix(1.2,3.4,sm(lin(t,14,20))));
+  STAUB.setFloat('uT',t);STAUB.setFloat('uA',.35+.5*sm(lin(t,10,16)));
+  BURST.setFloat('uT',t);BURST.setFloat('uBurst',lin(t,AKKORD,AKKORD+3.2));BURST.setFloat('uA',t>=AKKORD&&t<AKKORD+3.2?1.1:0);BURST.setVector3('uZ',v(0,SOCKEL_OBEN+2.2,0));
+  WELLE.isVisible=t>=AKKORD&&wu<1;WELLE.scaling.setAll(3+eout(wu)*48);WELLEMAT.setFloat('uA',(1-wu)*(1-wu)*1.1*sm(lin(wu,0,.06)));
+  var ru=lin(t,AKKORD,AKKORD+2.2);RING.isVisible=t>=AKKORD&&ru<1;RINGMAT.setFloat('uR',1+eout(ru)*36);RINGMAT.setFloat('uA',(1-ru)*1.4);
+  NEBEL.forEach(function(n,i){var m=n.material;m.setFloat('uA',n.metadata.o*(1+.6*sm(lin(t,9,14))));m.setVector2('uOff',new BABYLON.Vector2(t*.006*(1+i*.3),t*.004*(i%2?1:-1)));m.setVector3('uKam',KAM.position)});
+  BODENNEBEL.forEach(function(n,i){var m=n.material;m.setFloat('uA',n.metadata.o*(1-.5*sm(lin(t,AKKORD,AKKORD+1.5))));m.setVector2('uOff',new BABYLON.Vector2(t*.01*(1+i*.4),-t*.007*(i+1)));m.setVector3('uKam',KAM.position)});
+  HIMMAT.setFloat('uHell',1-.35*Math.exp(-Math.max(t-AKKORD,0)*1.2)*(t>=AKKORD?1:0));HIMMAT.setFloat('uBlitz',.6*Math.exp(-Math.pow((t-AKKORD-.05)/.12,2)));
+  var gp=v(0,qh,0);GRASMAT.setFloat('uT',t);GRASMAT.setFloat('uWind',1+1.5*Math.exp(-Math.max(t-AKKORD,0)*1.2)*(t>=AKKORD?1:0));GRASMAT.setVector3('uGL',gp);GRASMAT.setFloat('uGLI',GRUENL.intensity/25);
+  GRASMAT.setColor3('uGLF',GRUENL.diffuse);GRASMAT.setVector3('uMond',MOND.direction.scale(-1));GRASMAT.setColor3('uMondF',MOND.diffuse.scale(MOND.intensity));GRASMAT.setColor3('uNebelF',SZ.fogColor);GRASMAT.setFloat('uNebelD',SZ.fogDensity);GRASMAT.setVector3('uKam',KAM.position);
+  GRASMAT.setVector3('uGL2',GRUENL2.position);GRASMAT.setFloat('uGL2I',GRUENL2.intensity/12);
+  PIPE.depthOfField.focusDistance=FOKUS*1000;PIPE.depthOfField.fStop=t<5?8:2.4;
+  IP.exposure=1.15+.25*Math.exp(-Math.max(t-AKKORD,0)*2.5)*(t>=AKKORD?1:0);
+  posieren(BLAU,t,0);posieren(GELB,t,1.7);blitzeStellen(t)}
+
+var KAMFIX=null;
+function bild(t){kameraStellen(t);if(KAMFIX){KAM.position.copyFromFloats(KAMFIX[0],KAMFIX[1],KAMFIX[2]);KAM.upVector=v(0,1,0);KAM.setTarget(v(KAMFIX[3],KAMFIX[4],KAMFIX[5]));KAM.fov=(KAMFIX[6]||40)*Math.PI/180;FOKUS=V3.Distance(KAM.position,KAM.getTarget())}masseStellen(t);effekte(t);SZ.render()}
+
+/* ---------- Ablauf: Musik über Web Audio (eingebettet), damit Bild, Ton und Aufnahme dieselbe Uhr haben ---------- */
+var MUSIK=document.getElementById('musik'),INFO=document.getElementById('info'),uhr0=0,pause=true,tPause=0,aufn=null;
+var AC=null,PUF=null,QUELLEA=null,LAUT=null,ZIEL=null,ac0=0;
+function audioBereit(){if(AC)return Promise.resolve();AC=new (window.AudioContext||window.webkitAudioContext)();LAUT=AC.createGain();LAUT.connect(AC.destination);ZIEL=AC.createMediaStreamDestination();
+  if(!window.MUSIK4D)return Promise.resolve();var bin=atob(MUSIK4D),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+  return AC.decodeAudioData(u.buffer).then(function(b){PUF=b}).catch(function(e){console.warn('Musik',e)})}
+function jetzt(){if(pause)return tPause;if(PUF)return AC.currentTime-ac0;if(!MUSIK.paused&&MUSIK.readyState>=2&&!MUSIK.error)return MUSIK.currentTime;return (performance.now()-uhr0)/1000}
+function quelleStop(){if(QUELLEA){try{QUELLEA.stop()}catch(e){}QUELLEA.disconnect();QUELLEA=null}}
+function los(){pause=false;uhr0=performance.now()-tPause*1000;
+  if(PUF){quelleStop();if(AC.state=='suspended')AC.resume();QUELLEA=AC.createBufferSource();QUELLEA.buffer=PUF;QUELLEA.connect(LAUT);QUELLEA.connect(ZIEL);ac0=AC.currentTime-tPause;if(tPause<PUF.duration)QUELLEA.start(0,tPause)}
+  else{MUSIK.currentTime=tPause;MUSIK.play().catch(function(){})}}
+function halt(){tPause=jetzt();pause=true;quelleStop();MUSIK.pause()}
+function springe(t){var lief=!pause;if(lief)halt();tPause=cl(t,0,DAUER);if(lief)los();else bild(tPause)}
+var fpsT=performance.now(),fpsN=0,fps=0;
+function schleife(){var t=jetzt();if(t>=DAUER){t=DAUER;if(!pause){halt();tPause=DAUER}if(aufn&&aufn.state=='recording')setTimeout(function(){if(aufn.state=='recording')aufn.stop()},300)}
+  bild(Math.min(t,DAUER-.001));fpsN++;var nw=performance.now();if(nw-fpsT>1000){fps=fpsN*1000/(nw-fpsT);fpsN=0;fpsT=nw}
+  if(INFO.style.display=='block')INFO.textContent='t = '+t.toFixed(2)+' s   '+fps.toFixed(0)+' fps'+(aufn&&aufn.state=='recording'?'  ● Aufnahme':'');requestAnimationFrame(schleife)}
+function aufnehmen(){if(aufn&&aufn.state=='recording'){aufn.stop();return}
+  var st=CAN.captureStream(60);if(ZIEL)ZIEL.stream.getAudioTracks().forEach(function(tr){st.addTrack(tr)});
+  var typ=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].filter(function(x){return MediaRecorder.isTypeSupported(x)})[0];
+  var teile=[];aufn=new MediaRecorder(st,{mimeType:typ,videoBitsPerSecond:40e6,audioBitsPerSecond:256000});aufn.ondataavailable=function(e){if(e.data.size)teile.push(e.data)};
+  aufn.onstop=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob(teile,{type:'video/webm'}));a.download='periculum-babylon.webm';document.body.appendChild(a);a.click();a.remove()};
+  halt();tPause=0;aufn.start(100);los()}
+window.addEventListener('keydown',function(e){var k=e.key;
+  if(k==' '){pause?los():halt();e.preventDefault()}else if(k=='ArrowRight'){springe(jetzt()+5)}else if(k=='ArrowLeft'){springe(jetzt()-5)}
+  else if(k=='f'||k=='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(k=='m'||k=='M'){MUSIK.muted=!MUSIK.muted;if(LAUT)LAUT.gain.value=LAUT.gain.value>0?0:1}else if(k=='r'||k=='R'){aufnehmen()}else if(k=='i'||k=='I'){INFO.style.display=INFO.style.display=='block'?'none':'block'}});
+window.addEventListener('resize',function(){if(!OFF)groesse()});
+
+var FILM=window.FILM={bereit:(document.fonts?document.fonts.load('200 100px FilmSchrift'):Promise.resolve()).then(function(){titelBauen();groesse();
+    return SZ.whenReadyAsync()}).then(function(){bild(.5);bild(15);bild(23);return SZ.whenReadyAsync()}).then(function(){return true}),
+  kamera:function(k){KAMFIX=k},
+  bild:function(t){bild(t);return CAN.toDataURL('image/jpeg',.92)}};
+if(OFF){document.getElementById('start').remove()}
+else FILM.bereit.then(function(){bild(0);var s=document.getElementById('start');s.innerHTML='PERICULUM<small>Klicken zum Starten · R = Aufnahme mit Ton von Anfang an · Leertaste Pause · ←/→ 5 s · F Vollbild · M Ton · I Info</small>';
+  s.onclick=function(){s.textContent='…';audioBereit().then(function(){s.remove();tPause=0;los();requestAnimationFrame(schleife)})}});
+</script></body></html>
