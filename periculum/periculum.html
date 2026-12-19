@@ -278,78 +278,97 @@ var SCHALE=schale();SCHALE.material=RUNENMAT;SCHALE.receiveShadows=true;wirft(SC
 var SOCKEL_OBEN=.19+.6;
 [[.95,.2],[.82,.2],[.7,.2]].forEach(function(s,i){var c=BABYLON.MeshBuilder.CreateCylinder('sockel'+i,{diameterTop:s[0]*2,diameterBottom:s[0]*2.08,height:s[1],tessellation:48},SZ);c.position.y=.19+s[1]/2+i*s[1];c.material=STEINMAT;c.receiveShadows=true;wirft(c,false)});
 
-/* ---------- Die Beschwörenden: Menschen in Kapuzenroben ---------- */
-function stoff(farbe,glanz){var m=new BABYLON.PBRMaterial('robe',SZ);m.albedoColor=farbe;m.metallic=0;m.roughness=.82;m.bumpTexture=klon(STOFFN);m.bumpTexture.uScale=6;m.bumpTexture.vScale=10;
-  m.sheen.isEnabled=true;m.sheen.intensity=.7;m.sheen.color=glanz;m.sheen.roughness=.45;m.backFaceCulling=false;m.twoSidedLighting=true;return m}
-var HAUT=new BABYLON.PBRMaterial('haut',SZ);HAUT.albedoColor=new C3(.62,.42,.33);HAUT.metallic=0;HAUT.roughness=.55;HAUT.bumpTexture=HAUTN;HAUT.subSurface.isTranslucencyEnabled=true;HAUT.subSurface.translucencyIntensity=.6;HAUT.subSurface.tintColor=new C3(.9,.35,.25);
+/* ---------- Die Beschwörenden: Menschen in Kapuzenroben (Körper aus Stoffschichten, Kopf-Scan im Schatten der Kapuze) ---------- */
+function stoff(farbe,glanz){var m=new BABYLON.PBRMaterial('robe',SZ);m.albedoColor=farbe;m.metallic=0;m.roughness=.86;m.bumpTexture=klon(STOFFN);m.bumpTexture.uScale=7;m.bumpTexture.vScale=12;m.bumpTexture.level=.8;
+  m.sheen.isEnabled=true;m.sheen.intensity=.55;m.sheen.color=glanz;m.sheen.roughness=.5;m.backFaceCulling=false;m.twoSidedLighting=true;return m}
+var HAUT=new BABYLON.PBRMaterial('haut',SZ);HAUT.albedoColor=new C3(.46,.33,.27);HAUT.metallic=0;HAUT.roughness=.5;HAUT.bumpTexture=HAUTN;HAUT.subSurface.isTranslucencyEnabled=true;HAUT.subSurface.translucencyIntensity=.5;HAUT.subSurface.tintColor=new C3(.9,.35,.25);
+var GESICHT=new BABYLON.PBRMaterial('gesicht',SZ);GESICHT.albedoTexture=new BABYLON.Texture(PERITEX.kopfFarbe,SZ,false,true);GESICHT.bumpTexture=new BABYLON.Texture(PERITEX.kopfNormal,SZ,false,true);GESICHT.albedoColor=new C3(.62,.58,.56);
+GESICHT.metallic=0;GESICHT.roughness=.48;GESICHT.subSurface.isTranslucencyEnabled=true;GESICHT.subSurface.translucencyIntensity=.35;GESICHT.subSurface.tintColor=new C3(.9,.3,.2);GESICHT.invertNormalMapX=false;
 var DUNKEL=new BABYLON.PBRMaterial('dunkel',SZ);DUNKEL.albedoColor=new C3(.004,.004,.005);DUNKEL.metallic=0;DUNKEL.roughness=1;
-var KORDEL=new BABYLON.PBRMaterial('kordel',SZ);KORDEL.albedoColor=new C3(.55,.42,.18);KORDEL.metallic=.2;KORDEL.roughness=.6;
-var HUEFTE=.95;
-function hand(s){var teile=[];var pal=BABYLON.MeshBuilder.CreateSphere('pal',{diameterX:.085,diameterY:.1,diameterZ:.035,segments:10},SZ);pal.position.y=-.04;teile.push(pal);
-  [[-.027,.074,.016],[-.009,.084,.017],[.009,.081,.016],[.026,.07,.014]].forEach(function(f){var fi=BABYLON.MeshBuilder.CreateCapsule('fi',{height:f[1],radius:f[2]/2+.002,tessellation:8,subdivisions:2},SZ);fi.position.set(f[0],-.085-f[1]/2+.012,.004);fi.rotation.x=.18;teile.push(fi)});
-  var th=BABYLON.MeshBuilder.CreateCapsule('dau',{height:.06,radius:.011,tessellation:8,subdivisions:2},SZ);th.position.set(s*.045,-.05,.018);th.rotation.z=s*.7;th.rotation.x=.3;teile.push(th);
-  var h=BABYLON.Mesh.MergeMeshes(teile,true);h.material=HAUT;return h}
-function figur(name,farbe,glanz,seed){var r=rng(seed);var wurzel=new BABYLON.TransformNode(name,SZ);var mat=stoff(farbe,glanz);
-  /* Robe: Ringe vom Saum bis zum Hals, Falten, oben elliptisch */
-  var NA=56,NH=46,P=[],UV=[],I=[],PH=[];for(var k=0;k<9;k++)PH.push(r()*TAU);
-  function radius(y){var pts=[[0,.47],[.3,.4],[.6,.335],[.95,.255],[1.15,.255],[1.3,.245],[1.4,.2],[1.48,.11],[1.53,.085]];
-    for(var i=1;i<pts.length;i++)if(y<=pts[i][0]){var p0=pts[Math.max(i-2,0)],p1=pts[i-1],p2=pts[i],p3=pts[Math.min(i+1,pts.length-1)],u=(y-p1[0])/(p2[0]-p1[0]);
-      var m1=(p2[1]-p0[1])/(p2[0]-p0[0]||1)*(p2[0]-p1[0]),m2=(p3[1]-p1[1])/(p3[0]-p1[0]||1)*(p2[0]-p1[0]),u2=u*u,u3=u2*u;
-      return (2*u3-3*u2+1)*p1[1]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*p2[1]+(u3-u2)*m2}return .085}
-  for(var j=0;j<=NH;j++){var y=1.53*j/NH;for(var i=0;i<=NA;i++){var th=i/NA*TAU,rr=radius(y),unten=1-sm(lin(y,.2,1.1));
-    var falte=.034*Math.sin(7*th+PH[0]+y*.8)*unten+.018*Math.sin(13*th+PH[1])*unten+.012*Math.sin(4*th+PH[2]+y*2)+.01*fbm2(th*3,y*4,2);
-    var ex=y>.95?mix(1,1.12,sm(lin(y,.95,1.35))):1,ez=y>.95?mix(.95,.72,sm(lin(y,.95,1.3))):mix(.95,.95,0);
-    var yy=y;if(j==0)yy=.015+.02*Math.sin(5*th+PH[3])+.012*Math.sin(11*th);
-    P.push(Math.sin(th)*(rr+falte)*ex,yy,Math.cos(th)*(rr+falte)*ez);UV.push(i/NA,y/1.53)}}
+var KORDEL=new BABYLON.PBRMaterial('kordel',SZ);KORDEL.albedoColor=new C3(.5,.38,.17);KORDEL.metallic=.1;KORDEL.roughness=.65;KORDEL.bumpTexture=STOFFN;
+var HUEFTE=.98;
+function b64(s,T){var bin=atob(s),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return new T(u.buffer)}
+var KOPFDATEN={P:b64(PERITEX.kopfP,Float32Array),N:b64(PERITEX.kopfN,Float32Array),UV:b64(PERITEX.kopfUV,Float32Array),I:b64(PERITEX.kopfI,Uint16Array)};
+function kopfMesh(name){var me=new BABYLON.Mesh(name,SZ),vd=new BABYLON.VertexData();vd.positions=KOPFDATEN.P;vd.normals=KOPFDATEN.N;vd.uvs=KOPFDATEN.UV;var I=new Uint32Array(KOPFDATEN.I.length);for(var i=0;i<I.length;i+=3){I[i]=KOPFDATEN.I[i];I[i+1]=KOPFDATEN.I[i+2];I[i+2]=KOPFDATEN.I[i+1]}vd.indices=I;vd.applyToMesh(me);me.material=GESICHT;return me}
+/* Netz aus Ringen: f(u,v) → [x,y,z], u rundum, v längs */
+function ringNetz(name,NA,NH,f){var P=[],UV=[],I=[],N=[];for(var j=0;j<=NH;j++)for(var i=0;i<=NA;i++){var q=f(i/NA,j/NH);P.push(q[0],q[1],q[2]);UV.push(i/NA,j/NH)}
   for(var j2=0;j2<NH;j2++)for(var i2=0;i2<NA;i2++){var a=j2*(NA+1)+i2,b=a+1,c=a+NA+1,d=c+1;I.push(a,b,c,b,d,c)}
-  var robe=new BABYLON.Mesh(name+'robe',SZ),vd=new BABYLON.VertexData(),N=[];BABYLON.VertexData.ComputeNormals(P,I,N);vd.positions=P;vd.indices=I;vd.normals=N;vd.uvs=UV;vd.applyToMesh(robe,true);
+  BABYLON.VertexData.ComputeNormals(P,I,N);var me=new BABYLON.Mesh(name,SZ),vd=new BABYLON.VertexData();vd.positions=P;vd.indices=I;vd.normals=N;vd.uvs=UV;vd.applyToMesh(me,true);me.metadata={P0:P.slice(),P:P,I:I,N:N};return me}
+function spline(pts,y){for(var i=1;i<pts.length;i++)if(y<=pts[i][0]){var p0=pts[Math.max(i-2,0)],p1=pts[i-1],p2=pts[i],p3=pts[Math.min(i+1,pts.length-1)],u=(y-p1[0])/(p2[0]-p1[0]);
+    var m1=(p2[1]-p0[1])/(p2[0]-p0[0]||1)*(p2[0]-p1[0]),m2=(p3[1]-p1[1])/(p3[0]-p1[0]||1)*(p2[0]-p1[0]),u2=u*u,u3=u2*u;
+    return (2*u3-3*u2+1)*p1[1]+(u3-2*u2+u)*m1+(-2*u3+3*u2)*p2[1]+(u3-u2)*m2}return pts[pts.length-1][1]}
+function hand(s){var teile=[];var pal=BABYLON.MeshBuilder.CreateSphere('pal',{diameterX:.082,diameterY:.095,diameterZ:.032,segments:12},SZ);pal.position.y=-.045;teile.push(pal);
+  [[-.028,.042,.0085],[-.0095,.047,.009],[.0095,.045,.0088],[.027,.036,.0078]].forEach(function(f,k){var y=-.09,z=.002,a=.25+.08*k;
+    for(var g=0;g<3;g++){var L=f[1]*[.5,.32,.26][g],rd=f[2]*[1,.88,.78][g];var c=BABYLON.MeshBuilder.CreateCapsule('fi',{height:L+rd*2,radius:rd,tessellation:8,subdivisions:1},SZ);
+      a+=g?.32:.0;c.position.set(f[0],y-Math.cos(a)*L/2,z+Math.sin(a)*L/2);c.rotation.x=a;teile.push(c);y-=Math.cos(a)*L;z+=Math.sin(a)*L}});
+  [[.05,.032,.0105,.9],[.04,.028,.0095,1.2]].reduce(function(p,f,g){var c=BABYLON.MeshBuilder.CreateCapsule('dau',{height:f[1]+f[2]*2,radius:f[2],tessellation:8,subdivisions:1},SZ);
+    c.position.set(s*(.035+g*.012),-.03-g*.028,.014+g*.008);c.rotation.z=s*f[3];c.rotation.x=.4;teile.push(c);return p},0);
+  var h=BABYLON.Mesh.MergeMeshes(teile,true);h.material=HAUT;return h}
+function figur(name,farbe,glanz,seed){var r=rng(seed);var wurzel=new BABYLON.TransformNode(name,SZ);var mat=stoff(farbe,glanz);var PH=[];for(var k=0;k<12;k++)PH.push(r()*TAU);
+  /* Robe vom Saum bis zum Hals: Querschnitt mit Schultern, Falten ab dem Gürtel, Saum liegt auf */
+  var RX=[[0,.45],[.25,.4],[.55,.33],[.85,.255],[.98,.205],[1.1,.215],[1.22,.23],[1.33,.245],[1.4,.225],[1.46,.16],[1.52,.085],[1.56,.075]],
+      RZ=[[0,.42],[.25,.37],[.55,.3],[.85,.22],[.98,.16],[1.1,.17],[1.22,.175],[1.33,.15],[1.4,.135],[1.46,.12],[1.52,.08],[1.56,.072]];
+  var robe=ringNetz(name+'robe',72,60,function(u,v){var y=1.56*v,th=u*TAU,rx=spline(RX,y),rz=spline(RZ,y);
+    var se=y>1.25&&y<1.47?2.6:2,cs=Math.cos(th),sn=Math.sin(th);var fx=Math.sign(sn)*Math.pow(Math.abs(sn),2/se),fz=Math.sign(cs)*Math.pow(Math.abs(cs),2/se);
+    var unten=1-sm(lin(y,.15,HUEFTE)),brust=huell(y,HUEFTE+.02,1.4,.15,.12);
+    var falte=unten*(.05*Math.sin(11*th+PH[0]+y*1.2)+.022*Math.sin(17*th+PH[1]-y*2)+.015*fbm2(th*4,y*3,2))+brust*(.012*Math.sin(9*th+PH[2]+y*6))+.006*fbm2(th*7+PH[3],y*9,2);
+    var hinten=Math.max(0,-cs);var x=fx*(rx+falte),z=fz*(rz+falte)-(y<.1?.04*hinten*(1-y/.1):0);var yy=y;if(v==0)yy=.012+.018*Math.sin(6*th+PH[4])+.01*Math.sin(13*th);
+    return [x,yy,z]});
   robe.material=mat;robe.parent=wurzel;robe.receiveShadows=true;wirft(robe,true);
-  /* Oberkörper-Gelenk an der Hüfte: Kapuze, Arme, Kordel */
   var oben=new BABYLON.TransformNode(name+'oben',SZ);oben.parent=wurzel;oben.position.y=HUEFTE;
-  var KY=1.66-HUEFTE;
-  var kap=(function(){var P2=[],U2=[],I2=[],na=40,nb=24,off=.62;/* Kapuze: Kugelschale mit Öffnung vorne, Rand nach vorn gezogen, Zipfel hinten */
-    for(var b=0;b<=nb;b++){var ph=b/nb*Math.PI*.9;for(var a=0;a<=na;a++){var th=off+(TAU-2*off)*a/na,sx=Math.sin(ph)*Math.sin(th),sy=Math.cos(ph),sz=Math.sin(ph)*Math.cos(th);
-      var rand=1-Math.min(Math.abs(a/na-.0),Math.abs(a/na-1))*2;var vor=sm(lin(Math.cos(th),.2,.9))*.07;var zip=-.025*Math.exp(-Math.pow((sy-.55)/.3,2))*sm(lin(-sz,.3,1));
-      P2.push(sx*.165*(1+.06*Math.sin(th*5+ph*3)),KY+sy*.2+(sy<0?sy*.06:0),sz*.19+vor+zip);U2.push(a/na,b/nb)}}
-    for(var b2=0;b2<nb;b2++)for(var a2=0;a2<na;a2++){var q=b2*(na+1)+a2;I2.push(q,q+na+1,q+1,q+1,q+na+1,q+na+2)}
-    var me=new BABYLON.Mesh(name+'kapuze',SZ),vd2=new BABYLON.VertexData(),N2=[];BABYLON.VertexData.ComputeNormals(P2,I2,N2);vd2.positions=P2;vd2.indices=I2;vd2.normals=N2;vd2.uvs=U2;vd2.applyToMesh(me);return me})();
-  kap.material=mat;kap.parent=oben;wirft(kap,true);kap.receiveShadows=true;
-  var leere=BABYLON.MeshBuilder.CreateSphere(name+'gesicht',{diameterX:.24,diameterY:.3,diameterZ:.26,segments:12},SZ);leere.position.set(0,KY-.02,-.01);leere.material=DUNKEL;leere.parent=oben;
-  var kragen=BABYLON.MeshBuilder.CreateTorus(name+'kragen',{diameter:.36,thickness:.09,tessellation:32},SZ);kragen.scaling.z=.72;kragen.position.y=1.47-HUEFTE;kragen.parent=oben;kragen.material=mat;
-  var guertel=BABYLON.MeshBuilder.CreateTorus(name+'kordel',{diameter:.53,thickness:.022,tessellation:40},SZ);guertel.scaling.z=.93;guertel.position.y=0;guertel.parent=oben;guertel.material=KORDEL;
-  var ende=BABYLON.MeshBuilder.CreateTube(name+'kende',{path:[v(.06,0,.24),v(.07,-.2,.27),v(.065,-.45,.28)],radius:.011,tessellation:6},SZ);ende.parent=oben;ende.material=KORDEL;
-  var arme=[-1,1].map(function(s){var sch=new BABYLON.TransformNode(name+'schulter',SZ);sch.parent=oben;sch.position.set(s*.25,1.33-HUEFTE,0);
-    function aermel(r0,r1,len,saum,ph){var Pa=[],Ua=[],Ia=[],na=22,nl=10;for(var l=0;l<=nl;l++){var u=l/nl,rr=mix(r0,r1,Math.pow(u,1.5));for(var a=0;a<=na;a++){var th=a/na*TAU,f=1+.08*Math.sin(th*5+u*3+s+ph)+.04*Math.sin(th*9+ph);
-        var yy=-u*len;if(l==nl&&saum)yy-=saum*(.5+.5*Math.cos(th));Pa.push(Math.sin(th)*rr*f,yy,Math.cos(th)*rr*f);Ua.push(a/na,u)}}
-      for(var l2=0;l2<nl;l2++)for(var a2=0;a2<na;a2++){var q=l2*(na+1)+a2;Ia.push(q,q+1,q+na+1,q+1,q+na+2,q+na+1)}
-      var m=new BABYLON.Mesh(name+'aermel',SZ),vd3=new BABYLON.VertexData(),N3=[];BABYLON.VertexData.ComputeNormals(Pa,Ia,N3);vd3.positions=Pa;vd3.indices=Ia;vd3.normals=N3;vd3.uvs=Ua;vd3.applyToMesh(m);
-      m.material=mat;wirft(m,true);m.receiveShadows=true;return m}
-    var ober=aermel(.078,.092,.32,0,0);ober.parent=sch;
-    var ell=new BABYLON.TransformNode(name+'ellbogen',SZ);ell.parent=sch;ell.position.y=-.3;
-    var kugel=BABYLON.MeshBuilder.CreateSphere(name+'ell',{diameter:.18,segments:10},SZ);kugel.parent=ell;kugel.material=mat;
-    var unter=aermel(.09,.15,.31,.07,1.3);unter.parent=ell;
-    var hd=hand(s);hd.parent=ell;hd.position.set(0,-.27,.0);hd.scaling.setAll(1.3);wirft(hd,true);
-    return {sch:sch,ell:ell,hand:hd}});
-  wurzel.metadata={robe:robe,P0:P.slice(),P:P,I:I,N:N,oben:oben,arme:arme,kap:kap,leere:leere};return wurzel}
-var BLAU=figur('blau',new C3(.03,.06,.2),new C3(.35,.45,.8),11),GELB=figur('gelb',new C3(.4,.25,.045),new C3(.9,.7,.35),23);
+  /* Gürtelkordel mit Knoten und Enden */
+  var guertel=BABYLON.MeshBuilder.CreateTorus(name+'kordel',{diameter:.42,thickness:.02,tessellation:48},SZ);guertel.scaling.z=.78;guertel.parent=oben;guertel.material=KORDEL;
+  var knoten=BABYLON.MeshBuilder.CreateSphere(name+'knoten',{diameter:.045,segments:8},SZ);knoten.position.set(.07,0,.16);knoten.parent=oben;knoten.material=KORDEL;
+  [[.07,.03],[.085,-.02]].forEach(function(e,k){var t=BABYLON.MeshBuilder.CreateTube(name+'kende',{path:[v(e[0],0,.16),v(e[0]+e[1],-.22,.19),v(e[0]+e[1]*1.5,-.48-.05*k,.21)],radius:.009,tessellation:6},SZ);t.parent=oben;t.material=KORDEL});
+  /* Schulterumhang (Mozetta): vom Hals über die Schultern, vorne etwas länger */
+  var mantel=ringNetz(name+'mantel',64,22,function(u,v){var th=u*TAU,cs=Math.cos(th),sn=Math.sin(th),y=mix(1.08,1.55,v),yy=y+(1-v)*(-.06*cs-.02)*1;
+    var rx=spline([[1.08,.33],[1.25,.315],[1.36,.29],[1.44,.22],[1.5,.13],[1.55,.095]],y),rz=spline([[1.08,.27],[1.25,.24],[1.36,.2],[1.44,.17],[1.5,.12],[1.55,.09]],y);
+    var f=(1-v)*(.025*Math.sin(9*th+PH[5])+.012*Math.sin(15*th+PH[6]))+.004*Math.sin(th*21);var se=2.4,fx=Math.sign(sn)*Math.pow(Math.abs(sn),2/se),fz=Math.sign(cs)*Math.pow(Math.abs(cs),2/se);
+    if(v==0)yy+=.02*Math.sin(5*th+PH[7]);return [fx*(rx+f),yy-HUEFTE,fz*(rz+f)]});
+  mantel.material=mat;mantel.parent=oben;wirft(mantel,true);mantel.receiveShadows=true;
+  /* Kopf: Gelenk am Hals, Kapuze, Gesicht */
+  var hals=new BABYLON.TransformNode(name+'hals',SZ);hals.parent=oben;hals.position.y=1.53-HUEFTE;
+  var kap=ringNetz(name+'kapuze',48,30,function(u,v){var ph=v*Math.PI*.9,off=.015+.66*sm(lin(Math.cos(ph),.6,.22)),th=off+(TAU-2*off)*u,sx=Math.sin(ph)*Math.sin(th),sy=Math.cos(ph),sz=Math.sin(ph)*Math.cos(th);
+    var vor=sm(lin(Math.cos(th),.2,.9))*(.07+.035*Math.max(sy,0)),zip=-.03*Math.exp(-Math.pow((sy-.55)/.3,2))*sm(lin(-sz,.3,1)),rand=Math.min(u,1-u),wulst=.01*Math.exp(-rand*rand*900);
+    var fal=.007*Math.sin(th*5+ph*3+PH[8]);return [sx*(.175+wulst+fal),.16+sy*.215+(sy<0?sy*.07:0),sz*(.205+fal)+vor+zip+.01]});
+  kap.material=mat;kap.parent=hals;wirft(kap,true);kap.receiveShadows=true;
+  var hinter=BABYLON.MeshBuilder.CreateSphere(name+'dunkel',{diameterX:.26,diameterY:.3,diameterZ:.2,segments:10},SZ);hinter.position.set(0,.17,-.07);hinter.material=DUNKEL;hinter.parent=hals;
+  var gesicht=kopfMesh(name+'gesicht');gesicht.parent=hals;gesicht.scaling.setAll(.042);gesicht.position.set(0,.075,-.04);gesicht.receiveShadows=true;
+  /* Arme: Oberarm-Ärmel, Ellbogen, weiter Trompetenärmel, darunter Unterarm aus Haut */
+  var arme=[-1,1].map(function(s){var sch=new BABYLON.TransformNode(name+'schulter',SZ);sch.parent=oben;sch.position.set(s*.235,1.36-HUEFTE,0);
+    var ober=ringNetz(name+'ober',22,10,function(u,v){var th=u*TAU,rr=mix(.085,.09,v)*(1+.07*Math.sin(th*5+v*3+s));return [Math.sin(th)*rr,-v*.31,Math.cos(th)*rr]});ober.parent=sch;ober.material=mat;wirft(ober,true);
+    var ell=new BABYLON.TransformNode(name+'ellbogen',SZ);ell.parent=sch;ell.position.y=-.29;
+    var gel=BABYLON.MeshBuilder.CreateSphere(name+'ell',{diameter:.17,segments:10},SZ);gel.parent=ell;gel.material=mat;
+    var unterarm=BABYLON.MeshBuilder.CreateCylinder(name+'uarm',{height:.27,diameterTop:.07,diameterBottom:.052,tessellation:14},SZ);unterarm.position.y=-.14;unterarm.parent=ell;unterarm.material=HAUT;wirft(unterarm,true);
+    var aermel=ringNetz(name+'aermel',26,12,function(u,v){var th=u*TAU,rr=mix(.088,.16,Math.pow(v,1.4))*(1+.08*Math.sin(th*6+v*4+s)+.04*Math.sin(th*11));var yy=-v*.3;if(v==1)yy-=.075*(.5+.5*Math.cos(th))+.01*Math.sin(th*7);return [Math.sin(th)*rr,yy,Math.cos(th)*rr*.92]});
+    aermel.parent=ell;aermel.material=mat;wirft(aermel,true);aermel.receiveShadows=true;
+    var hd=hand(s);hd.parent=ell;hd.position.set(0,-.28,0);hd.scaling.setAll(1.12);wirft(hd,true);
+    return {sch:sch,ell:ell,hand:hd,aermel:aermel}});
+  wurzel.metadata={robe:robe,oben:oben,arme:arme,kap:kap,hals:hals,mantel:mantel};return wurzel}
+var BLAU=figur('blau',new C3(.03,.055,.18),new C3(.3,.4,.75),11),GELB=figur('gelb',new C3(.38,.23,.04),new C3(.85,.65,.3),23);
 BLAU.position.set(-2.15,.19,1.25);GELB.position.set(2.2,.19,1.05);
+function tuchBewegen(me,fn){var m=me.metadata,P0=m.P0,P=m.P;for(var q=0;q<P0.length;q+=3)fn(P0,P,q);BABYLON.VertexData.ComputeNormals(P,m.I,m.N);me.updateVerticesData(BABYLON.VertexBuffer.PositionKind,P);me.updateVerticesData(BABYLON.VertexBuffer.NormalKind,m.N)}
 function posieren(f,t,seite){var u=f.metadata;
-  f.rotation.y=Math.atan2(-f.position.x,-f.position.z);
+  f.rotation.y=Math.atan2(-f.position.x,-f.position.z)+.04*Math.sin(t*.5+seite);
   var heben=eio(lin(t,5.6,8.6)),hoch=eio(lin(t,13.8,17.5)),zittern=huell(t,15,23,1,1.5),schreck=Math.exp(-Math.pow((t-AKKORD-.35)/.35,2)),verbeug=eio(lin(t,25.2,27.6));
+  var stoss=t>=AKKORD?Math.exp(-(t-AKKORD)*1.6)*sm(lin(t,AKKORD,AKKORD+.12)):0;
   var arm=mix(.12,1.45,heben)+.95*hoch-1.25*verbeug+.04*Math.sin(t*31+seite)*zittern;
-  u.arme.forEach(function(a,i){var s=i?1:-1;var bg=.25+.55*heben*(1-.75*hoch)+.3*verbeug;a.sch.rotation.x=-arm+bg*.35;a.sch.rotation.z=s*(.16+.35*hoch-.2*verbeug);a.ell.rotation.x=-bg;a.hand.rotation.x=-.35*heben;a.hand.rotation.z=s*.15*Math.sin(t*1.3+seite)*heben})
-  var beug=.5*(1-eio(lin(t,4.8,7.5)))-.2*hoch-.2*schreck+.72*verbeug+.015*Math.sin(t*1.1+seite);
+  u.arme.forEach(function(a,i){var s=i?1:-1;var bg=.3+.55*heben*(1-.75*hoch)+.35*verbeug+.05*Math.sin(t*1.7+i+seite);
+    a.sch.rotation.x=-arm+bg*.35;a.sch.rotation.z=s*(.14+.35*hoch-.2*verbeug+.03*Math.sin(t*1.1+i));a.ell.rotation.x=-bg;
+    a.hand.rotation.x=-.35*heben+.25*hoch;a.hand.rotation.y=s*.25*hoch;a.hand.rotation.z=s*.12*Math.sin(t*1.3+seite)*heben;
+    /* weiter Ärmel rutscht beim Heben zum Ellbogen zurück */
+    a.aermel.scaling.y=1-.42*sm(lin(arm,.6,2.2))})
+  var beug=.45*(1-eio(lin(t,4.8,7.5)))-.18*hoch-.22*schreck+.7*verbeug+.012*Math.sin(t*1.1+seite);
   u.oben.rotation.x=beug;
-  /* Robe: oberhalb der Hüfte mitdrehen, Saum im Wind, Atmen */
-  var P0=u.P0,P=u.P,c=Math.cos(beug),s2=Math.sin(beug),wind=.6+.4*Math.sin(t*.7+seite),atem=.004*Math.sin(t*1.9+seite);
-  for(var q=0;q<P0.length;q+=3){var x=P0[q],y=P0[q+1],z=P0[q+2],w=sm(lin(y,HUEFTE-.25,HUEFTE+.18));
-    var unten=1-sm(lin(y,0,1));var th=Math.atan2(x,z);
-    x+=unten*unten*(.016*Math.sin(t*1.6+th*3+y*5+seite)*wind+.008*Math.sin(t*3.7+th*7));z+=unten*unten*.012*Math.sin(t*1.3+th*2+seite)*wind;
-    if(y>HUEFTE){x*=1+atem;z*=1+atem*1.5}
-    var dy=y-HUEFTE,a=beug*w,ca=Math.cos(a),sa=Math.sin(a);var ny=HUEFTE+dy*ca-z*sa,nz=dy*sa+z*ca;
-    P[q]=x;P[q+1]=w>0?ny:y;P[q+2]=w>0?nz:z}
-  BABYLON.VertexData.ComputeNormals(P,u.I,u.N);u.robe.updateVerticesData(BABYLON.VertexBuffer.PositionKind,P);u.robe.updateVerticesData(BABYLON.VertexBuffer.NormalKind,u.N);
-  f.position.y=.19+.008*Math.sin(t*2+seite)}
+  /* Blick: gesenkt, dann zur Säule hinauf, beim Akkord zurückgeworfen */
+  u.hals.rotation.x=.35*(1-heben)-.26*sm(lin(t,16,21))*(1-verbeug)-.25*schreck+.25*verbeug;u.hals.rotation.y=.05*Math.sin(t*.7+seite);
+  var P0r=u.robe.metadata,c=Math.cos(beug),wind=.6+.4*Math.sin(t*.7+seite)+3*stoss,atem=.005*Math.sin(t*1.8+seite);
+  tuchBewegen(u.robe,function(P0,P,q){var x=P0[q],y=P0[q+1],z=P0[q+2],w=sm(lin(y,HUEFTE-.25,HUEFTE+.15)),unten=1-sm(lin(y,0,1.05)),th=Math.atan2(x,z);
+    x+=unten*unten*(.016*Math.sin(t*1.6+th*3+y*5+seite)*wind+.007*Math.sin(t*3.7+th*7));z+=unten*unten*(.012*Math.sin(t*1.3+th*2+seite)*wind-.06*stoss);
+    if(y>HUEFTE){x*=1+atem;z*=1+atem*1.6}
+    var dy=y-HUEFTE,a=beug*w,ca=Math.cos(a),sa=Math.sin(a);P[q]=x;P[q+1]=w>0?HUEFTE+dy*ca-z*sa:y;P[q+2]=w>0?dy*sa+z*ca:z});
+  tuchBewegen(u.mantel,function(P0,P,q){var x=P0[q],y=P0[q+1],z=P0[q+2],lose=sm(lin(-y,-.4,-.15));P[q]=x+lose*(.006*Math.sin(t*2.1+z*9+seite)*wind);P[q+1]=y+lose*.01*stoss;P[q+2]=z+lose*(.006*Math.sin(t*1.7+x*9)*wind-.04*stoss)});
+  f.position.y=.19+.006*Math.sin(t*1.8+seite)}
 
 /* ---------- Grüne Masse: Raymarching (wie Original, Babylon-Shader) ---------- */
 var NSTR=3,NPKT=10;

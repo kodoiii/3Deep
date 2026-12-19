@@ -17,3 +17,7 @@ Lichtstrahlen, Funken, Glut, Druckwelle, Hitzeflimmern, Schärfentiefe, Bloom, F
 ## Bildweise rendern
 `FILM_DATEI=periculum/periculum.html node tools/film-rendern.js 0 30 30 1280 720 1 film/periculum-babylon-stumm.mp4`,
 danach Musik mit ffmpeg unterlegen (`periculum-musik.mp3`).
+
+## Quellen
+- Gesicht: Kopf-Scan „Lee Perry-Smith“, Infinite-Realities, CC BY 3.0 (aus three.js examples).
+- Milchstraße: three.js examples (cube/MilkyWay). Gras, Erde, Fels-Normalen: BabylonJS/Assets.
