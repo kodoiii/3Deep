@@ -109,18 +109,26 @@ var GRAS_T=bildTex(PERITEX.gras,'gras'),ERDE_T=bildTex(PERITEX.erde,'erde'),FELS
 var MW=BABYLON.CubeTexture.CreateFromImages(['px','py','pz','nx','ny','nz'].map(function(k){return PERITEX['mw_'+k]}),SZ);
 BABYLON.Effect.ShadersStore.himmelVertexShader='precision highp float;attribute vec3 position;uniform mat4 world,viewProjection;varying vec3 vD;void main(){vD=position;vec4 p=viewProjection*world*vec4(position,1.);gl_Position=p.xyww;}';
 BABYLON.Effect.ShadersStore.himmelFragmentShader=[
- 'precision highp float;varying vec3 vD;uniform samplerCube mw;uniform vec3 uE1,uE2,uE3;uniform float uHell,uBlitz;',
+ 'precision highp float;varying vec3 vD;uniform samplerCube mw;uniform sampler2D foto;uniform vec3 uE1,uE2,uE3,uFA,uFR,uFU;uniform float uHell,uBlitz,uFF;',
  'void main(){vec3 d=normalize(vD);float el=d.y;',
  ' vec3 q=vec3(-dot(d,uE1),dot(d,uE2),-dot(d,uE3));vec3 s=textureCube(mw,q).rgb;s=mix(vec3(dot(s,vec3(.3,.5,.2))),s,.55);s=pow(s,vec3(1.6))*1.9;',
  ' vec3 c=mix(vec3(.022,.03,.06),vec3(.004,.006,.016),smoothstep(-.02,.5,el));',
  ' c+=vec3(.035,.04,.065)*exp(-max(el,0.)*10.);',
- ' c+=s*smoothstep(-.03,.12,el)*uHell;',
+ ' float th=acos(clamp(dot(d,uFA),-1.,1.));vec2 q2=vec2(dot(d,uFR),dot(d,uFU));float phi=atan(q2.y,q2.x);',
+ ' vec2 px=vec2(2008.,3008.)+uFF*th*vec2(cos(phi),-sin(phi));vec2 fu=vec2(px.x/4016.,1.-px.y/6016.);',
+ ' float m=smoothstep(.02,.2,fu.x)*smoothstep(.98,.8,fu.x)*smoothstep(.86,.74,fu.y)*smoothstep(.02,.14,fu.y)*smoothstep(1.7,1.2,th);',
+ ' vec3 f=texture2D(foto,clamp(fu,0.,1.)).rgb;f=pow(f,vec3(1.35))*.95;',
+ ' s=mix(s*.5,f*(.75+.25*m),m);',
+ ' c+=s*smoothstep(-.03,.06,el)*uHell;',
  ' c+=vec3(.25,.9,.4)*uBlitz*exp(-max(el,0.)*3.);',
  ' c*=smoothstep(-.12,.0,el)*.9+.1;',
  ' gl_FragColor=vec4(c,1.);}'].join('\n');
 var HIMMEL=BABYLON.MeshBuilder.CreateBox('himmel',{size:2000,sideOrientation:BABYLON.Mesh.BACKSIDE},SZ);HIMMEL.infiniteDistance=true;HIMMEL.isPickable=false;
-var HIMMAT=new BABYLON.ShaderMaterial('himmel',SZ,'himmel',{attributes:['position'],uniforms:['world','viewProjection','uE1','uE2','uE3','uHell','uBlitz'],samplers:['mw']});
-HIMMAT.backFaceCulling=false;HIMMAT.disableDepthWrite=true;HIMMAT.setTexture('mw',MW);HIMMAT.setFloat('uHell',1);HIMMAT.setFloat('uBlitz',0);
+var HIMMAT=new BABYLON.ShaderMaterial('himmel',SZ,'himmel',{attributes:['position'],uniforms:['world','viewProjection','uE1','uE2','uE3','uHell','uBlitz','uFA','uFR','uFU','uFF'],samplers:['mw','foto']});
+HIMMAT.backFaceCulling=false;HIMMAT.disableDepthWrite=true;HIMMAT.setTexture('mw',MW);HIMMAT.setTexture('foto',new BABYLON.Texture(PERITEX.himmelFoto,SZ,false,true,BABYLON.Texture.TRILINEAR_SAMPLINGMODE));
+(function(){/* eigenes Fischaugen-Foto: Bildmitte zeigt nach hinten (−z), 33° über den Horizont; äquidistant, 90° ≙ 3617 px */
+  var e=33*Math.PI/180,az=0,A=v(Math.sin(az)*Math.cos(e),Math.sin(e),-Math.cos(az)*Math.cos(e)),R=v(Math.cos(az),0,Math.sin(az)),U=V3.Cross(R,A).normalize();
+  HIMMAT.setVector3('uFA',A);HIMMAT.setVector3('uFR',R);HIMMAT.setVector3('uFU',U);HIMMAT.setFloat('uFF',3617/(Math.PI/2))})();HIMMAT.setFloat('uHell',1);HIMMAT.setFloat('uBlitz',0);
 (function(){/* galaktisches Zentrum (Würfel −x) hinter den Brunnen, etwas über den Horizont, Band schräg */
   var gc=v(.35,-.12,-.93).normalize(),up=v(0,1,0),b=up.subtract(gc.scale(V3.Dot(up,gc))).normalize(),sd=V3.Cross(gc,b);
   var w=-.6,b2=b.scale(Math.cos(w)).add(sd.scale(Math.sin(w))).normalize(),e3=V3.Cross(gc,b2);

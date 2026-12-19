@@ -21,3 +21,5 @@ danach Musik mit ffmpeg unterlegen (`periculum-musik.mp3`).
 ## Quellen
 - Gesicht: Kopf-Scan „Lee Perry-Smith“, Infinite-Realities, CC BY 3.0 (aus three.js examples).
 - Milchstraße: three.js examples (cube/MilkyWay). Gras, Erde, Fels-Normalen: BabylonJS/Assets.
+
+- Nachthimmel: eigenes Foto des Nutzers (Fischauge, Milchstraße), ohne Kameradaten eingebettet.
