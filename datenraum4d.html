@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="155">
+<meta name="4deep-darstellung" content="156">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -260,7 +260,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <details id="lgd" class="grp" open><summary>Legende</summary><div id="lg"></div></details>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 155 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 156 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -5872,23 +5872,33 @@ function jcOeffnen(st){if(typeof MB!=='undefined'&&MB.an)mbZu();if(typeof uStop=
  jcLaden(()=>{jcInit();JC.bereit=true;jcGroesse();jcAnsicht(JC.ansicht);jcKnoepfe();if(st!==undefined)jcStation(st);if(!JC.lauft){JC.lauft=true;JC.t0=performance.now();requestAnimationFrame(jcSchleife)}})}
 function jcZu(){JC.an=false;if($('jc'))$('jc').style.display='none';if(typeof dirty!=='undefined')dirty=true}
 function jcTex(src){const t=new THREE.TextureLoader().load(src);t.anisotropy=8;t.wrapS=THREE.RepeatWrapping;return t}
+/* V156: Großer Roter Fleck je Datum. Lage gemessen in den Hubble-OPAL-Methankarten (889 nm) 2015–2025 (Schwerpunkt des hellen Ovals, südl. Breite 14–30°;
+   je Besuch zwei Karten, Übereinstimmung ±0,4°), umgerechnet auf System II (870,270°/Tag) relativ zur Textur 2025b (MJD 61020,87, L3 = 322,0°).
+   Dazwischen linear, davor/danach mit der Drift des ersten/letzten Abschnitts fortgeschrieben (unsicher). Verschoben wird nur das Band des Flecks. */
+const JC_GRF=[[57041.55,104.90],[57427.77,122.41],[57846.50,149.78],[58225.43,171.41],[58660.79,194.54],[59086.08,221.95],[59461.41,244.00],[59895.63,268.55],[60315.23,291.90],[60634.20,305.40],[61020.68,321.88]],JC_GRF_T0=61020.87,JC_GRF_L3=322.0;
+function jcGrf(jd){const t=jd-2400000.5,G=JC_GRF,n=G.length;let rel,art='Hubble-Messung interpoliert';
+ if(t<=G[0][0]){rel=G[0][1]+(t-G[0][0])*(G[1][1]-G[0][1])/(G[1][0]-G[0][0]);art=G[0][0]-t>60?'Fortschreibung vor 2015, unsicher':art}
+ else if(t>=G[n-1][0]){rel=G[n-1][1]+(t-G[n-1][0])*(G[n-1][1]-G[n-2][1])/(G[n-1][0]-G[n-2][0]);art=t-G[n-1][0]>60?'Fortschreibung nach 12/2025, unsicher':art}
+ else for(let i=1;i<n;i++)if(t<=G[i][0]){rel=G[i-1][1]+(t-G[i-1][0])*(G[i][1]-G[i-1][1])/(G[i][0]-G[i-1][0]);break}
+ const L3=((rel+.266*(t-JC_GRF_T0))%360+360)%360,d=((L3-JC_GRF_L3)%360+360)%360;return{L3,u:d/360,art}}
+const JC_NAHT='float nahtU(float x){float a=fract(x),b=fract(x+.5)-.5;return fwidth(a)<=fwidth(b)+1e-5?a:b;}';
 const JC_VS='varying vec3 vP,vN;varying vec3 vO;uniform float ab;void main(){vO=position;vec4 w=modelMatrix*vec4(position,1.);vP=w.xyz;vN=mat3(modelMatrix)*vec3(position.xy,position.z*ab);gl_Position=projectionMatrix*viewMatrix*w;}';
 const JC_TM='vec3 tm(vec3 c){return pow(1.-exp(-c*1.6),vec3(1./2.2));}';
 function jcInit(){if(JC.ren)return;const T=THREE,R=window.JUPITER4D.rechne,tx=window.JUPITER4D.tex;
  JC.R=R;JC.ren=new T.WebGLRenderer({canvas:$('jcc'),antialias:true});JC.ren.setClearColor(0x020308,1);JC.ren.setPixelRatio(Math.min(devicePixelRatio,PR_MAX));
  JC.szene=new T.Scene();JC.kam=new T.PerspectiveCamera(1,1,1,1e5);JC.ab=R.AJ/R.BJ;
  const mvec=[0,1,2,3].map(()=>new T.Vector4());
- JC.jup=new T.Mesh(new T.SphereGeometry(1,160,100),new T.ShaderMaterial({uniforms:{tex:{value:jcTex(tx.jupiter)},sonne:{value:new T.Vector3()},kam:{value:new T.Vector3()},m:{value:mvec},rs:{value:9e-4},hell:{value:JC_HELL.jup},ab:{value:JC.ab}},
-  vertexShader:JC_VS,fragmentShader:'uniform sampler2D tex;uniform vec3 sonne,kam;uniform vec4 m[4];uniform float rs,hell,ab;varying vec3 vP,vN,vO;'+JC_TM+
+ JC.jup=new T.Mesh(new T.SphereGeometry(1,160,100),new T.ShaderMaterial({uniforms:{tex:{value:jcTex(tx.jupiter)},sonne:{value:new T.Vector3()},kam:{value:new T.Vector3()},m:{value:mvec},rs:{value:9e-4},hell:{value:JC_HELL.jup},ab:{value:JC.ab},grf:{value:0}},extensions:{derivatives:true},
+  vertexShader:JC_VS,fragmentShader:'uniform sampler2D tex;uniform vec3 sonne,kam;uniform vec4 m[4];uniform float rs,hell,ab,grf;varying vec3 vP,vN,vO;'+JC_TM+JC_NAHT+
   'void main(){vec3 n=normalize(vN),s=normalize(sonne),v=normalize(kam-vP);float mu0=dot(n,s),mu=max(dot(n,v),.04);'+
-  'float lon=atan(vO.y,vO.x),lat=atan(vO.z*ab,length(vO.xy));vec3 c=pow(texture2D(tex,vec2(fract(lon/6.2831853),.5+lat/3.1415927)).rgb,vec3(2.2));'+
+  'float lon=atan(vO.y,vO.x),lat=atan(vO.z*ab,length(vO.xy)),ld=lat*57.29578,wg=smoothstep(-37.,-33.,ld)*(1.-smoothstep(-12.,-8.,ld));vec3 c=pow(texture2D(tex,vec2(nahtU(lon/6.2831853+grf*wg),.5+lat/3.1415927)).rgb,vec3(2.2));'+
   'float I=mu0>0.?pow(mu0,.85)*pow(mu,-.15):0.;float l=1.;for(int i=0;i<4;i++){vec3 d=m[i].xyz-vP;float t=dot(d,s);if(t>0.){float th=length(d-s*t)/t,ro=m[i].w/t;l*=smoothstep(ro-rs,ro+rs,th);}}'+
   'gl_FragColor=vec4(tm(c*I*l*hell),1.);}'}));
  JC.jup.matrixAutoUpdate=false;JC.szene.add(JC.jup);
- JC.monde=R.MONDE.map((m,i)=>{const o=new T.Mesh(new T.SphereGeometry(1,48,32),new T.ShaderMaterial({uniforms:{tex:{value:jcTex(tx[m.k])},sonne:{value:new T.Vector3()},kam:{value:new T.Vector3()},pol:{value:new T.Vector3()},rs:{value:9e-4},hell:{value:JC_HELL[m.k]},ab:{value:1},abJ:{value:JC.ab},ich:{value:i},mm:{value:[0,1,2,3].map(()=>new T.Vector4(1e6,0,0,0))}},
-  vertexShader:JC_VS,fragmentShader:'uniform sampler2D tex;uniform vec3 sonne,kam,pol;uniform vec4 mm[4];uniform float rs,hell,abJ,ich;varying vec3 vP,vN,vO;'+JC_TM+
+ JC.monde=R.MONDE.map((m,i)=>{const o=new T.Mesh(new T.SphereGeometry(1,48,32),new T.ShaderMaterial({uniforms:{tex:{value:jcTex(tx[m.k])},sonne:{value:new T.Vector3()},kam:{value:new T.Vector3()},pol:{value:new T.Vector3()},rs:{value:9e-4},hell:{value:JC_HELL[m.k]},ab:{value:1},abJ:{value:JC.ab},ich:{value:i},mm:{value:[0,1,2,3].map(()=>new T.Vector4(1e6,0,0,0))}},extensions:{derivatives:true},
+  vertexShader:JC_VS,fragmentShader:'uniform sampler2D tex;uniform vec3 sonne,kam,pol;uniform vec4 mm[4];uniform float rs,hell,abJ,ich;varying vec3 vP,vN,vO;'+JC_TM+JC_NAHT+
   'void main(){vec3 n=normalize(vN),s=normalize(sonne),v=normalize(kam-vP);float mu0=dot(n,s),mu=max(dot(n,v),0.);'+
-  'float lon=atan(vO.y,vO.x),lat=asin(clamp(vO.z,-1.,1.));vec3 c=pow(texture2D(tex,vec2(fract(lon/6.2831853+.5),.5+lat/3.1415927)).rgb,vec3(2.2));'+
+  'float lon=atan(vO.y,vO.x),lat=asin(clamp(vO.z,-1.,1.));vec3 c=pow(texture2D(tex,vec2(nahtU(lon/6.2831853+.5),.5+lat/3.1415927)).rgb,vec3(2.2));'+
   'float I=mu0>0.?2.*mu0/(mu0+mu+1e-4):0.;vec3 q=vP+pol*dot(vP,pol)*(abJ-1.),sp=normalize(s+pol*dot(s,pol)*(abJ-1.));float t=dot(-q,sp),l=1.;'+
   'if(t>0.){float th=length(-q-sp*t)/t,ro=1./t;l=smoothstep(ro-rs,ro+rs,th);}for(int i=0;i<4;i++){if(abs(float(i)-ich)<.5)continue;vec3 d=mm[i].xyz-vP;float u=dot(d,s);if(u>0.){float th=length(d-s*u)/u,ro=mm[i].w/u;l*=smoothstep(ro-rs,ro+rs,th);}}gl_FragColor=vec4(tm(c*I*l*hell),1.);}'}));
   o.matrixAutoUpdate=false;JC.szene.add(o);return o});
@@ -5924,7 +5934,7 @@ function jcSetzen(){JC.feldPx=innerHeight;const R=JC.R,L=JC.L=R.lage(R.jdAusMs(J
  const v=a=>new T.Vector3(a[0],a[1],a[2]);const S=v(L.sonne),pol=v(L.pol);
  // Jupiter: Körperachsen (Nullmeridian System III, 90° Ost, Pol), abgeplattet
  JC.jup.matrix.makeBasis(v(L.px),v(L.py),pol).multiply(new T.Matrix4().makeScale(1,1,1/JC.ab));JC.jup.matrixWorldNeedsUpdate=true;
- const ju=JC.jup.material.uniforms;ju.sonne.value.copy(S);ju.rs.value=R.RS/Math.hypot(...L.jup);
+ const ju=JC.jup.material.uniforms;JC.grf=jcGrf(L.jdUT);ju.grf.value=JC.grf.u;ju.sonne.value.copy(S);ju.rs.value=R.RS/Math.hypot(...L.jup);
  const kp=raum?new T.Vector3().copy(v(L.zuErde)).multiplyScalar(Math.cos(JC.el)).applyAxisAngle(pol,JC.az-Math.atan2(L.zuErde[1],L.zuErde[0])).addScaledVector(pol,Math.sin(JC.el)).normalize().multiplyScalar(JC.dist)
   :v(L.gJ).multiplyScalar(-1/AJ);
  ju.kam.value.copy(kp);
@@ -5967,7 +5977,7 @@ function jcNamen(){const L=JC.L,R=JC.R,T=THREE,w=innerWidth,h=innerHeight,raum=J
   JC_V.copy(d).multiplyScalar(.001).project(JC.kam);const a=JC_V.clone();JC_V.set(0,0,0).project(JC.kam);let dx=(a.x-JC_V.x)*w,dy=-(a.y-JC_V.y)*h;if(spiegel)dx=-dx;const l=Math.hypot(dx,dy)||1,r=Math.min(w,h)/2-16;
   s.style.display='';s.style.left=(w/2+dx/l*r)+'px';s.style.top=(h/2+dy/l*r-8)+'px'})}
 function jcInfo(){const L=JC.L,R=JC.R,f=(x,n)=>x.toFixed(n).replace('.',',');let t='<b>'+jcZeitText(JC.ms,true)+'</b><br>Abstand Erde–Jupiter '+f(L.dist/149597870.7,3)+' AE · Licht '+f(L.tau*1440,1)+' min<br>'+
- 'Scheibe '+f(L.durchm,1)+'″ · Zentralmeridian '+f(L.cm,1)+'° (System III) · Phasenwinkel '+f(L.phase,1)+'°';
+ 'Scheibe '+f(L.durchm,1)+'″ · Zentralmeridian '+f(L.cm,1)+'° (System III) · Phasenwinkel '+f(L.phase,1)+'°'+(JC.grf?'<br>Großer Roter Fleck bei '+f(JC.grf.L3,0)+'° (System III, '+JC.grf.art+')':'');
  if(JC.ort){const hj=R.hoehe(L,JC.ort.b,JC.ort.l),hs=R.sonnenHoehe(L.jdUT,JC.ort.b,JC.ort.l);t+='<br>Höhe Jupiter '+f(hj,0)+'° · Sonne '+f(hs,0)+'° → '+(hj>5&&hs<-6?'<span style="color:#9fe0a0">beobachtbar</span>':hj<=0?'unter dem Horizont':hs>=-6?'zu hell':'sehr tief')}
  t+='<br>'+L.monde.map((m,i)=>{const z=R.zustand(L,i,'mitte'),w=[z&1?'vor Jupiter':'',z&2?'hinter Jupiter':'',z&4?'im Schatten':'',z&8?'Schatten auf Jupiter':''].filter(Boolean).join(', ');
   return '<span style="color:'+JC_FARBE[i]+'">'+m.name+'</span> '+f(Math.abs(m.dx/(L.durchm/2)),1)+' Rj '+(m.dx>0?'Ost':'West')+(w?' – '+w:'')}).join('<br>');
