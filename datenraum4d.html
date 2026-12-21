@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="152">
+<meta name="4deep-darstellung" content="154">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -119,7 +119,9 @@ body.schueler #pn>*:not(#lg):not(#ubtn):not(#rvw):not(#wkw):not(#fbw){display:no
 #shls{overflow:auto;min-height:0}#shls .pr{border:1px solid #1c2740;border-radius:8px;padding:7px 9px;margin-bottom:7px;background:rgba(255,255,255,.02)}
 #shls .ko{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:4px}#shls .ko b{font-size:14px}#shls .m,#shop .m{color:var(--mu);font-size:11.5px}
 #shls .hf{display:inline-block;width:70px;height:6px;background:#1c2740;border-radius:3px;overflow:hidden;margin-left:auto}#shls .hf i{display:block;height:100%;background:#74a7ea}
-#shls .mo{display:grid;grid-template-columns:12px 105px 1fr 160px 130px 34px 50px;align-items:center;gap:6px;padding:2px 0}#shls .mo .pz{text-align:right;font-weight:600}#shls .mo .sp,#shls .mo .sp2{color:var(--mu);font-size:11.5px}#shls .mo .sp2{text-align:right}
+#shls .mo{display:grid;grid-template-columns:12px 105px 1fr 160px 130px 34px 50px;align-items:center;gap:6px;padding:2px 0}#shls .mo .pz{text-align:right;font-weight:600}
+#shls .mo .pz .ja{display:block;font-weight:400;font-size:11px;color:var(--mu)}
+#shls .ko .zo{font-size:10px;padding:0 5px;border:1px solid #8a7a50;border-radius:8px;color:#8a7a50;margin-left:4px;cursor:help}#shls .mo .sp,#shls .mo .sp2{color:var(--mu);font-size:11.5px}#shls .mo .sp2{text-align:right}
 #shls .mo button{padding:1px 0;font-size:15px;line-height:1.2}#shls .im{color:#b996f0;font-size:12px}#shls i.pk{display:inline-block;width:10px;height:10px;border-radius:2px}
 #shop .fehler{margin:10px 0;padding:8px 10px;border:1px solid #ff6b6b;border-radius:8px;color:#ffb3b3;background:rgba(214,57,57,.12)}#shls .zu{margin-top:4px;font-size:11.5px;color:#e0c070}#shls .zu a{color:#9cc3ff;cursor:pointer;text-decoration:underline}
 #shbk{overflow:auto;min-height:0;border-left:1px solid var(--rand);padding-left:10px}#shop #bk{position:static!important;display:block!important;width:auto;max-height:none;box-shadow:none;border:none;background:none;padding:0;backdrop-filter:none}#shop #bkx{display:none}#shop #bkfi{display:none}#shop #bkti{width:100%}#shop #bk input[type=number]{width:62px}#shop #bk td:nth-child(3),#shop #bk th:nth-child(3){display:none}
@@ -258,7 +260,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <details id="lgd" class="grp" open><summary>Legende</summary><div id="lg"></div></details>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 152 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 154 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -1964,7 +1966,7 @@ function rnetzLayout(L){const r=RNETZ&&RNETZ.r;rnLeeren();if(!r)return;const M=r
  const vmx=Math.max(1,...P.map(n=>Math.abs(n.o.betrag||0)));P.forEach(n=>{if(n.r0==null)n.r0=n.r;const v=Math.abs(n.o.betrag||0);n.r=v>0?Math.max(L*.08,L*.6*Math.cbrt(v/vmx)):L*.1});
  const anP=new Map(),anK=new Map();BT.forEach(b=>{const an=M.get(b).an,Z=M.get(an)&&M.get(an).ro==='posten'?anP:an!==r?anK:null;if(Z)(Z.get(an)||Z.set(an,[]).get(an)).push(b)});
  const ARTEN=POSTEN_REIHE.concat([...new Set(P.map(n=>n.o.posArt))].filter(a=>!POSTEN_REIHE.includes(a))).filter(a=>P.some(n=>n.o.posArt===a)),BR=10,bs=L*.9;
- const MAXR=8,LZ=n=>Math.min(42,rnText(n).length),SP=[];ARTEN.forEach(a=>{const Q=P.filter(n=>n.o.posArt===a).sort((p,q)=>Math.abs(q.o.betrag||0)-Math.abs(p.o.betrag||0));
+ const MAXR=Math.max(8,Math.ceil(Math.sqrt(3*P.length))),LZ=n=>Math.min(42,rnText(n).length),SP=[];ARTEN.forEach(a=>{const Q=P.filter(n=>n.o.posArt===a).sort((p,q)=>Math.abs(q.o.betrag||0)-Math.abs(p.o.betrag||0));
   for(let i=0;i<Q.length;i+=MAXR){const T2=Q.slice(i,i+MAXR),mb=Math.max(0,...T2.map(n=>Math.min(BR,(anP.get(n)||[]).length))),wl=L*(1.4+Math.max(...T2.map(LZ))*.17);SP.push({a,Q:T2,kopf:i===0,alle:Q,wl,w:wl+L*.8+(mb?L*.6+mb*bs:0)})}});
  const gesamt=SP.reduce((t,c)=>t+c.w,0);let x=-gesamt/2+L;const yK=-L*2.4,yS=-L*3.8;RNETZ.spalten=[];RNETZ.ecken=[];
  if(SP.length){linie([new T.Vector3(0,0,0),new T.Vector3(0,-L*1.4,0)]);if(SP.length>1)linie([new T.Vector3(-gesamt/2+L,-L*1.4,0),new T.Vector3(-gesamt/2+L+SP.slice(0,-1).reduce((t,c)=>t+c.w,0),-L*1.4,0)])}
@@ -2014,7 +2016,8 @@ function postenTurm(L){if(!SKY)return;SKY.posten=null;if(POSTEN_AUF&&POSTEN_ANS!
  const box=(bx,y0,hh,bz,col,op,ww)=>{if(!(hh>0))return;const m=new T.Mesh(new T.BoxGeometry(ww||w,hh*.97,ww||w),new T.MeshStandardMaterial({color:col,roughness:.4,metalness:.05,transparent:op<1,opacity:op}));m.position.set(bx,y0+hh/2,bz);m.castShadow=m.receiveShadow=true;skyG.add(m)};
  // goldene Verbindung vom Kopf zum Turm
  skyG.add(new T.Line(new T.BufferGeometry().setFromPoints([kopf.ziel.clone(),new T.Vector3(kopf.ziel.x,.05,kopf.ziel.z),new T.Vector3(x,.05,z-w)]),new T.LineBasicMaterial({color:0xd4a017})));
- const S={kopf,x,z,w,Hb,links:[],rechts:[],ecken:[],reihen:[],titel:crmKurz(kopf)+' · '+P.length+' Posten'};
+ const S={kopf,x,z,w,Hb,links:[],rechts:[],ecken:[],reihen:[],titel:crmKurz(kopf)+' · '+P.length+' Posten',hinweis:'Doppelklick auf '+((TY[kopf.ty]||{}).label||'den Kopf')+' = alle Posten als Baum'};
+ E.forEach(k=>{if(k.e.type==='position'&&k.b===kopf)k.planAus=true});   /* V153: kein Linienfächer zu jedem Posten (goldene Linie zum Turm genügt) */
  let y=0;const CM=[],TX=[];POSTEN_REIHE.forEach(a=>{const v=pd.art[a];if(!(v>0)||a==='Entfällt'||a==='Nachlass')return;const hh=sk(v);box(x,y,hh,z,POSTEN_ARTEN[a],1);CM.push(y+hh/2);TX.push(a+' · '+eur0(v)+' · '+Math.round(v/brutto*100)+' %');y+=hh});
  const YL=skyZeilen(CM,L*.56,Hb);skyLeiter(x,z,w,L,CM,YL);YL.forEach((yy,j)=>S.links.push({y:yy,txt:TX[j]}));
  // Abzüge: rechte Spalte von oben nach unten, gleicher Maßstab
@@ -2033,7 +2036,7 @@ function postenTurm(L){if(!SKY)return;SKY.posten=null;if(POSTEN_AUF&&POSTEN_ANS!
   Q.forEach((n,j)=>{if(n.r0==null)n.r0=n.r;const v=Math.abs(n.o.betrag||0);n.r=v>0?Math.max(L*.06,L*.42*Math.cbrt(v/vmx)):L*.12;n.skyAus=false;n.ziel.set(x+((j%cols)-(cols-1)/2)*cell,n.r,zs+Math.floor(j/cols)*cell)});zs+=Math.ceil(Q.length/cols)*cell+L*.5});
  S.ecken.push(new T.Vector3(x-(cols/2)*cell-L*2,0,z-w),new T.Vector3(x+(cols/2)*cell+L*8,Hb+L*2,zs),new T.Vector3(xr-w,0,z));SKY.ecken.push(...S.ecken);SKY.posten=S}
 function postenBeschriften(L,hh){const S=SKY&&SKY.posten;if(!S)return;
- marke(S.titel,S.x,L*.05,S.z+S.w+L*.7,hh*1.0,'#10203c').center.set(.5,.5);   /* vor dem Turm am Boden (oben überdeckte er die Firmenüberschrift) */
+ marke(S.titel,S.x,L*.05,S.z+S.w+L*.7,hh*1.0,'#10203c').center.set(.5,.5);if(S.hinweis)marke(S.hinweis,S.x,L*.05,S.z+S.w+L*1.25,hh*.6,'#4a5a75').center.set(.5,.5);   /* vor dem Turm am Boden (oben überdeckte er die Firmenüberschrift) */
  S.links.forEach(t=>marke(t.txt,S.x+S.w/2+L*1.0,t.y,S.z+S.w/2+L*.9,hh*.85,'#10203c').center.set(0,.5));
  S.rechts.forEach(t=>marke(t.txt,S.x-S.w*1.3-S.w*.4-L*.45,t.y,S.z+S.w*.4+L*.9,hh*.85,t.farbe).center.set(1,.5));
  S.reihen.forEach(r=>marke(r.txt,r.x,L*.05,r.z,hh*.75,'#4a5a75').center.set(1,.5))}
@@ -2936,18 +2939,30 @@ function katHat(){return N.some(n=>n.o&&n.o.posArt&&n.o.kat)}
 function katAb(){return KAT_ZEIT>0?(HEUTE||Date.now())-KAT_ZEIT*30.4375*864e5:-Infinity}
 function katAlle(){if(KAT)return KAT.L;if(!KDAT||KDAT.nN!==N.length||KDAT.z!==KAT_ZEIT){KDAT=katDaten();KDAT.nN=N.length;KDAT.z=KAT_ZEIT}return KDAT.L}
 function katZeitSetzen(m){KAT_ZEIT=+m||0;try{localStorage.setItem('4d_kat_zeit',String(KAT_ZEIT))}catch(_){}KDAT=null;['katz','shz'].forEach(id=>{const x=$(id);if(x)x.value=String(KAT_ZEIT)});if(layout==='katalog')setzeLayout('katalog',false);if(SHOP.auf)shopMalen()}
+/* V154 (Wunsch des Nutzers): Freitext-Posten ohne Portfolio zuordnen – gelernt aus Posten mit Stammdaten: 1. gleiches Produktkürzel/Produktnummer, 2. gleicher Titel, 3. erstes Stichwort des Titels, wenn ≥ 70 % dieser Posten (mind. 3) in einem Portfolio liegen. Nichts wird umbenannt; die Herkunft steht in „Zuordnung“. */
+function katNorm(t){return String(t||'').toLowerCase().replace(/[^a-z0-9äöüß]+/g,' ').trim()}
+function katPfLernen(){const zaehl=(M,k,pf)=>{if(!k)return;const x=M.get(k)||M.set(k,new Map()).get(k);x.set(pf,(x.get(pf)||0)+1)},A={pr:new Map(),ti:new Map(),st:new Map()};
+ N.forEach(n=>{const o=n.o,m=o&&o.meta;if(!o||!o.posArt||!m||!m.Portfolio)return;const t=katNorm(o.kat&&o.kat.titel);zaehl(A.pr,m.Produkt,m.Portfolio);zaehl(A.pr,m.Produktnummer,m.Portfolio);zaehl(A.ti,t,m.Portfolio);zaehl(A.st,t.split(' ')[0],m.Portfolio)});
+ const best=(x,quote,min)=>{let g=0,b=null,bn=0;x.forEach((v,k)=>{g+=v;if(v>bn){bn=v;b=k}});return g>=min&&bn/g>=quote?b:null},R={};
+ ['pr','ti','st'].forEach(k=>{R[k]=new Map();A[k].forEach((x,key)=>{const b=k==='st'?best(x,.7,3):best(x,.5,1);if(b)R[k].set(key,b)})});return R}
+function katPfRaten(R,m,titel){const t=katNorm(titel),w=t.split(' ')[0];
+ if(m.Produkt&&R.pr.has(m.Produkt))return{pf:R.pr.get(m.Produkt),wie:'über Produkt '+m.Produkt};if(m.Produktnummer&&R.pr.has(m.Produktnummer))return{pf:R.pr.get(m.Produktnummer),wie:'über Produktnummer'};
+ if(t&&R.ti.has(t))return{pf:R.ti.get(t),wie:'über gleichen Titel'};if(w&&w.length>=3&&R.st.has(w))return{pf:R.st.get(w),wie:'über Stichwort „'+w+'“'};return null}
+/* V154: Jahreswert für Miete/Wartung je Abrechnungsperiode (jährlich ×1, vierteljährlich ×4, monatlich ×12) */
+function katJahr(e,v){if(!(e.art==='Miete'||e.art==='Wartung')||!isFinite(v))return NaN;const f={'jährlich':1,'vierteljährlich':4,'monatlich':12}[e.per];return f?v*f:NaN}
 function katDaten(){const ab=katAb(),kopf=new Map();E.forEach(k=>{if(k.e.type==='position'&&/^t(OFI|CTI|SII)$/.test(k.a.ty))kopf.set(k.a,k.b)});
  const M=new Map(),PF=new Map(),wegK=new Map(),nl=new Map();
  const nachlass=k=>{if(!k||!k.o.posten)return 0;if(nl.has(k))return nl.get(k);const p=k.o.posten,ab=Math.abs((p.art.Nachlass||0)+(p.rest<0?p.rest:0)),v=p.brutto>0?ab/p.brutto:0;nl.set(k,v);return v};
+ const PZ=katPfLernen();
  N.forEach(n=>{const o=n.o;if(!o||!o.posArt||!o.kat)return;const m=o.meta||{},z=Object.assign({ep:NaN,mg:NaN},o.kat),art=o.posArt;
-  const portfolio=m.Portfolio||({Dienstleistung:'Dienstleistungen',Kurs:'Kurse'})[art]||m.Angebotsart||'Sonstige Posten',   /* V143: ohne Portfolio nach Angebotsart gruppiert */produkt=m.Produkt||z.titel||n.name,einheit=m.Einheit||'',key=produkt+'|'+(z.spec||'')+'|'+einheit;
+  const zu=m.Portfolio?null:katPfRaten(PZ,m,z.titel),portfolio=m.Portfolio||(zu&&zu.pf)||({Dienstleistung:'Dienstleistungen',Kurs:'Kurse'})[art]||m.Angebotsart||'Freitext · '+art,   /* V143: ohne Portfolio nach Angebotsart gruppiert; V154: vorher über Produkt/Titel/Stichwort aus Posten mit Stammdaten, sonst „Freitext · Art“ */produkt=m.Produkt||z.titel||n.name,einheit=m.Einheit||'',key=produkt+'|'+(z.spec||'')+'|'+einheit;
   if(art==='Entfällt'){wegK.set(key,(wegK.get(key)||0)+1);return}if(!KAT_ARTEN.includes(art))return;
   const k=kopf.get(n)||null,b=isFinite(o.betrag)?o.betrag:NaN,t=k&&isFinite(k.t0)?k.t0:n.t0;if(isFinite(t)&&t<ab)return;   /* V143: nur Angebote im Zeitraum */
-  const mk=portfolio+'|'+art+'|'+key;if(!M.has(mk))M.set(mk,{key,portfolio,art,produkt,tri:m.Produkt||'',spec:z.spec||'',per:z.per||'',einheit,titel:{},P:[]});const e=M.get(mk);
+  const mk=portfolio+'|'+art+'|'+key;if(!M.has(mk))M.set(mk,{key,portfolio,art,produkt,tri:m.Produkt||'',spec:z.spec||'',per:z.per||'',einheit,titel:{},P:[],zuord:m.Portfolio?'':zu?zu.wie:portfolio.startsWith('Freitext')?'Freitext (kein Portfolio)':'nach Art'});const e=M.get(mk);
   e.P.push({n,kopf:k,ep:z.ep,mg:z.mg,b,t,nl:nachlass(k)});if(z.titel)e.titel[z.titel]=(e.titel[z.titel]||0)+1});
  const L=[];M.forEach(e=>{const pr=e.P.filter(p=>isFinite(p.ep)&&p.ep>0&&!(p.mg<=0)).map(p=>p.ep),A=new Set(e.P.map(p=>p.kopf).filter(Boolean));
   const tt=Object.keys(e.titel).sort((a,b)=>e.titel[b]-e.titel[a]);e.bez=tt[0]||'';e.name=e.bez&&e.bez!==e.produkt?e.produkt+' – '+e.bez:e.produkt;
-  e.preise=pr;e.median=katMed(pr);e.min=pr.length?Math.min(...pr):NaN;e.max=pr.length?Math.max(...pr):NaN;e.posten=e.P.length;e.angebote=A.size;
+  e.preise=pr;e.median=katMed(pr);e.jahr=katJahr(e,e.median);e.min=pr.length?Math.min(...pr):NaN;e.max=pr.length?Math.max(...pr):NaN;e.posten=e.P.length;e.angebote=A.size;
   e.menge=e.P.reduce((a,p)=>a+(isFinite(p.mg)?p.mg:0),0);e.volumen=e.P.reduce((a,p)=>a+(p.b>0?p.b:0),0);e.letzt=e.P.reduce((a,p)=>isFinite(p.t)&&p.t>a?p.t:a,-Infinity);
   const an=[...A].map(nachlass);e.nlAng=an.filter(v=>v>.0005).length;e.nlMed=katMed(an.filter(v=>v>.0005));e.entfaellt=wegK.get(e.key)||0;L.push(e)});
  L.forEach(e=>{if(!PF.has(e.portfolio))PF.set(e.portfolio,{name:e.portfolio,E:[],volumen:0});const p=PF.get(e.portfolio);p.E.push(e);p.volumen+=e.volumen});
@@ -3011,13 +3026,13 @@ function katZumAngebot(k){if(!k)return;schliesseProfil();$('kattab').style.displ
  waehle(k.i);zeigeProfil(k.i);neu()}
 function katFlug(e){if(!KAT||!e||!e.mesh)return;const v=katWelt(e),L=abstand(),z=heimZiel([{ziel:new T.Vector3(v.x,v.y,v.z),r:Math.max(L*2,e.h*.7)}]);nutzerSteuert();if(z){K.zZiel.copy(z.c);K.zDist=z.d}else K.zZiel.copy(v);K.flug=true;neu()}
 const KAT_SP=[['portfolio','Portfolio'],['art','Art'],['produkt','Produkt'],['bez','Bezeichnung'],['spec','Preismodell'],['per','Abrechnung'],['einheit','Einheit'],['median','Einzelpreis Median (€)'],['min','min (€)'],['max','max (€)'],
- ['angebote','Angebote'],['posten','Posten'],['menge','Menge'],['volumen','Angebotenes Volumen (€)'],['letzt','Letztes Angebot'],['nlAng','Angebote mit Nachlass'],['nlMed','Nachlass Median (%)'],['entfaellt','Entfällt (Posten)']];
+ ['angebote','Angebote'],['posten','Posten'],['menge','Menge'],['volumen','Angebotenes Volumen (€)'],['letzt','Letztes Angebot'],['nlAng','Angebote mit Nachlass'],['nlMed','Nachlass Median (%)'],['entfaellt','Entfällt (Posten)'],['jahr','Jahreswert Median (€)'],['zuord','Zuordnung (ohne Portfolio)']];
 function katZeilen(){if(!KAT)return[];const s=KAT_SORT.s,ab=KAT_SORT.ab?-1:1;return KAT.L.slice().sort((a,b)=>{const x=a[s],y=b[s];if(typeof x==='number'||typeof y==='number'){const u=isFinite(x)?x:-Infinity,v=isFinite(y)?y:-Infinity;return(u-v)*ab||a.name.localeCompare(b.name,'de')}return String(x||'').localeCompare(String(y||''),'de')*ab})}
-function katZelle(e,k,csv){const v=e[k];if(k==='letzt')return isFinite(v)?katD(v):'';if(k==='nlMed')return isFinite(v)?(v*100).toLocaleString('de-DE',{maximumFractionDigits:1}):'';
+function katZelle(e,k,csv){const v=e[k];if(k==='jahr'&&!isFinite(v))return'';if(k==='letzt')return isFinite(v)?katD(v):'';if(k==='nlMed')return isFinite(v)?(v*100).toLocaleString('de-DE',{maximumFractionDigits:1}):'';
  if(/^(median|min|max|volumen)$/.test(k))return isFinite(v)?(csv?v.toLocaleString('de-DE',{useGrouping:false,maximumFractionDigits:2}):v.toLocaleString('de-DE',{minimumFractionDigits:Math.round(v)!==v?2:0,maximumFractionDigits:2})):'';if(k==='menge')return isFinite(v)?v.toLocaleString('de-DE',{useGrouping:!csv}):'';return v==null?'':String(v)}
 function katCsv(){const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';return'﻿'+[KAT_SP.map(s=>q(s[1])).join(';')].concat(katZeilen().map(e=>KAT_SP.map(s=>q(katZelle(e,s[0],true))).join(';'))).join('\r\n')}
 function katCsvLaden(){if(!KAT)return;fin2Laden(new Blob([katCsv()],{type:'text/csv'}),'portfolio-katalog.csv')}
-function katTabelle(){const el=$('kattab');if(!KAT){el.style.display='none';return}const Z=katZeilen(),re=/^(median|min|max|angebote|posten|menge|volumen|nlAng|nlMed|entfaellt)$/;
+function katTabelle(){const el=$('kattab');if(!KAT){el.style.display='none';return}const Z=katZeilen(),re=/^(median|jahr|min|max|angebote|posten|menge|volumen|nlAng|nlMed|entfaellt)$/;
  el.innerHTML='<span class="x" id="katx">✕</span><h2>Portfolio-Katalog · '+Z.length+' Einträge</h2><div class="ty">Aus '+N.filter(n=>n.o&&n.o.posArt).length+' Angebotsposten · Spaltenkopf = sortieren · Zeile = hinfliegen und Profilkarte · <button id="katcsv2">CSV herunterladen</button></div>'+
   '<div class="tw"><table><tr>'+KAT_SP.map(s=>'<th data-s="'+s[0]+'"'+(re.test(s[0])?' class="r"':'')+'>'+esc(s[1])+(KAT_SORT.s===s[0]?(KAT_SORT.ab?' ▼':' ▲'):'')+'</th>').join('')+'</tr>'+
   Z.map(e=>'<tr data-mk="'+esc(e.mk)+'"'+(KAT.sel===e?' class="s"':'')+'>'+KAT_SP.map(s=>'<td'+(re.test(s[0])?' class="r"':'')+(s[0]==='art'?' style="color:'+POSTEN_ARTEN[e.art]+'"':'')+'>'+esc(katZelle(e,s[0]))+'</td>').join('')+'</tr>').join('')+'</table></div>';
@@ -3130,8 +3145,8 @@ function shopListe(){const S=SHOP.S;if(!S)return;const el=$('shls'),sc=el.scroll
  const P=[...S.M.values()].filter(p=>(!SHOP.pf||p.portfolio===SHOP.pf)&&(!SHOP.art||p.E.some(e=>e.art===SHOP.art))&&(!q||(p.produkt+' '+p.bez+' '+p.portfolio+' '+p.E.map(e=>e.spec+' '+e.bez+' '+e.art).join(' ')).toLowerCase().includes(q)))
   .sort((a,b)=>b.n-a.n||a.produkt.localeCompare(b.produkt,'de'));const nmax=Math.max(1,...P.map(p=>p.n)),eh=e=>e.einheit&&e.einheit!=='Stück'?' / '+e.einheit:'';
  el.innerHTML=(P.length?'':'<div class="m" style="padding:12px">Keine Produkte für diese Auswahl.</div>')+P.slice(0,300).map(p=>{const Z=shopZusammen(p,S);
-  return'<div class="pr"><div class="ko"><b>'+esc(p.produkt)+'</b>'+(p.bez?' · '+esc(p.bez):'')+(SHOP.pf?'':' <span class="m">'+esc(p.portfolio)+'</span>')+'<span class="hf" title="Anzahl Angebote (linear)"><i style="width:'+(100*p.n/nmax).toFixed(1)+'%"></i></span><span class="m">'+p.n+' Angebot'+(p.n===1?'':'e')+' · zuletzt '+esc(katD(p.letzt))+'</span></div>'+
-   p.E.filter(e=>!SHOP.art||e.art===SHOP.art).map(e=>'<div class="mo"><i class="pk" style="background:'+POSTEN_ARTEN[e.art]+'"></i><span class="ar">'+esc(e.art)+'</span><span class="sp">'+esc(e.spec)+(e.per?' · '+esc(e.per):'')+(e.bez&&e.bez!==p.bez&&e.bez!==p.produkt?' · '+esc(e.bez):'')+'</span><span class="pz" title="Spanne '+esc(katEp(e.min)+' – '+katEp(e.max))+' · '+e.angebote+' Angebote">'+esc(katEp(e.median))+esc(eh(e))+'</span><span class="sp2">'+(e.min!==e.max&&isFinite(e.min)?esc(katEp(e.min)+' – '+katEp(e.max)):'')+'</span>'+
+  return'<div class="pr"><div class="ko"><b>'+esc(p.produkt)+'</b>'+(p.bez?' · '+esc(p.bez):'')+(SHOP.pf?'':' <span class="m">'+esc(p.portfolio)+'</span>')+(p.E.some(e=>e.zuord)?' <span class="zo" title="Ohne Portfolio in den Stammdaten; zugeordnet '+esc((p.E.find(e=>e.zuord)||{}).zuord)+'">'+(p.E.some(e=>/^über/.test(e.zuord))?'zugeordnet':'Freitext')+'</span>':'')+'<span class="hf" title="Anzahl Angebote (linear)"><i style="width:'+(100*p.n/nmax).toFixed(1)+'%"></i></span><span class="m">'+p.n+' Angebot'+(p.n===1?'':'e')+' · zuletzt '+esc(katD(p.letzt))+'</span></div>'+
+   p.E.filter(e=>!SHOP.art||e.art===SHOP.art).map(e=>'<div class="mo"><i class="pk" style="background:'+POSTEN_ARTEN[e.art]+'"></i><span class="ar">'+esc(e.art)+'</span><span class="sp">'+esc(e.spec)+(e.per?' · '+esc(e.per):'')+(e.bez&&e.bez!==p.bez&&e.bez!==p.produkt?' · '+esc(e.bez):'')+'</span><span class="pz" title="Spanne '+esc(katEp(e.min)+' – '+katEp(e.max))+' · '+e.angebote+' Angebote">'+esc(katEp(e.median))+esc(eh(e))+(isFinite(e.jahr)&&e.per!=='jährlich'?'<span class="ja" title="Jahreswert = Einzelpreis × '+({vierteljährlich:4,monatlich:12}[e.per]||1)+' ('+esc(e.per)+')">≈ '+esc(katEp(e.jahr))+' / Jahr</span>':'')+'</span><span class="sp2">'+(e.min!==e.max&&isFinite(e.min)?esc(katEp(e.min)+' – '+katEp(e.max)):'')+'</span>'+
     '<button data-mk="'+esc(e.mk)+'" title="Mit dem üblichen Preis ins Angebot">＋</button>'+(imBK.has(e.mk)?'<span class="im">✓ '+imBK.get(e.mk).toLocaleString('de-DE')+'</span>':'')+'</div>').join('')+
    (Z.length?'<div class="zu">★ oft zusammen angeboten mit: '+Z.map(z=>'<a data-q="'+esc(z.p.produkt)+'" data-pf="'+esc(z.p.portfolio)+'">'+esc(z.p.produkt)+'</a> ('+z.n+' von '+p.n+')').join(', ')+'</div>':'')+'</div>'}).join('')+(P.length>300?'<div class="m">… '+(P.length-300)+' weitere, bitte Suche nutzen</div>':'');
  el.scrollTop=sc;const byMk=new Map(S.L.map(e=>[e.mk,e]));
