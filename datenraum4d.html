@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="4deep-darstellung" content="157">
+<meta name="4deep-darstellung" content="158">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="4Deep">
 <title>4Deep – Datenraum in Raum und Zeit</title>
 <!-- 4Deep – Datenraum in Raum und Zeit (begonnen als Machbarkeitsstudie, Auftrag des Nutzers 22.11.2026; Produkt seit 26.11.2026, Version 55): zweite Darstellung mit WebGL (three.js r149, Datei three.min.js daneben).
@@ -260,7 +260,7 @@ body.tablet button,body.tablet label,body.tablet [title]:not(input):not(textarea
  </details>
  <details id="lgd" class="grp" open><summary>Legende</summary><div id="lg"></div></details>
  <div id="hint">Mittlere Taste ziehen = Verschieben · Mittlere + rechte Taste = Drehen · Mausrad = Zoomen<br>Linke Taste ziehen = Drehen (+ Umschalt ebenso, + Strg = Verschieben, + Alt = Zoomen)<br>Klick = Auswahl · Rechtsklick = Profilkarte am Objekt · Doppelklick = hinfliegen, ins Leere = Startansicht · Leertaste = Zeit abspielen (Zeitraffer: Gold = neu, Türkis = geändert) · N = Namen · M = Bedienfeld</div>
- <div id="ver">Darstellung 4D Version 157 · three.js r149</div>
+ <div id="ver">Darstellung 4D Version 158 · three.js r149</div>
 </div>
 <div class="pn" id="zt"><canvas id="zk" title="Wachstum: Objekte (Fläche) und Änderungen (Striche) über die Zeit · klicken = Zeitpunkt wählen"></canvas><button id="zp" title="Abspielen (Leertaste)">▶</button><input type="range" id="zr" min="0" max="1000" value="1000"><span id="zjahr"></span><select id="ztempo" title="Dauer des Zeitraffers"><option value="10">10 s</option><option value="20" selected>20 s</option><option value="40">40 s</option><option value="90">90 s</option></select><label class="zr" title="Zeitleiste bleibt linear; beim Abspielen laufen Phasen ohne neue oder geänderte Objekte schneller durch (nicht übersprungen)"><input type="checkbox" id="raffen" checked>Ruhe raffen</label><button id="za" title="Alles zeigen">Alles</button></div>
 <div class="pn" id="chr"></div><div class="pn" id="mas"></div><div class="pn" id="kattab" style="display:none"></div><div class="pn" id="bk" style="display:none"></div><div class="pn" id="shop" style="display:none"><div id="shkopf"></div><div id="shpf"></div><div id="shls"></div><div id="shbk"></div></div><div class="pn" id="prof"></div><div class="pn" id="dcap"></div><div id="dfade"></div><div id="profb"></div><svg id="profl"><line x1="0" y1="0" x2="0" y2="0"/><circle r="3"/></svg>
@@ -3899,7 +3899,7 @@ function fbVorbereiten(d){FB.liste=Array.isArray(d.faerbungen)?d.faerbungen.filt
  $('fbs').innerHTML='<option value="">Objekttyp</option>'+FB.liste.map(f=>'<option value="'+esc(String(f.id))+'">'+esc(f.name||f.id)+'</option>').join('');$('fbs').value='';$('fbt').style.display='none'}
 function fbSetzen(id){FB.sel=FB.liste.some(f=>String(f.id)===String(id||''))?String(id):'';$('fbs').value=FB.sel;const f=FB.liste.find(x=>String(x.id)===FB.sel);
  N.forEach(n=>{n.col=schemaFarbe(kraeftig(farbe(n._cq)));if(f){const w=(n.o.werte||{})[f.id];if(w!=null&&isFinite(+w))n.col=verlauf(f.farben,(+w-(+f.min||0))/(((+f.max||1)-(+f.min||0))||1));else n.col.lerp(HELL.set(0x5a6070),.6)}});
- const t=$('fbt');if(f){t.style.display='';t.innerHTML='<span style="background:linear-gradient(90deg,'+(f.farben||['#d7301f','#f2f2f2','#2b6cc4']).join(',')+')"></span><b>'+esc(f.links||f.min)+'</b><b>'+esc(f.rechts||f.max)+'</b>'}else t.style.display='none';
+ const t=$('fbt');if(f){t.style.display='';t.innerHTML='<span style="background:linear-gradient(90deg,'+(Array.isArray(f.farben)?f.farben:['#d7301f','#f2f2f2','#2b6cc4']).map(c=>esc(String(c))).join(',')+')"></span><b>'+esc(f.links||f.min)+'</b><b>'+esc(f.rechts||f.max)+'</b>'}else t.style.display='none';   // farben aus den Daten (Adapter): maskieren, sonst ließe sich über den Farbverlauf HTML einschleusen
  faerben();if(FIG.knoten.length)figFarben();neu()}
 // Sternenhimmel (dunkel, Sterne, Milchstraße, Nebel); Objekte bekommen einen Leuchthof
 const halo=(()=>{const g=new T.BufferGeometry(),mat=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{sk:{value:1}},vertexShader:WK_VS,fragmentShader:'varying vec3 vF;varying float vA;void main(){vec2 d=gl_PointCoord-.5;float r=dot(d,d)*4.;if(r>1.)discard;float a=exp(-r*5.)*.9+exp(-r*1.4)*.25;gl_FragColor=vec4(vF,a*vA);}'});
@@ -4246,7 +4246,7 @@ function kugelPlatzen(){const c=$('kugel'),L=KG.letzt;cancelAnimationFrame(KG.ra
 const AUF={hoch:null,laedtNeu:false,sperre:null};
 function eigeneWahl(){if(INTRO.q.length){INTRO.q.forEach(m=>{if(m.laedt===true)AUF.laedtNeu=true;if(m.daten&&m.lauf!=null){AUF.hoch=Math.max(AUF.hoch||0,m.lauf);AUF.laedtNeu=false}});INTRO.q=INTRO.q.filter(m=>!m.daten&&m.laedt==null)}   // Version 62: wie 3Deep – gesammelte Adapterdaten verwerfen
  if(AUF.hoch==null&&!AUF.laedtNeu)return;AUF.sperre={lauf:AUF.hoch||0,offen:AUF.laedtNeu}}
-addEventListener('message',e=>{const m=e.data;if(!m||m.quelle!=='3deep-adapter')return;if(INTRO.on)INTRO.q.push(m);else adapterNachricht(m)});   // Version 62: während des Intros sammeln
+addEventListener('message',e=>{const m=e.data;if(!m||m.quelle!=='3deep-adapter'||e.source!==parent)return;if(INTRO.on)INTRO.q.push(m);else adapterNachricht(m)});   // Version 62: während des Intros sammeln. Nur vom einbettenden Fenster (Adapter/Widget) annehmen, nicht von fremden Fenstern
 function adapterNachricht(m){
  if(typeof m.kugel==='string'){skFern(m.kugel);return}   /* Version 125: Ziehfläche des Widgets über der Sammelkugel */
  if(m.laedt!=null){if(m.laedt){AUF.sperre=null;AUF.laedtNeu=true}ladeKugel(!!m.laedt);return}
